@@ -186,8 +186,8 @@ importers:
         version: 1.0.2
     devDependencies:
       '@shopify/cli':
-        specifier: 5.0.1
-        version: 5.0.1
+        specifier: 5.0.2
+        version: 5.0.2
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -696,8 +696,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@shopify/cli@5.0.1':
-    resolution: {integrity: sha512-dNb+aBRA6+JJenwmtY9oi3BjiX8+Uo0SYtNGVaeoOR8AVyldnjvdLCLVbM2NxePaIORgwIYFE/m+vlZ5I149ow==}
+  '@shopify/cli@5.0.2':
+    resolution: {integrity: sha512-12dWq+5HX3NmSdnjQlf+Da7WV0MPuP0O2Xj7vi0z4w8ZITOnmiFkduNPuzzlovGZfAuSr8ID3yzBEl3eVe63cQ==}
     engines: {node: '>=22.12.0'}
     os: [darwin, linux, win32]
     hasBin: true
@@ -1322,7 +1322,7 @@ snapshots:
   '@next/swc-win32-x64-msvc@16.4.6':
     optional: true
 
-  '@shopify/cli@5.0.1':
+  '@shopify/cli@5.0.2':
     dependencies:
       '@ast-grep/napi': 0.43.0
       clipboardy: 4.0.0
