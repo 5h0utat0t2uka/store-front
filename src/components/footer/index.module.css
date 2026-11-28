@@ -1,5 +1,6 @@
 .footer {
   > .newsletter {
+    contain: content;
     position: relative;
     display: grid;
     place-items: center;
@@ -14,8 +15,6 @@
     /*min-block-size: 220px;*/
     padding: calc(var(--space) * 2);
     /*background: color-mix(in oklch, var(--foreground) 6%, transparent);*/
-
-    contain: content;
 
     > img {
       position: absolute;
@@ -41,12 +40,12 @@
         text-wrap: pretty;
         letter-spacing: -0.08ch;
         > h2 {
-          /*font-size: clamp(1.5rem, 4vw, 2.5rem);*/
-          font-size: clamp(2rem, 5vw, 3rem);
+          font-size: clamp(1.5rem, 4vw, 2.5rem);
+          /*font-size: clamp(2rem, 5vw, 3rem);*/
           font-weight: 600;
         }
         > p {
-          /*font-size: 0.875rem;*/
+          font-size: 0.875rem;
           line-height: 1.4;
           color: var(--secondary);
         }
@@ -54,14 +53,15 @@
     }
   }
   > .common {
+    contain: content;
     display: flex;
     flex-direction: column;
     gap: calc(var(--space) * 2);
     inline-size: var(--content-inline);
     max-inline-size: calc(100cqi - var(--space) - var(--space));
     margin-inline: auto;
-    padding-inline: calc(var(--space) * 2);
-    padding-block: calc(var(--space) * 2) calc(var(--space) * 2 + env(safe-area-inset-bottom));
+    padding-inline: calc(var(--space) * 1);
+    padding-block: calc(var(--space) * 1) calc(var(--space) * 1 + env(safe-area-inset-bottom));
     border-radius: 0.75rem;
     /*background: color-mix(in oklch, var(--foreground) 6%, transparent);*/
 
@@ -177,7 +177,7 @@
           }
         }
       }
-      > .legal {
+      > .policy {
         ul {
           display: flex;
           flex-wrap: wrap;

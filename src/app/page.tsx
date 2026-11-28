@@ -46,7 +46,7 @@ async function Products() {
     return <p className={styles.message}>現在、掲載中の商品はありません。</p>;
   }
 
-  return <ProductGrid products={products} />;
+  return <ProductGrid products={products} prioritizeFirstRow={false} />;
 }
 
 export default function Home(_props: PageProps<"/">) {
@@ -84,13 +84,7 @@ export default function Home(_props: PageProps<"/">) {
 
         <section data-section="products">
           <h2>Products</h2>
-          <Suspense
-            fallback={
-              <p className={styles.message} role="status">
-                商品を読み込んでいます…
-              </p>
-            }
-          >
+          <Suspense fallback={null}>
             <Products />
           </Suspense>
           <Link href={"/products"} className={styles.link}>

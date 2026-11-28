@@ -12,6 +12,7 @@ import { CartRoot } from "@/components/cart/provider";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/nav/menu";
+// import { CookieConsent } from "@/components/cookie";
 import { getShopMetadata, getShopPolicyLinks } from "@/lib/shopify";
 import { seedCart } from "@/lib/shopify/cart-server";
 
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
             <ShopFooter />
           </CartRoot>
+          {/*<CookieConsent />*/}
           <Menu />
         </div>
       </body>

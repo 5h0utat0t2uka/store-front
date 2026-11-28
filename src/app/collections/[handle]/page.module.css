@@ -33,7 +33,7 @@
 }
 @media (min-aspect-ratio: 0.8) {
   .hero {
-    aspect-ratio: 6 / 4;
+    aspect-ratio: 8 / 5;
   }
 }
 

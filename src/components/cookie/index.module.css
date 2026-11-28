@@ -1,0 +1,17 @@
+.consent {
+  inline-size: min(90%, 480px);
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  z-index: 101;
+  display: grid;
+  gap: calc(var(--space) / 2);
+  place-items: center;
+  padding: var(--space);
+  border-radius: 1rem;
+  background: color-mix(in oklch, var(--foreground) 80%, transparent);
+  backdrop-filter: blur(20px);
+  color: var(--background);
+  text-align: center;
+}
