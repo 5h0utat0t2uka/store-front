@@ -1,9 +1,9 @@
 .consent {
   inline-size: min(90%, 480px);
   position: fixed;
-  inset-block-end: 0;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
   inset-inline-start: 50%;
-  translate: -50% -50%;
+  translate: -50% 0;
   z-index: 101;
   display: grid;
   gap: calc(var(--space) / 2);
@@ -14,4 +14,69 @@
   backdrop-filter: blur(20px);
   color: var(--background);
   text-align: center;
+}
+
+.settings {
+  margin: auto;
+  inline-size: min(90%, 480px);
+  max-block-size: 90dvb;
+  padding: var(--space);
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+
+  form {
+    display: grid;
+    gap: 1rem;
+  }
+  &::backdrop {
+    background: rgb(0 0 0 / 55%);
+  }
+}
+
+.purposes {
+  display: grid;
+  gap: 0.5em;
+
+  label {
+    display: flex;
+    gap: 0.5em;
+    align-items: baseline;
+    min-block-size: 1.5rem;
+  }
+}
+
+.consent,
+.settings {
+  overflow-y: auto;
+  max-block-size: 90dvb;
+  h2 {
+    font-size: 1rem;
+  }
+  p {
+    font-size: 0.875rem;
+  }
+  a {
+    text-decoration: underline;
+    font-size: 0.875rem;
+  }
+  button {
+    border: 1px solid currentColor;
+    border-radius: 0.375rem;
+    padding: 0.5em 1em;
+    color: inherit;
+    font-size: 0.875rem;
+  }
+  :is(button, a, input):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
 }

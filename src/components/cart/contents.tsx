@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useId } from "react";
+import { CartView } from "@/components/cookie/tracking";
 import { ShopifyImage } from "@/components/image/shopify";
 import { useCart, useCartForm, useSuspenseCart } from "@/lib/shopify/cart";
 import type { CartLine } from "@/lib/shopify/cart-handlers";
@@ -18,9 +19,10 @@ const MAX_QUANTITY = 99;
 const DEFAULT_VARIANT_TITLE = "Default Title";
 
 // ヘッダーの popover とカートのページで共有する。
-export function CartContents({ onNavigate }: Props) {
+export function CartContents({ onNavigate, visible = true }: Props & { visible?: boolean }) {
   return (
     <Suspense fallback={<p role="status">カートを読み込んでいます…</p>}>
+      {visible && <CartView />}
       <CartBody onNavigate={onNavigate} />
     </Suspense>
   );

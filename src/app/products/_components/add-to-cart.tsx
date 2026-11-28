@@ -5,6 +5,7 @@ import { createProductComponents } from "@shopify/hydrogen/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useSyncExternalStore, useTransition } from "react";
+import { ResourceView } from "@/components/cookie/tracking";
 import type { ProductDetail } from "@/lib/shopify";
 import { formatPrice, formatPriceRange } from "@/lib/shopify/money";
 import styles from "./add-to-cart.module.css";
@@ -235,6 +236,20 @@ function PurchaseControls({ product, isSelecting }: Props & { isSelecting: boole
 
   return (
     <>
+      {selectedVariant && (
+        <ResourceView
+          kind="product"
+          product={{
+            id: product.id,
+            title: product.title,
+            vendor: product.vendor,
+            variantId: selectedVariant.id,
+            variantTitle: selectedVariant.title,
+            price: selectedVariant.price,
+            quantity: 1,
+          }}
+        />
+      )}
       <div aria-live="polite" aria-atomic="true">
         <p className={styles.price}>{price}</p>
         {/*<p>{availability}</p>*/}

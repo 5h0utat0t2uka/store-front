@@ -6,8 +6,11 @@ import { createCatalogClient } from "./client";
 import { PRODUCT_CARD_FRAGMENT, PRODUCT_VARIANT_FRAGMENT } from "./product";
 
 const SHOP_METADATA_QUERY = gql(`
-  query ShopMetadata {
+  query ShopMetadata($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    localization { country { currency { isoCode } } }
     shop {
+      id
       name
       description
     }
@@ -90,6 +93,7 @@ const COLLECTION_QUERY = gql(
     $language: LanguageCode
   ) @inContext(country: $country, language: $language) {
     collection(handle: $handle) {
+      id
       handle
       title
       isCampaign: metafield(namespace: "custom", key: "is_campaign") {
@@ -301,6 +305,8 @@ const SHOP_POLICIES_QUERY = gql(
 export type ProductSummary = StorefrontApi.ResultOf<typeof HOME_PRODUCTS_QUERY>["products"]["nodes"][number];
 
 export type ShopMetadata = {
+  id?: string;
+  currency?: string;
   name: string;
   description?: string | null;
 };
@@ -332,7 +338,7 @@ async function fetchShopMetadata(): Promise<ShopMetadata> {
   if (!shop) {
     throw new Error("Failed to fetch shop metadata from Shopify Storefront API: Invalid response format.");
   }
-  return shop;
+  return { ...shop, currency: result.data?.localization.country.currency.isoCode };
 }
 
 function getFallbackShopMetadata(): ShopMetadata | null {

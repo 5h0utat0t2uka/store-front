@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 // import Link from "next/link";
 // import Image from "next/image";
-// import { Suspense } from "react";
+import { Suspense } from "react";
 import "gen-interface-jp/400.css";
 import "gen-interface-jp/600.css";
 import "gen-interface-jp/700.css";
@@ -9,10 +10,12 @@ import "@/styles/reset.css";
 import "@/styles/globals.css";
 
 import { CartRoot } from "@/components/cart/provider";
+import { CookieConsent } from "@/components/cookie";
+import { StorefrontScripts } from "@/components/cookie/scripts";
+import { PageTracking } from "@/components/cookie/tracking";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/nav/menu";
-// import { CookieConsent } from "@/components/cookie";
 import { getShopMetadata, getShopPolicyLinks } from "@/lib/shopify";
 import { seedCart } from "@/lib/shopify/cart-server";
 
@@ -66,23 +69,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja">
       <head>
-        {/* カートのストアが変更の送信に使う Shopify の Standard Actions。 */}
-        <script
-          crossOrigin="anonymous"
-          defer
+        <StorefrontScripts />
+        <Script
           id="shopify-standard-actions"
           src="https://cdn.shopify.com/storefront/standard-actions.js"
           type="module"
+          crossOrigin="anonymous"
+          strategy="beforeInteractive"
         />
       </head>
       <body>
         <div id="root">
           <CartRoot cartData={cartData}>
+            <Suspense fallback={null}>
+              <PageTracking />
+            </Suspense>
             <ShopHeader />
             {children}
             <ShopFooter />
           </CartRoot>
-          {/*<CookieConsent />*/}
+          <CookieConsent />
           <Menu />
         </div>
       </body>
