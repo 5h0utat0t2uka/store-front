@@ -126,7 +126,7 @@
           .frame {
             position: relative;
             inline-size: 100%;
-            aspect-ratio: 6 / 4;
+            aspect-ratio: 8 / 5;
             clip-path: inset(0 round 0.75rem);
             > img {
               position: absolute;

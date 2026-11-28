@@ -17,7 +17,7 @@ export function Footer({ name, policies = [] }: Props) {
         <Image src="/bg.webp" width={1600} height={1067} alt="" loading="lazy" />
         <section className={styles.form}>
           <hgroup>
-            <h2>Subscribe to our Newsletter</h2>
+            <h2>Subscribe to our newsletter</h2>
             <p>Stay in the loop with drops, events, and in-stock alerts.</p>
           </hgroup>
           <NewsletterForm />
@@ -42,8 +42,8 @@ export function Footer({ name, policies = [] }: Props) {
               <p>+1 (415) 555‑0132</p>
             </address>
           </section>
-          <section className={styles.legal}>
-            <h4 className={styles.heading}>Legal</h4>
+          <section className={styles.policy}>
+            <h4 className={styles.heading}>Policy</h4>
             {policies.length > 0 && (
               <nav aria-label="ポリシー" className={styles.nav}>
                 {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
@@ -53,6 +53,9 @@ export function Footer({ name, policies = [] }: Props) {
                       <Link href={`/policies/${encodeURIComponent(policy.handle)}`}>{policy.title}</Link>
                     </li>
                   ))}
+                  {/*<li>
+                    <Link href={`/cookie`}>Cookie Preference</Link>
+                  </li>*/}
                 </ul>
               </nav>
             )}

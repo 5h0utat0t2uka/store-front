@@ -14,7 +14,7 @@
     font-size: 0.875rem;
   }
   > img {
-    aspect-ratio: 6 / 4;
+    aspect-ratio: 8 / 5;
     object-fit: cover;
     border-radius: 0.75rem;
   }

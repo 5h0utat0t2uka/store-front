@@ -1,5 +1,6 @@
 .main {
   > .product {
+    container: product / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
@@ -24,6 +25,10 @@
       }
     }
     > .details {
+      min-block-size: 100cqi;
+      @media (min-aspect-ratio: 0.8) {
+        min-block-size: 50cqi;
+      }
     }
   }
 }
