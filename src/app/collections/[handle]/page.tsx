@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/card/grid";
 import { ContentBody } from "@/components/content";
+import { ResourceView } from "@/components/cookie/tracking";
 import { ShopifyImage } from "@/components/image/shopify";
 import { Loading } from "@/components/loading";
 import { Pagination } from "@/components/pagination";
@@ -78,6 +79,7 @@ async function CollectionResults(props: CollectionProps) {
   const { firstHref, previousHref, nextHref } = getListingLinks({ pathname, page: collection.products, after, before });
   return (
     <>
+      <ResourceView kind="collection" id={collection.id} handle={collection.handle} />
       {!isCampaign && <h1>{collection.title}</h1>}
       {isCampaign && <h2>Collection Items</h2>}
       {collection.products.nodes.length > 0 ? (

@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse, type ProxyConfig } from "next/server";
 import { cartHandlers } from "@/lib/shopify/cart-handlers";
 import { createBuyerClient, createBuyerRequestContext } from "@/lib/shopify/client";
 import { predictiveSearchHandlers } from "@/lib/shopify/search-handlers";
+import { readCookieChoice, restrictShopifyCookies } from "@/lib/shopify/storefront-cookies";
 
 export const config: ProxyConfig = {
   matcher: [
@@ -30,6 +31,11 @@ function readCredentials(request: NextRequest): string | null {
 // 認証を通過したリクエストのうち、/api/cart や /api/predictive-search など Hydrogen が担当する経路を先に処理する。
 // 該当しない場合は null が返るので、通常のページへ進める。
 function handleStorefront(request: NextRequest) {
+  const cookie = request.headers.get("cookie");
+  const choice = readCookieChoice(cookie);
+  if (!choice?.analytics && request.nextUrl.pathname === "/__shopify/api/collect") {
+    return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+  }
   const requestContext = createBuyerRequestContext(request);
   const shopifyRoute = handleShopifyRoutes({
     request,
@@ -37,10 +43,13 @@ function handleStorefront(request: NextRequest) {
     storefrontClient: createBuyerClient(requestContext),
     handlers: [cartHandlers, predictiveSearchHandlers],
   });
-  if (shopifyRoute) return shopifyRoute;
+  if (shopifyRoute) return shopifyRoute.then((response) => restrictShopifyCookies(response, choice));
 
+  // Next.js 自身には元の Cookie を引き継ぐ。Shopify への転送時だけ絞り込む。
+  const headers = requestContext.getForwardedRequestHeaders();
+  if (cookie) headers.set("cookie", cookie);
   const response = NextResponse.next({
-    request: { headers: requestContext.getForwardedRequestHeaders() },
+    request: { headers },
   });
   requestContext.applyResponseHeaders(response.headers);
   return response;

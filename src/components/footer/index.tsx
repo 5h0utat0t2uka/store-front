@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/cookie";
 import { Logo } from "@/components/header";
 import { NewsletterForm } from "@/components/newsletter/form";
 import styles from "./index.module.css";
@@ -44,21 +45,19 @@ export function Footer({ name, policies = [] }: Props) {
           </section>
           <section className={styles.policy}>
             <h4 className={styles.heading}>Policy</h4>
-            {policies.length > 0 && (
-              <nav aria-label="ポリシー" className={styles.nav}>
-                {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
-                <ul role="list">
-                  {policies.map((policy) => (
-                    <li key={policy.handle}>
-                      <Link href={`/policies/${encodeURIComponent(policy.handle)}`}>{policy.title}</Link>
-                    </li>
-                  ))}
-                  {/*<li>
-                    <Link href={`/cookie`}>Cookie Preference</Link>
-                  </li>*/}
-                </ul>
-              </nav>
-            )}
+            <nav aria-label="ポリシー" className={styles.nav}>
+              {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
+              <ul role="list">
+                {policies.map((policy) => (
+                  <li key={policy.handle}>
+                    <Link href={`/policies/${encodeURIComponent(policy.handle)}`}>{policy.title}</Link>
+                  </li>
+                ))}
+                <li>
+                  <CookieSettingsButton>Cookie Preference</CookieSettingsButton>
+                </li>
+              </ul>
+            </nav>
           </section>
           <section className={styles.social}>
             <h4 className={styles.heading}>Social</h4>

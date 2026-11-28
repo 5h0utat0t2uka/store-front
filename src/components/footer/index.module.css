@@ -13,7 +13,7 @@
     inline-size: var(--content-inline);
     max-inline-size: calc(100cqi - var(--space) - var(--space));
     /*min-block-size: 220px;*/
-    padding: calc(var(--space) * 2);
+    padding: calc(var(--space) * 2) calc(var(--space) * 1);
     /*background: color-mix(in oklch, var(--foreground) 6%, transparent);*/
 
     > img {
@@ -49,6 +49,9 @@
           line-height: 1.4;
           color: var(--secondary);
         }
+      }
+      > form {
+        inline-size: min(60cqi, 400px);
       }
     }
   }

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { CartContents } from "@/components/cart/contents";
 import { useCart } from "@/lib/shopify/cart";
 import styles from "./index.module.css";
 
 export function Cart() {
   const popoverId = useId();
+  const [open, setOpen] = useState(false);
   // const headingId = useId();
   const popoverRef = useRef<HTMLDivElement>(null);
   // 追加・変更の直後から、サーバーの確定を待たずに反映される。
@@ -42,13 +43,14 @@ export function Cart() {
         ref={popoverRef}
         id={popoverId}
         popover="auto"
+        onToggle={(event) => setOpen(event.newState === "open")}
         role="dialog"
         // aria-labelledby={headingId}
         aria-label="カート"
         className={styles.popover}
       >
         {/*<h2 id={headingId}>カート</h2>*/}
-        <CartContents onNavigate={close} />
+        <CartContents onNavigate={close} visible={open} />
         <Link className={styles.link} href="/cart" onClick={close}>
           カートのページを開く
         </Link>

@@ -1,7 +1,8 @@
 import "server-only";
 import { createShopifyRequestContext, createStorefrontClient } from "@shopify/hydrogen";
+import { getShopifyCookieHeader } from "./storefront-cookies";
 
-const I18N = { country: "JP", language: "JA" } as const;
+export const I18N = { country: "JP", language: "JA" } as const;
 
 function readConfig() {
   const storeDomain = process.env.PUBLIC_STORE_DOMAIN?.trim();
@@ -46,8 +47,12 @@ type BuyerRequest = Parameters<typeof createShopifyRequestContext>[0]["request"]
 // カートなど購入者ごとの操作に使う。リクエストの Cookie と IP を Storefront API に渡すため、
 // 結果をキャッシュする処理では使わない。
 export function createBuyerRequestContext(request: BuyerRequest) {
+  const headers = new Headers(request.headers);
+  const cookie = getShopifyCookieHeader(headers.get("cookie") ?? "");
+  if (cookie) headers.set("cookie", cookie);
+  else headers.delete("cookie");
   return createShopifyRequestContext({
-    request,
+    request: { headers, method: request.method, signal: request.signal, url: request.url },
     i18n: I18N,
     buyerIp: readBuyerIp(request.headers),
   });

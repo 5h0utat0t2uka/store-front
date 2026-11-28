@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, useId } from "react";
 import { ProductGrid } from "@/components/card/grid";
+import { ResourceView } from "@/components/cookie/tracking";
 import { createPageMetadata } from "@/lib/metadata";
 import { getSearchUrl, MAX_SEARCH_TERM_LENGTH, SEARCH_PATH, type SearchCursor } from "@/lib/shopify/search";
 import { searchProducts } from "@/lib/shopify/search-server";
@@ -67,21 +68,27 @@ function SearchForm({ term }: { term: string }) {
 
 async function Results({ term, cursor }: { term: string; cursor?: SearchCursor }) {
   const { products, totalCount, pageInfo } = await searchProducts(term, cursor);
+  const view = <ResourceView kind="search" term={term} totalCount={totalCount} />;
   if (products.length === 0) {
-    if (cursor) {
-      return (
-        <p className={styles.message}>
-          このページには商品がありません。<Link href={getSearchUrl(term)}>最初のページへ</Link>
-        </p>
-      );
-    }
-    return <p className={styles.message}>「{term}」に一致する商品は見つかりませんでした。</p>;
+    return (
+      <>
+        {view}
+        {cursor ? (
+          <p className={styles.message}>
+            このページには商品がありません。<Link href={getSearchUrl(term)}>最初のページへ</Link>
+          </p>
+        ) : (
+          <p className={styles.message}>「{term}」に一致する商品は見つかりませんでした。</p>
+        )}
+      </>
+    );
   }
   const previous = (pageInfo.hasPreviousPage || (cursor && "after" in cursor)) && pageInfo.startCursor;
   const next = (pageInfo.hasNextPage || (cursor && "before" in cursor)) && pageInfo.endCursor;
 
   return (
     <>
+      {view}
       <p className={styles.summary}>
         「{term}」の検索結果：
         {totalCount > products.length ? `${totalCount} 件中 ${products.length} 件を表示` : `${products.length} 件`}
