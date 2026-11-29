@@ -195,7 +195,7 @@
     border: 1px solid currentColor;
     border-radius: 0.375rem;
     background: var(--foreground);
-    /*background: color-mix(in oklch, var(--foreground) 50%, transparent);*/
+    /*background: color-mix(in oklab, var(--foreground) 50%, transparent);*/
     color: var(--background);
     font-weight: 600;
     cursor: pointer;

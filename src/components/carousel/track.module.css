@@ -63,7 +63,7 @@
     border: none;
     border-radius: 50%;
     color: var(--foreground);
-    background: color-mix(in oklch, var(--background) 50%, transparent);
+    background: color-mix(in oklab, var(--background) 50%, transparent);
     backdrop-filter: blur(10px);
     cursor: pointer;
   }

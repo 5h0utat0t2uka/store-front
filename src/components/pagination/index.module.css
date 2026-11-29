@@ -33,7 +33,7 @@
 
   > span {
     color: var(--secondary);
-    background: color-mix(in oklch, var(--foreground) 6%, transparent);
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
   }
 
   @media (forced-colors: active) {

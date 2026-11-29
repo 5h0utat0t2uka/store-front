@@ -74,7 +74,7 @@
     &::before {
       content: attr(data-required);
       color: orangered;
-      background: color-mix(in oklch, orangered 20%, transparent);
+      background: color-mix(in oklab, orangered 20%, transparent);
       padding: 0.5rem;
       border-radius: 0.25rem;
       font-size: 0.75rem;
@@ -94,7 +94,7 @@
     color: var(--foreground);
     font-size: max(1rem, 1em);
     /*&::placeholder {
-      color: color-mix(in oklch, var(--secondary) 50%, transparent);
+      color: color-mix(in oklab, var(--secondary) 50%, transparent);
     }*/
   }
 

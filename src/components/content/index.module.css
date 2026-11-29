@@ -93,7 +93,7 @@
 
   blockquote {
     padding-inline-start: 1em;
-    border-inline-start: 0.25rem solid color-mix(in oklch, currentColor 25%, transparent);
+    border-inline-start: 0.25rem solid color-mix(in oklab, currentColor 25%, transparent);
   }
 
   hr {

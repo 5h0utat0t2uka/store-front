@@ -82,8 +82,8 @@
             font-size: 0.875rem;
             /*color: var(--background);*/
             /*background: var(--foreground);*/
-            background: color-mix(in oklch, currentColor 8%, transparent);
-            /*background: color-mix(in oklch, var(--foreground) 50%, transparent);*/
+            background: color-mix(in oklab, currentColor 8%, transparent);
+            /*background: color-mix(in oklab, var(--foreground) 50%, transparent);*/
             &::before {
               /*content: "#";*/
               /*margin-inline-end: 0.25rem;*/
