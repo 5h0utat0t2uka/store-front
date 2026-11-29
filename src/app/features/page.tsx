@@ -44,8 +44,10 @@ async function FeatureResults({ searchParams }: Pick<FeaturesProps, "searchParam
               <Image
                 {...image}
                 alt=""
-                sizes={index === 0 ? FEATURE_LIST_SIZES : "auto"}
-                loading={index === 0 ? "eager" : "lazy"}
+                // sizes={index === 0 ? FEATURE_LIST_SIZES : "auto"}
+                // loading={index === 0 ? "eager" : "lazy"}
+                sizes={FEATURE_LIST_SIZES}
+                loading={index < PAGE_SIZE ? "eager" : "lazy"}
               />
             </div>
             <div className={styles.meta}>

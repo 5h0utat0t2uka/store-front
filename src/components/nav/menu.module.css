@@ -2,7 +2,6 @@
   position: fixed;
   contain: content;
   /*position: sticky;*/
-  inset-block-end: 0;
   inset-block-end: calc(var(--menu-block) / 2);
   inset-inline-start: 50%;
   /*translate: -50% -100%;*/
@@ -11,7 +10,7 @@
   block-size: var(--menu-block);
   contain: content;
   /*background: color-mix(in srgb, var(--background) 90%, transparent);*/
-  background: color-mix(in oklch, var(--foreground) 90%, transparent);
+  background: color-mix(in oklch, var(--popover) 90%, transparent);
   backdrop-filter: blur(10px);
   inline-size: max-content;
   /*inline-size: 10rem;*/
@@ -30,7 +29,9 @@
   text-transform: uppercase;
   font-size: 0.8rem;
   /*color: var(--foreground);*/
-  color: var(--background);
+  color: var(--primary);
+  color: light-dark(black, white);
+  box-shadow: var(--shadow);
   z-index: 100;
   svg {
     block-size: 0.8lh;
@@ -42,16 +43,13 @@
   }
 }
 
-/* showModal() で最前面のレイヤーに表示される。<dialog> 自体は画面全体を覆う透明な入れ物にして、
-   見た目は .panel に持たせる。<dialog> に transform などを当てると、中の position: fixed の基準が
-   画面から <dialog> に変わるが、<dialog> が画面と同じ寸法なので閉じるボタンの位置はずれない。 */
 .dialog {
+  --dialog-backdrop-blur: 20px;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
   margin: 0;
   background: transparent;
-  /* .panel の cqi / cqb を、祖先のコンテナではなくこの <dialog>（＝画面）基準にする。 */
   container-type: size;
 
   /* 閉じているときの display: none を上書きしないよう、開いているときだけ指定する。 */
@@ -60,38 +58,40 @@
     place-items: center;
   }
 
-  /* 閉じるボタンは position: fixed なので、form の箱をなくして .panel だけを中央に置く。 */
+  /* 閉じるボタンのフォームがグリッドの行を占めないようにする。 */
   > form {
     display: contents;
   }
 
-  /* DOM の順序では .panel が後ろにあるため、閉じるボタンを前面に出す。 */
+  /* スクロールするナビゲーションの手前に閉じるボタンを置く。 */
   .menu {
     z-index: 1;
   }
 }
 
-/*.nav {
+.nav {
   inline-size: 100%;
   block-size: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: clamp(1rem, 4vw, 3rem);
   padding-block-end: 7rem;
-  background: color-mix(in oklch, var(--background) 90%, transparent);
-  backdrop-filter: blur(20px);
   color: var(--foreground);
   place-content: center;
 
-  .list {
+  ul {
     display: flex;
     flex-direction: column;
     gap: 2rem;
     place-content: center;
     place-items: center;
-    font-size: 5rem;
-    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1.35;
     padding: 3rem;
+    > li:not(:has(a)) {
+      text-decoration: line-through;
+      text-decoration-thickness: 4px;
+      text-decoration-color: red;
+    }
   }
-}*/
+}

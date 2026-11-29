@@ -1,10 +1,20 @@
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
-  --foreground: #171717;
+  /*--background: #f5f5f5;*/
+  /*--foreground: #0a0a0a;*/
+  --background: light-dark(#f5f5f5, #0a0a0a);
+  --foreground: light-dark(#0a0a0a, #f5f5f5);
+  --primary: light-dark(oklch(30% 0 none), oklch(95% 0 none));
+  --secondary: light-dark(oklch(55% 0 none), oklch(65% 0 none));
+  --border: light-dark(oklch(88% 0 none), oklch(30% 0 none));
+  --popover: light-dark(#fcfcfc, #191919);
+  /*--shadow: 0 4px 16px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 38%));*/
+  --shadow: 0 4px 16px
+    light-dark(color-mix(in oklch, black 12%, transparent), color-mix(in oklch, black 38%, transparent));
   --w: tan(atan2(var(--_w), 1px));
   --h: tan(atan2(var(--_h), 1px));
-  --content-inline: min(100%, 72rem);
+  /*--content-inline: min(100%, 72rem);*/
+  --content-inline: min(100%, 1100px);
   --space: clamp(1rem, 0.368rem + 3.16vw, 1.75rem);
   /*--header-block: calc((var(--space) * 2) + 60px);*/
   --header-block: calc((var(--space) * 2) + 2rem);
@@ -13,9 +23,6 @@
   --menu-position: -50% 0;
   /*--footer-block: var(--header-block);*/
 
-  --primary: light-dark(oklch(20% 0 none), oklch(98% 0 none)); /* #191919 / #fafafa */
-  --secondary: light-dark(oklch(57% 0 none), oklch(72% 0 none)); /* #484848 / #a6a6a6 */
-  --border: light-dark(oklch(84% 0 none), oklch(36% 0 none)); /* #b9b9b9 / #595959 */
   @media (min-aspect-ratio: 0.8) {
     --menu-block: 3.2rem;
     --menu-position: -50% -100%;
@@ -23,12 +30,12 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
+/*@media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
   }
-}
+}*/
 
 /* modal の <dialog> が開いている間は、背面のページをスクロールさせない。
    overscroll-behavior だけでは、中身がはみ出していないダイアログで Safari が背面をスクロールさせる。
@@ -51,9 +58,9 @@ body {
   /*min-block-size: 100%;*/
   /*display: flex;
   flex-direction: column;*/
-  color: var(--foreground);
+  color: var(--primary);
   background: var(--background);
-  font-family: "Gen Interface JP", system-ui, sans-serif;
+  font-family: "Gen Interface JP", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -139,39 +146,6 @@ h3 {
     padding-block-end: calc(var(--space) * 2 + var(--menu-block));
     @media (min-aspect-ratio: 0.8) {
       padding-block-end: calc(var(--menu-block) * 3);
-    }
-  }
-  > dialog[aria-label="Menu"] {
-    :where(nav) {
-      /*inline-size: 90cqi;*/
-      /*block-size: 90cqb;*/
-      inline-size: 100%;
-      block-size: 100%;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: clamp(1rem, 4vw, 3rem);
-      padding-block-end: 7rem;
-      background: color-mix(in oklch, var(--background) 90%, transparent);
-      backdrop-filter: blur(20px);
-      color: var(--foreground);
-      place-content: center;
-      ul {
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
-        place-content: center;
-        place-items: center;
-        font-size: 5rem;
-        /*font-size: clamp(1.5rem, 4vw, 2.5rem);*/
-        font-size: clamp(2rem, 5vw, 3rem);
-        line-height: 1.35;
-        padding: 3rem;
-        > li:not(:has(a)) {
-          text-decoration: line-through;
-          text-decoration-thickness: 4px;
-          text-decoration-color: red;
-        }
-      }
     }
   }
 }

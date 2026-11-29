@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { CartContents } from "@/components/cart/contents";
+import { Suspense } from "react";
+import { seedCart } from "@/lib/shopify/cart-server";
+import { CartDetails } from "./cart-details";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -7,17 +9,25 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// カートの内容はルートレイアウトがサーバーで読み、CartProvider 経由で届く。
-// ヘッダーのパネルと同じ内容を、1 ページとして表示する。
+async function LoadedCart() {
+  const { errors } = await seedCart();
+  return <CartDetails loadFailed={Boolean(errors?.length)} />;
+}
+
 export default function CartPage() {
   return (
     <main className={styles.main}>
       <article>
-        <hgroup>
-          <h1>Cart</h1>
-          <p>税金と送料はチェックアウト時に計算されます。</p>
-        </hgroup>
-        <CartContents />
+        <Suspense
+          fallback={
+            <hgroup>
+              <h1>Cart</h1>
+              <p role="status">カートを読み込んでいます…</p>
+            </hgroup>
+          }
+        >
+          <LoadedCart />
+        </Suspense>
       </article>
     </main>
   );
