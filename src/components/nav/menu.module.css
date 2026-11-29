@@ -10,7 +10,7 @@
   block-size: var(--menu-block);
   contain: content;
   /*background: color-mix(in srgb, var(--background) 90%, transparent);*/
-  background: color-mix(in oklch, var(--popover) 90%, transparent);
+  background: color-mix(in oklab, var(--popover) 90%, transparent);
   backdrop-filter: blur(10px);
   inline-size: max-content;
   /*inline-size: 10rem;*/

@@ -17,7 +17,7 @@
   contain: strict;
   position: relative;
   clip-path: inset(0 round 0.75rem);
-  background: color-mix(in oklch, currentColor 4%, transparent);
+  background: color-mix(in oklab, currentColor 4%, transparent);
   > * {
     grid-area: 1 / 1;
   }
@@ -49,7 +49,7 @@
     > .description {
       font-size: 0.875rem;
       line-height: 1.4;
-      color: color-mix(in oklch, var(--foreground) 80%, transparent);
+      color: color-mix(in oklab, var(--foreground) 80%, transparent);
       text-align: center;
     }
     > .link {

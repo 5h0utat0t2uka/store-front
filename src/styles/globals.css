@@ -10,7 +10,7 @@
   --popover: light-dark(#fcfcfc, #191919);
   /*--shadow: 0 4px 16px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 38%));*/
   --shadow: 0 4px 16px
-    light-dark(color-mix(in oklch, black 12%, transparent), color-mix(in oklch, black 38%, transparent));
+    light-dark(color-mix(in oklab, black 12%, transparent), color-mix(in oklab, black 38%, transparent));
   --w: tan(atan2(var(--_w), 1px));
   --h: tan(atan2(var(--_h), 1px));
   /*--content-inline: min(100%, 72rem);*/
@@ -82,7 +82,7 @@ select,
 textarea {
   font: inherit;
   &::placeholder {
-    color: color-mix(in oklch, var(--secondary) 50%, transparent);
+    color: color-mix(in oklab, var(--secondary) 50%, transparent);
   }
 }
 
@@ -165,6 +165,11 @@ h3 {
   syntax: "<url>";
   inherits: false;
   initial-value: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L16 12L8 20" /></svg>');
+}
+@property --icon-check {
+  syntax: "<url>";
+  inherits: false;
+  initial-value: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12l6 6L20 6"/></svg>');
 }
 @property --icon-tag {
   syntax: "<url>";

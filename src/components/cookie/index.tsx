@@ -9,7 +9,7 @@ import styles from "./index.module.css";
 const settingsId = "storefront-cookie-settings";
 const purposes = {
   analytics: {
-    label: "分析（Shopifyストア分析）",
+    label: "分析（ストア分析）",
     description: "閲覧したページや商品など、サイトの利用状況を分析して改善に役立てるためのCookieです。",
   },
   preferences: {
@@ -21,11 +21,6 @@ const purposes = {
     description: "広告の効果測定や、興味・関心に応じた広告表示のためのCookieです。",
   },
 } as const;
-// const purposeLabels = {
-//   analytics: "分析（Shopifyストア分析）",
-//   preferences: "パーソナライズ",
-//   marketing: "広告・マーケティング",
-// } as const;
 
 export function CookieSettingsButton({ children = "Cookie設定" }: { children?: string }) {
   return (
@@ -99,7 +94,7 @@ export function CookieConsent() {
             <p>
               この設定はCookie Preferenceからいつでも変更できます。
               <br />
-              保存された設定内容は、関連するポリシーの内容に変更があった場合、あるいは1年間のいずれか短い期間内有効です。
+              保存された設定内容は、関連するポリシーの内容に変更があった場合、あるいは1年間のいずれか短い期間有効です。
             </p>
           </hgroup>
           <div className={styles.purposes}>

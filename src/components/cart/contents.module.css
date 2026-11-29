@@ -36,13 +36,13 @@
       overflow: clip;
       contain: strict;
       &:is(:empty) {
-        background: color-mix(in oklch, currentColor 4%, transparent);
+        background: color-mix(in oklab, currentColor 4%, transparent);
       }
       .image {
         inline-size: 100%;
         object-fit: contain;
         object-fit: cover;
-        background: color-mix(in oklch, currentColor 4%, transparent);
+        background: color-mix(in oklab, currentColor 4%, transparent);
       }
     }
   }

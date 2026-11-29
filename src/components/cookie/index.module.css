@@ -1,8 +1,11 @@
 .consent {
-  inline-size: min(calc(100% - var(--space) * 2), 550px);
+  contain: content;
+  /*inline-size: min(calc(100% - var(--space) * 2), 550px);*/
+  inline-size: min(calc(100% - var(--space) * 1), 550px);
   position: fixed;
   /*inset-block-end: max(var(--space), env(safe-area-inset-bottom));*/
-  inset-block-end: calc(var(--menu-block) / 2);
+  /*inset-block-end: calc(var(--menu-block) / 2);*/
+  inset-block-end: max(calc(var(--menu-block) / 2), env(safe-area-inset-bottom));
   inset-inline-start: 50%;
   translate: -50% 0;
   z-index: 101;
@@ -11,17 +14,18 @@
   place-items: center;
   padding: var(--space);
   border-radius: 1rem;
-  /*background: color-mix(in oklch, var(--foreground) 80%, transparent);*/
+  /*background: color-mix(in oklab, var(--foreground) 80%, transparent);*/
   /*background: var(--popover);*/
   backdrop-filter: blur(20px);
-  background: color-mix(in oklch, var(--popover) 90%, transparent);
+  background: color-mix(in oklab, var(--popover) 90%, transparent);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
   /*backdrop-filter: blur(20px);*/
   color: var(--primary);
   text-align: center;
   @media (min-aspect-ratio: 0.8) {
-    inset-block-end: calc(var(--menu-block) * 1.5);
+    /*inset-block-end: calc(var(--menu-block) * 1.5);*/
+    inset-block-end: max(calc(var(--menu-block) * 1.5), env(safe-area-inset-bottom));
   }
   > h2 {
     font-size: 1rem;
@@ -47,7 +51,9 @@
       padding: 0.5em 2em;
       border-radius: 0.375rem;
       font-size: 0.8rem;
-      &:is(:last-child) {
+      background: color-mix(in oklab, var(--foreground) 8%, var(--background));
+      border: 1px solid var(--border);
+      &:not(:last-child) {
         background: var(--foreground);
         border: 1px solid var(--foreground);
         color: var(--background);
@@ -57,11 +63,11 @@
 }
 
 .settings {
+  contain: content;
   margin: auto;
-  inline-size: min(90%, 480px);
   inline-size: min(calc(100% - var(--space) * 2), 600px);
   max-block-size: 90dvb;
-  padding: var(--space);
+  padding: calc(var(--space) * 1.5);
   color: var(--foreground);
   background: var(--popover);
   border: 1px solid var(--border);
@@ -84,16 +90,65 @@
       padding: var(--space);
       border-radius: 0.375rem;
       background: var(--background);
-      background: color-mix(in oklch, var(--foreground) 4%, transparent);
+      background: color-mix(in oklab, var(--foreground) 4%, transparent);
       > .purpose {
         display: grid;
         grid-template-columns: max-content 1fr;
         gap: 0.5em 1em;
+        &:has(input:disabled) {
+          input {
+            opacity: 0.5;
+          }
+        }
+        input {
+          --size: 1lh;
+          --box-color: #256ae2;
+          --icon-color: white;
+          display: grid;
+          place-content: center;
+          appearance: none;
+          position: relative;
+          inline-size: var(--size);
+          aspect-ratio: 1;
+          background: var(--background);
+          border: solid 1px var(--border);
+          border-radius: 4px;
+
+          &::before {
+            grid-area: 1 / 1;
+            /*position: absolute;*/
+            /*inset: 0;*/
+            content: "";
+            mask-image: var(--icon-check);
+            mask-size: contain;
+            aspect-ratio: 1;
+            background-color: var(--icon-color);
+            place-self: center;
+            block-size: 0.65lh;
+            display: grid;
+            opacity: 0;
+          }
+          &:checked {
+            background: var(--box-color);
+            border-color: color-mix(in oklab, var(--box-color) 8%, var(--background));
+          }
+          &:checked::before {
+            opacity: 1;
+          }
+          @media (any-hover: hover) {
+            transition: border 0.2s ease-in-out;
+            &:hover {
+              cursor: pointer;
+              border-color: var(--box-color);
+            }
+          }
+        }
         label {
           display: flex;
           gap: 0.5em;
           align-items: baseline;
-          min-block-size: 1.5rem;
+          inline-size: fit-content;
+          /*min-block-size: 1.5rem;*/
         }
         p {
           grid-area: 2 / 2;
@@ -106,12 +161,14 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.5rem;
+      gap: 1rem;
       > * {
         /*flex: 1 1 0;*/
         padding: 0.8em 2em;
         border-radius: 0.375rem;
         font-size: 0.8rem;
+        background: color-mix(in oklab, var(--foreground) 8%, var(--background));
+        border: 1px solid var(--border);
         &:is(:last-child) {
           background: var(--foreground);
           border: 1px solid var(--foreground);
