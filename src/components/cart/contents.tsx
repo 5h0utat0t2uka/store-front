@@ -21,11 +21,17 @@ const DEFAULT_VARIANT_TITLE = "Default Title";
 // ヘッダーの popover とカートのページで共有する。
 export function CartContents({ onNavigate, visible = true }: Props & { visible?: boolean }) {
   return (
-    <Suspense fallback={<p role="status">カートを読み込んでいます…</p>}>
+    <Suspense fallback={null}>
       {visible && <CartView />}
       <CartBody onNavigate={onNavigate} />
     </Suspense>
   );
+  // return (
+  //   <Suspense fallback={<p role="status">カートを読み込んでいます…</p>}>
+  //     {visible && <CartView />}
+  //     <CartBody onNavigate={onNavigate} />
+  //   </Suspense>
+  // );
 }
 
 function CartBody({ onNavigate }: Props) {
@@ -58,7 +64,7 @@ function CartBody({ onNavigate }: Props) {
           ))}
         </div>
       )}
-
+      {/*{lines.length > 0 && ()}*/}
       {lines.length === 0 ? (
         <p>カートに商品はありません。</p>
       ) : (

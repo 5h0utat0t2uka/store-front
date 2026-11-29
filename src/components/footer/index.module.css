@@ -51,7 +51,7 @@
         }
       }
       > form {
-        inline-size: min(60cqi, 400px);
+        inline-size: min(100%, 360px);
       }
     }
   }
@@ -190,7 +190,11 @@
           li {
             font-size: 0.875rem;
             text-box: cap alphabetic trim-both;
-            a {
+            button {
+              border: none;
+            }
+            a,
+            button {
               font-size: 0.875rem;
               @media (any-hover: hover) {
                 &:hover {

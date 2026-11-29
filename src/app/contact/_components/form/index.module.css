@@ -73,8 +73,8 @@
     color: var(--secondary);
     &::before {
       content: attr(data-required);
-      color: red;
-      background: color-mix(in oklch, red 20%, transparent);
+      color: orangered;
+      background: color-mix(in oklch, orangered 20%, transparent);
       padding: 0.5rem;
       border-radius: 0.25rem;
       font-size: 0.75rem;

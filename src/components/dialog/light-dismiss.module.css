@@ -1,4 +1,6 @@
 .dialog::backdrop {
-  background: color-mix(in oklch, var(--background) 60%, transparent);
-  backdrop-filter: blur(10px);
+  /*background: color-mix(in oklch, var(--background) 60%, transparent);*/
+  /*backdrop-filter: blur(10px);*/
+  background: color-mix(in oklch, var(--background) 85%, transparent);
+  backdrop-filter: blur(var(--dialog-backdrop-blur, 20px));
 }

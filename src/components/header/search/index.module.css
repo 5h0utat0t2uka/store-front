@@ -8,13 +8,15 @@
    高さは中身で決まり、画面に収まらない分は .results の中でスクロールする。 */
 .dialog {
   --offset: clamp(1rem, 15dvb, 8rem);
-  inline-size: min(100% - 2rem, 36rem);
+  /*inline-size: min(100% - 2rem, 36rem);*/
+  inline-size: min(calc(100% - var(--space) * 2), 600px);
   max-block-size: calc(100dvb - var(--offset) - 1rem);
   margin-block: var(--offset) auto;
   margin-inline: auto;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
-  background: var(--background);
+  background: var(--popover);
+  box-shadow: var(--shadow);
   color: var(--foreground);
   overflow: hidden;
 

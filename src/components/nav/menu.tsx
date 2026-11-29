@@ -1,49 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import styles from "./menu.module.css";
 
-// type Props = {
-//   children?: ReactNode;
-// };
-
-// export function Menu({ children }: Props) { })
 export function Menu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  // パネルの外側で押し始めたかどうか。描画には使わない値なので、state ではなく ref で持つ。
-  const pressedOutsideRef = useRef(false);
-
-  // showModal() で開くと、ブラウザがダイアログの外側（#root を含むページ全体）を inert として扱い、
-  // フォーカスの閉じ込め、Esc や戻る操作での閉じる動作、閉じたあとのフォーカスの復帰まで処理する。
-  // そのため inert の付け外しや開閉の状態は自分で持たない。
   const open = () => dialogRef.current?.showModal();
-
-  // <dialog> は画面全体を覆うため、パネルの外側のクリックも <dialog> 自身へのクリックとして届く。
-  // 中身は外から渡されるので、リンクごとではなくダイアログでまとめてクリックを受ける。
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    // パネルの中で押して外側で離した操作（文字の選択など）では閉じないよう、押した位置も見る。
-    const trackPress = (event: PointerEvent) => {
-      pressedOutsideRef.current = event.target === dialog;
-    };
-
-    const closeOnClick = (event: MouseEvent) => {
-      const outside = pressedOutsideRef.current && event.target === dialog;
-      // ダイアログはレイアウトにあり、ページを移動しても残るため、リンクで移動するときは自分で閉じる。
-      const link = event.target instanceof Element && event.target.closest("a[href]");
-      if (outside || link) dialog.close();
-    };
-
-    dialog.addEventListener("pointerdown", trackPress);
-    dialog.addEventListener("click", closeOnClick);
-    return () => {
-      dialog.removeEventListener("pointerdown", trackPress);
-      dialog.removeEventListener("click", closeOnClick);
-    };
-  }, []);
+  const close = () => dialogRef.current?.close();
 
   return (
     <>
@@ -61,7 +26,7 @@ export function Menu() {
         <span className={styles.label}>Menu</span>
       </button>
 
-      <dialog ref={dialogRef} className={styles.dialog} aria-label="Menu">
+      <LightDismissDialog ref={dialogRef} className={styles.dialog} aria-label="Menu">
         {/* 開くボタンはダイアログの外側にあり操作できなくなるため、同じ位置に閉じるボタンを重ねる。
             パネルより前に置き、中身の量にかかわらず、開いたときのフォーカスをこのボタンに当てる。 */}
         <form method="dialog">
@@ -75,27 +40,37 @@ export function Menu() {
             <span className={styles.label}>Menu</span>
           </button>
         </form>
-        <nav>
+        <nav className={styles.nav}>
           <ul>
             <li>
-              <Link href="/">Home</Link>
+              <Link href="/" onClick={close}>
+                Home
+              </Link>
             </li>
             <li>
-              <Link href="/products">Products</Link>
+              <Link href="/products" onClick={close}>
+                Products
+              </Link>
             </li>
             <li>
-              <Link href="/features">Features</Link>
+              <Link href="/features" onClick={close}>
+                Features
+              </Link>
             </li>
             <li>
-              <Link href="/collections">Categories</Link>
+              <Link href="/collections" onClick={close}>
+                Categories
+              </Link>
             </li>
             <li>Blog</li>
             <li>
-              <Link href="/contact">Contact</Link>
+              <Link href="/contact" onClick={close}>
+                Contact
+              </Link>
             </li>
           </ul>
         </nav>
-      </dialog>
+      </LightDismissDialog>
     </>
   );
 }
