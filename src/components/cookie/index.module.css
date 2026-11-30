@@ -68,6 +68,7 @@
   inline-size: min(calc(100% - var(--space) * 2), 600px);
   max-block-size: 90dvb;
   padding: calc(var(--space) * 1.5);
+  padding-block-end: 0;
   color: var(--foreground);
   background: var(--popover);
   border: 1px solid var(--border);
@@ -165,6 +166,10 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 1rem;
+      position: sticky;
+      inset-block-end: 0;
+      background: var(--popover);
+      padding: calc(var(--space) * 1) 0 calc(var(--space) * 1);
       > * {
         /*flex: 1 1 0;*/
         padding: 0.8em 2em;

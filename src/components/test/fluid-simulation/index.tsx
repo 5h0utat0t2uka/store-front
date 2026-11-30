@@ -10,7 +10,7 @@ type Palette = {
   accent: string;
 };
 
-export type FluidSmokeProps = {
+export type Props = {
   /** 未指定なら OS の設定（prefers-color-scheme）に追従 */
   theme?: "light" | "dark";
   /** ライト・ダークテーマごとの背景色と煙の色 */
@@ -231,7 +231,7 @@ function hexToRgb(hex: string) {
   const full = value.length === 3 ? [...value].map((c) => c + c).join("") : value;
   const n = Number.parseInt(full, 16);
   if (full.length !== 6 || Number.isNaN(n)) {
-    throw new Error(`FluidSmoke: invalid hex color "${hex}"`);
+    throw new Error(`FluidSimulation: invalid hex color "${hex}"`);
   }
   return new Float32Array([((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]);
 }
@@ -317,7 +317,7 @@ function gridSize(resolution: number, width: number, height: number) {
 
 // ---------- コンポーネント ----------
 
-export function FluidSmoke({
+export function FluidSimulation({
   theme,
   palettes = DEFAULT_PALETTES,
   curl = 4,
@@ -330,7 +330,7 @@ export function FluidSmoke({
   paused = false,
   className,
   children,
-}: FluidSmokeProps) {
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const propsRef = useRef<Resolved | null>(null);
   const kickRef = useRef<(() => void) | null>(null);
