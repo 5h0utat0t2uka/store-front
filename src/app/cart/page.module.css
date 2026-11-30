@@ -10,6 +10,8 @@
   line-height: 1.8;
 
   > article {
+    container-type: inline-size;
+    container-name: cart;
     display: grid;
     grid-template-columns: 1fr;
     gap: calc(var(--space) * 2);
@@ -24,6 +26,9 @@
         text-wrap: pretty;
         margin-block-end: 0.5rem;
       }
+    }
+    > .skelton {
+      min-block-size: 100cqi;
     }
   }
   @media (min-aspect-ratio: 0.8) {
@@ -40,6 +45,9 @@
           /*top: calc(var(--header-block) + var(--space));*/
           font-size: clamp(1.5rem, 4vw, 2rem);
         }
+      }
+      > .skelton {
+        min-block-size: calc(100cqi - 20rem - calc(var(--space) * 2));
       }
     }
   }

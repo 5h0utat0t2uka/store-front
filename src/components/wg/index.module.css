@@ -1,0 +1,22 @@
+.root {
+  content-visibility: auto;
+  position: relative;
+  isolation: isolate;
+  /*contain: strict;*/
+  display: grid;
+  background-color: light-dark(var(--smoke-bg-light), var(--smoke-bg-dark));
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([data-paused]) {
+      transition: background-color 250ms ease-out;
+    }
+  }
+  > .canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+}

@@ -3,6 +3,7 @@
   grid-template-columns: 1fr auto;
   /*background: var(--background);*/
   background: color-mix(in oklab, var(--background) 50%, transparent);
+  backdrop-filter: blur(10px);
   /*inline-size: fit-content;*/
   /*inline-size: 100%;*/
   /*min-inline-size: max-content;*/

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CookieSettingsButton } from "@/components/cookie";
 import { Logo } from "@/components/header";
 import { NewsletterForm } from "@/components/newsletter/form";
+import { FluidSmoke } from "@/components/wg";
 import styles from "./index.module.css";
 
 type Props = {
@@ -14,7 +15,24 @@ type Props = {
 export function Footer({ name, policies = [] }: Props) {
   return (
     <footer className={styles.footer}>
-      <div className={styles.newsletter}>
+      <FluidSmoke
+        palettes={{
+          light: { background: "transparent", accent: "#dbdbdb" },
+          dark: { background: "transparent", accent: "#3d3d3d" },
+        }}
+        className={styles.newsletter}
+      >
+        <Image src="/bg.webp" width={1920} height={1067} alt="" loading="lazy" />
+        <section className={styles.form}>
+          <hgroup>
+            <h2>Subscribe to our newsletter</h2>
+            <p>Stay in the loop with drops, events, and in-stock alerts.</p>
+          </hgroup>
+          <NewsletterForm />
+        </section>
+      </FluidSmoke>
+
+      {/*<div className={styles.newsletter}>
         <Image src="/bg.webp" width={1600} height={1067} alt="" loading="lazy" />
         <section className={styles.form}>
           <hgroup>
@@ -23,13 +41,8 @@ export function Footer({ name, policies = [] }: Props) {
           </hgroup>
           <NewsletterForm />
         </section>
-      </div>
-      {/*<div className={styles.subscribe}>
-        <div>
-          <p>Join our newsletter</p>
-          <span>Subscribe</span>
-        </div>
       </div>*/}
+
       <div className={styles.common}>
         <div className={styles.content}>
           <section className={styles.store}>

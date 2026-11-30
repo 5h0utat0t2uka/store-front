@@ -8,13 +8,16 @@
     margin-inline: auto;
     margin-block-end: calc(var(--space) * 4);
     /*border-radius: 0.75rem;*/
+    /*border: 1px solid var(--border);*/
     clip-path: inset(0 round 0.75rem);
     /*inline-size: var(--content-inline);*/
     inline-size: var(--content-inline);
     max-inline-size: calc(100cqi - var(--space) - var(--space));
     /*min-block-size: 220px;*/
     padding: calc(var(--space) * 2) calc(var(--space) * 1);
+    /*background: color-mix(in oklab, var(--popover) 90%, transparent);*/
     /*background: color-mix(in oklch, var(--foreground) 6%, transparent);*/
+    background: var(--popover);
 
     > img {
       position: absolute;
@@ -23,9 +26,9 @@
       block-size: 100%;
       object-fit: cover;
       z-index: -1;
-      opacity: 0.5;
+      filter: brightness(1) opacity(0.5) contrast(1.2);
       @media (prefers-reduced-transparency) {
-        opacity: 1;
+        filter: brightness(1) opacity(1);
       }
     }
     > section {
