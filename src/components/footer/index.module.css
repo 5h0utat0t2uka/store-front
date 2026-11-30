@@ -17,7 +17,8 @@
     padding: calc(var(--space) * 2) calc(var(--space) * 1);
     /*background: color-mix(in oklab, var(--popover) 90%, transparent);*/
     /*background: color-mix(in oklch, var(--foreground) 6%, transparent);*/
-    background: var(--popover);
+    /*background: var(--popover);*/
+    background: light-dark(#e3e3e3, #191919);
 
     > img {
       position: absolute;
@@ -26,7 +27,7 @@
       block-size: 100%;
       object-fit: cover;
       z-index: -1;
-      filter: brightness(1) opacity(0.5) contrast(1.2);
+      filter: brightness(1) opacity(0.3) contrast(1.2);
       @media (prefers-reduced-transparency) {
         filter: brightness(1) opacity(1);
       }
