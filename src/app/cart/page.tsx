@@ -20,10 +20,13 @@ export default function CartPage() {
       <article>
         <Suspense
           fallback={
-            <hgroup>
-              <h1>Cart</h1>
-              <p role="status">カートを読み込んでいます…</p>
-            </hgroup>
+            <>
+              <hgroup>
+                <h1>Cart</h1>
+                <p role="status">カートを読み込んでいます…</p>
+              </hgroup>
+              <div className={styles.skelton}></div>
+            </>
           }
         >
           <LoadedCart />

@@ -9,7 +9,7 @@ import styles from "./index.module.css";
 const settingsId = "storefront-cookie-settings";
 const purposes = {
   analytics: {
-    label: "分析（ストア分析）",
+    label: "アナリティクス",
     description: "閲覧したページや商品など、サイトの利用状況を分析して改善に役立てるためのCookieです。",
   },
   preferences: {
@@ -52,7 +52,7 @@ export function CookieConsent() {
         <section className={styles.consent} aria-labelledby={heading}>
           <h2 id={heading}>Cookieの利用について</h2>
           <p>
-            当サイトは必須のものを除き、同意を得られた項目のCookieのみ利用します。
+            必須のものを除き、同意を得られた内容のCookieのみ利用します。
             <br />
             詳細は<Link href="/policies/privacy-policy">プライバシーポリシー</Link>をご確認ください。
           </p>
@@ -61,7 +61,7 @@ export function CookieConsent() {
               拒否
             </button>
             <button type="button" onClick={() => saveChoice(ALL_OPTIONAL)}>
-              許可
+              同意
             </button>
             <CookieSettingsButton>設定</CookieSettingsButton>
           </div>
@@ -91,11 +91,7 @@ export function CookieConsent() {
         <form method="dialog" onSubmit={() => saveChoice(selection)}>
           <hgroup>
             <h2 id={`${settingsId}-title`}>Cookie設定</h2>
-            <p>
-              この設定はCookie Preferenceからいつでも変更できます。
-              <br />
-              保存された設定内容は、関連するポリシーの内容に変更があった場合、あるいは1年間のいずれか短い期間有効です。
-            </p>
+            <p>この設定はCookie Preferenceからいつでも変更できます。</p>
           </hgroup>
           <div className={styles.purposes}>
             <div className={styles.purpose}>
@@ -120,6 +116,9 @@ export function CookieConsent() {
               </div>
             ))}
           </div>
+          <p className={styles.note}>
+            保存された設定内容は、関連するポリシーの内容に変更があった場合、あるいは1年間のいずれか短い期間有効です。
+          </p>
           <div className={styles.actions}>
             <button type="button" onClick={() => dialog.current?.close()}>
               キャンセル
