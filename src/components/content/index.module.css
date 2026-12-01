@@ -8,7 +8,9 @@
     gap: calc(var(--space) * 2);
     align-items: start;
     > header > h1 {
+      margin-block-start: 0;
       font-size: clamp(2rem, 5vw, 3rem);
+      text-box: trim-both;
       line-height: 1.5;
       text-wrap: pretty;
     }
@@ -25,7 +27,9 @@
         overflow-y: auto;
         scrollbar-width: none;
         > h1 {
+          margin-block-start: 0;
           font-size: clamp(1.5rem, 4vw, 2rem);
+          text-box: trim-both;
         }
       }
     }

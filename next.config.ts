@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
         path: "**/src/components/carousel/track.module.css",
         description: /is not recognized as a valid pseudo-class/,
       },
+      {
+        path: /(?:^|\/)src\/app\/policies\/\[handle\]\/table-of-contents\.module\.css$/,
+        description: /'target-current' is not recognized as a valid pseudo-class/,
+      },
     ],
   },
   async headers() {

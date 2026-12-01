@@ -24,6 +24,7 @@
         line-height: 1.5;
         /*text-wrap: balance;*/
         text-wrap: pretty;
+        text-box: trim-both;
         margin-block-end: 0.5rem;
       }
     }
