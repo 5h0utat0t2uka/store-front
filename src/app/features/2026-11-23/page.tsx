@@ -9,8 +9,7 @@ import styles from "./page.module.css";
 
 const pathname = "/features/2026-11-23";
 const feature = getFeatureByHref(pathname);
-const relatedFeatures = feature.related.map((href) => getFeatureByHref(href));
-console.log(relatedFeatures);
+// const relatedFeatures = feature.related.map((href) => getFeatureByHref(href));
 
 export function generateMetadata(_props: PageProps<typeof pathname>, parent: ResolvingMetadata): Promise<Metadata> {
   return createPageMetadata({ title: feature.title, url: feature.href }, parent);
