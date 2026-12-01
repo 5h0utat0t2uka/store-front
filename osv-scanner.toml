@@ -1,0 +1,12 @@
+[[IgnoredVulns]]
+id = "GHSA-ghv9-86vm-4v8m"
+ignoreUntil = 2026-12-07
+reason = """
+Windowsでのみ成立する脆弱性なので暫定的にリスク受容
+https://github.com/advisories/GHSA-ghv9-86vm-4v8m
+
+"""
+
+# id = "GHSA-vwc7-r8mq-g2x9"
+# ignoreUntil = 2026-09-26
+# reason = "adm-zip 0.6.0: 公式修正版が未公開のため、未修正リスクを期限付きで受容。上流PR https://github.com/cthackers/adm-zip/pull/575 を再確認する。"
