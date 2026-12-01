@@ -6,37 +6,22 @@ import { Logo } from "@/components/header";
 import { NewsletterForm } from "@/components/newsletter/form";
 // import { FluidSimulation } from "@/components/test/fluid-simulation";
 import { BayerDithering } from "@/components/test/bayer-dithering";
+import type { getFooterPolicyData } from "@/lib/shopify";
 import styles from "./index.module.css";
 
-// const policyLabels = new Map([
-//   ["terms-of-service", "利用規約"],
-//   ["terms-of-sale", "販売条件"],
-//   ["privacy-policy", "プライバシーポリシー"],
-//   ["refund-policy", "返品・返金ポリシー"],
-//   ["shipping-policy", "配送ポリシー"],
-//   ["legal-notice", "特定商取引法に基づく表記"],
-// ]);
-
-type Props = {
-  name: string;
-  // Shopify の管理画面（設定 → ポリシー）で作成済みのポリシー。
-  policies: { handle: string; title: string }[];
-  contactHtml: string;
-};
+type Props = { name: string } & Awaited<ReturnType<typeof getFooterPolicyData>>;
 
 export function Footer({ name, policies, contactHtml }: Props) {
   const legalLinks = [];
   const policyLinks = [];
 
-  for (const { handle, title } of policies) {
-    if (handle === "contact-information") continue; // 連絡先は <address> に表示する。
+  for (const { handle, displayTitle, footerPlacement } of policies) {
     const link = (
       <li key={handle}>
-        {/*<Link href={`/policies/${encodeURIComponent(handle)}`}>{policyLabels.get(handle) ?? title}</Link>*/}
-        <Link href={`/policies/${encodeURIComponent(handle)}`}>{title}</Link>
+        <Link href={`/policies/${encodeURIComponent(handle)}`}>{displayTitle}</Link>
       </li>
     );
-    if (handle === "terms-of-service" || handle === "legal-notice") {
+    if (footerPlacement === "legal") {
       legalLinks.push(link);
     } else {
       policyLinks.push(link);

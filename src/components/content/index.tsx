@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import styles from "./index.module.css";
 
 type Props = {
   title: string;
   html: string;
+  children?: ReactNode;
 };
 
 export function ContentBody({ html }: { html: string }) {
@@ -16,11 +18,14 @@ export function ContentBody({ html }: { html: string }) {
   );
 }
 
-export function Content({ title, html }: Props) {
+export function Content({ title, html, children }: Props) {
   return (
     <main className={styles.main}>
       <article>
-        <h1>{title}</h1>
+        <header>
+          <h1>{title}</h1>
+          {children}
+        </header>
         <ContentBody html={html} />
       </article>
     </main>

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Content } from "@/components/content";
 import { getShopPolicies } from "@/lib/shopify";
 import { parseHandle } from "@/lib/shopify/handle";
+import { getPolicyContents } from "./headings";
+import { TableOfContents } from "./table-of-contents";
 
 // ビルド時に 1 件も生成できないとビルドが失敗するため、ポリシーが 0 件のときに使う。
 // このハンドルのポリシーは存在しないので、404 のページとして生成される。
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/policies/[handle]
   const policy = await getPolicy(params);
 
   return {
-    title: policy.title,
+    title: policy.displayTitle,
     alternates: {
       canonical: `/policies/${encodeURIComponent(policy.handle)}`,
     },
@@ -39,5 +41,10 @@ export async function generateMetadata({ params }: PageProps<"/policies/[handle]
 
 export default async function PolicyPage({ params }: PageProps<"/policies/[handle]">) {
   const policy = await getPolicy(params);
-  return <Content title={policy.title} html={policy.body} />;
+  const { headings, html } = getPolicyContents(policy.body, policy.showTableOfContents);
+  return (
+    <Content title={policy.displayTitle} html={html}>
+      {headings.length > 0 && <TableOfContents headings={headings} />}
+    </Content>
+  );
 }

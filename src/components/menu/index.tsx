@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
-import styles from "./menu.module.css";
+import styles from "./index.module.css";
 
 export function Menu() {
   const dialogRef = useRef<HTMLDialogElement>(null);

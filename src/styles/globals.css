@@ -18,6 +18,7 @@
   --space: clamp(1rem, 0.368rem + 3.16vw, 1.75rem);
   /*--header-block: calc((var(--space) * 2) + 60px);*/
   --header-block: calc((var(--space) * 2) + 2rem);
+  --header-top: calc(var(--space) / 2);
   --menu-block: 2.8rem;
   --menu-position: -50% -50%;
   --menu-position: -50% 0;
@@ -52,7 +53,7 @@ body {
 /*html,
 body,*/
 html {
-  scroll-padding-block-start: var(--header-block);
+  scroll-padding-block-start: calc(var(--space) + var(--header-block));
 }
 body {
   /*min-block-size: 100%;*/

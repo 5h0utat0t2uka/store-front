@@ -295,12 +295,6 @@ const SHOP_POLICIES_QUERY = gql(
       contactInformation {
         ...ShopPolicyFields
       }
-      subscriptionPolicy {
-        id
-        handle
-        title
-        body
-      }
     }
   }
 `,
@@ -319,8 +313,6 @@ export type ShopMetadata = {
 export type ProductDetail = NonNullable<StorefrontApi.ResultOf<typeof PRODUCT_QUERY>["product"]>;
 
 export type ContentPage = NonNullable<StorefrontApi.ResultOf<typeof PAGE_QUERY>["page"]>;
-
-export type ShopPolicy = NonNullable<StorefrontApi.ResultOf<typeof SHOP_POLICIES_QUERY>["shop"]["privacyPolicy"]>;
 
 // 各関数の結果はビルド時の静的生成に含まれ、cacheLife の revalidate の間隔で再検証される。
 // expire を 5 分未満、stale を 30 秒未満、revalidate を 0 にすると静的生成から外れ、
@@ -587,7 +579,7 @@ export async function getPageByHandle(handle: string): Promise<ContentPage | nul
 
 // 作成済みのポリシーを、フッターに並べる順で返す。
 // フッターは全ページのレイアウトで使うため、ショップ情報と同じく stale を 5 分にして App Shell に含める。
-export async function getShopPolicies(): Promise<ShopPolicy[]> {
+export async function getShopPolicies() {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
 
@@ -601,29 +593,40 @@ export async function getShopPolicies(): Promise<ShopPolicy[]> {
   if (!shop) {
     throw new Error("Failed to fetch shop policies from Shopify Storefront API: Invalid response format.");
   }
-  // 未設定のキャンセルポリシーは既定の文面を持つが、id は null になる。
-  return [
-    shop.termsOfService,
-    shop.termsOfSale,
-    shop.privacyPolicy,
-    shop.refundPolicy,
-    shop.shippingPolicy,
-    shop.legalNotice,
-    shop.contactInformation,
-    // shop.subscriptionPolicy,
-  ].filter((policy): policy is ShopPolicy => policy?.id != null);
+  const policies: {
+    policy: typeof shop.privacyPolicy;
+    displayTitle: string;
+    footerPlacement?: "policy" | "legal" | "address";
+    showTableOfContents?: boolean;
+  }[] = [
+    { policy: shop.termsOfService, displayTitle: "利用規約", footerPlacement: "legal" },
+    { policy: shop.termsOfSale, displayTitle: "販売条件", showTableOfContents: false },
+    { policy: shop.privacyPolicy, displayTitle: "プライバシーポリシー" },
+    { policy: shop.refundPolicy, displayTitle: "返品・返金ポリシー" },
+    { policy: shop.shippingPolicy, displayTitle: "配送ポリシー" },
+    { policy: shop.legalNotice, displayTitle: "特定商取引法に基づく表記", footerPlacement: "legal" },
+    {
+      policy: shop.contactInformation,
+      displayTitle: "連絡先情報",
+      footerPlacement: "address",
+      showTableOfContents: false,
+    },
+  ];
+  return policies.flatMap(({ policy, displayTitle, footerPlacement = "policy", showTableOfContents = true }) =>
+    policy?.id == null ? [] : [{ ...policy, displayTitle, footerPlacement, showTableOfContents }],
+  );
 }
 
 // 失敗した結果をキャッシュしないよう、フォールバックはキャッシュ関数の外で行う。
-export async function getFooterPolicyData(): Promise<{
-  policies: Pick<ShopPolicy, "handle" | "title">[];
-  contactHtml: string;
-}> {
+export async function getFooterPolicyData() {
   try {
     const policies = await getShopPolicies();
+    const contact = policies.find((policy) => policy.footerPlacement === "address");
     return {
-      policies: policies.map(({ handle, title }) => ({ handle, title })),
-      contactHtml: policies.find(({ handle }) => handle === "contact-information")?.body.trim() ?? "",
+      policies: policies
+        .filter((policy) => policy.footerPlacement !== "address")
+        .map(({ handle, displayTitle, footerPlacement }) => ({ handle, displayTitle, footerPlacement })),
+      contactHtml: contact?.body.trim() ?? "",
     };
   } catch (error) {
     // Next.js が制御に使う内部エラーは握りつぶさない。
