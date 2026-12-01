@@ -1,8 +1,10 @@
 import "server-only";
-import { createShopifyRequestContext, createStorefrontClient } from "@shopify/hydrogen";
+import { createShopifyRequestContext, createStorefrontClient, defineShopifyI18n } from "@shopify/hydrogen";
 import { getShopifyCookieHeader } from "./storefront-cookies";
 
-export const I18N = { country: "JP", language: "JA" } as const;
+export const I18N = defineShopifyI18n({
+  defaultLocale: { country: "JP", language: "JA" },
+});
 
 function readConfig() {
   const storeDomain = process.env.PUBLIC_STORE_DOMAIN?.trim();
@@ -28,6 +30,7 @@ export function createCatalogClient() {
   const requestContext = createShopifyRequestContext({
     request: { headers: new Headers() },
     i18n: I18N,
+    locale: I18N.defaultLocale,
   });
   return createStorefrontClient({
     type: "private_no_buyer_context",

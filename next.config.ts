@@ -46,6 +46,10 @@ const nextConfig: NextConfig = {
             value: "nosniff",
           },
           {
+            key: "X-Frame-Options",
+            value: "sameorigin",
+          },
+          {
             key: "Strict-Transport-Security",
             value: "max-age=31536000",
           },

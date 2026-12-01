@@ -10,7 +10,7 @@ export async function StorefrontScripts() {
   return (
     <AnalyticsRuntime
       shop={{ shopId: shop.id, myshopifyDomain: domain, storefrontId: "0" }}
-      i18n={{ ...I18N, currency: shop.currency }}
+      i18n={{ ...I18N.defaultLocale, currency: shop.currency }}
     />
   );
 }
