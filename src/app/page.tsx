@@ -91,15 +91,6 @@ export default function Home(_props: PageProps<"/">) {
             View All
           </Link>
         </section>
-
-        {/*<section data-section="newsletter">
-          <Image src="/bg.webp" width={1600} height={1067} alt="" unoptimized loading="lazy" />
-          <div className={styles.form}>
-            <h2>Newsletter</h2>
-            <p>Subscribe to our weekly newsletter for updates on our latest products.</p>
-            <NewsletterForm />
-          </div>
-        </section>*/}
       </main>
     </>
   );

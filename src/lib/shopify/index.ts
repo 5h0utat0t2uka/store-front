@@ -268,8 +268,7 @@ const SHOP_POLICY_FRAGMENT = gql(`
   }
 `);
 
-// 管理画面の設定 → ポリシーで管理する文書。未作成のものは null で返る。
-// subscriptionPolicy は未作成でも Shopify の既定の文面が返り、作成済みかどうかを区別できないため含めない。
+// 管理画面の設定 → ポリシーで管理する文書。
 const SHOP_POLICIES_QUERY = gql(
   `
   query ShopPolicies($country: CountryCode, $language: LanguageCode)
@@ -295,6 +294,12 @@ const SHOP_POLICIES_QUERY = gql(
       }
       contactInformation {
         ...ShopPolicyFields
+      }
+      subscriptionPolicy {
+        id
+        handle
+        title
+        body
       }
     }
   }
@@ -356,7 +361,6 @@ export async function getShopMetadata(): Promise<ShopMetadata> {
   try {
     return await fetchShopMetadata();
   } catch (error) {
-    // Next.js が制御に使う内部エラーは握りつぶさない。
     unstable_rethrow(error);
     const fallback = getFallbackShopMetadata();
     if (!fallback) throw error;
@@ -597,6 +601,7 @@ export async function getShopPolicies(): Promise<ShopPolicy[]> {
   if (!shop) {
     throw new Error("Failed to fetch shop policies from Shopify Storefront API: Invalid response format.");
   }
+  // 未設定のキャンセルポリシーは既定の文面を持つが、id は null になる。
   return [
     shop.termsOfService,
     shop.termsOfSale,
@@ -605,19 +610,25 @@ export async function getShopPolicies(): Promise<ShopPolicy[]> {
     shop.shippingPolicy,
     shop.legalNotice,
     shop.contactInformation,
-  ].filter((policy) => policy != null);
+    // shop.subscriptionPolicy,
+  ].filter((policy): policy is ShopPolicy => policy?.id != null);
 }
 
-// フッターのリンク用。取得に失敗しても、リンクを出さずにページの表示を続ける。
 // 失敗した結果をキャッシュしないよう、フォールバックはキャッシュ関数の外で行う。
-export async function getShopPolicyLinks(): Promise<Pick<ShopPolicy, "handle" | "title">[]> {
+export async function getFooterPolicyData(): Promise<{
+  policies: Pick<ShopPolicy, "handle" | "title">[];
+  contactHtml: string;
+}> {
   try {
     const policies = await getShopPolicies();
-    return policies.map(({ handle, title }) => ({ handle, title }));
+    return {
+      policies: policies.map(({ handle, title }) => ({ handle, title })),
+      contactHtml: policies.find(({ handle }) => handle === "contact-information")?.body.trim() ?? "",
+    };
   } catch (error) {
     // Next.js が制御に使う内部エラーは握りつぶさない。
     unstable_rethrow(error);
     console.error("Failed to fetch shop policies.", error);
-    return [];
+    return { policies: [], contactHtml: "" };
   }
 }

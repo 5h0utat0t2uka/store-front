@@ -41,14 +41,7 @@ async function FeatureResults({ searchParams }: Pick<FeaturesProps, "searchParam
         {features.slice(start, start + PAGE_SIZE).map(({ date, title, href, image }, index) => (
           <li key={href} className={styles.entry}>
             <div className={styles.frame}>
-              <Image
-                {...image}
-                alt=""
-                // sizes={index === 0 ? FEATURE_LIST_SIZES : "auto"}
-                // loading={index === 0 ? "eager" : "lazy"}
-                sizes={FEATURE_LIST_SIZES}
-                loading={index < PAGE_SIZE ? "eager" : "lazy"}
-              />
+              <Image {...image} alt="" sizes={FEATURE_LIST_SIZES} loading={index < PAGE_SIZE ? "eager" : "lazy"} />
             </div>
             <div className={styles.meta}>
               <time dateTime={date}>{date}</time>

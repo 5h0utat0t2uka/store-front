@@ -44,24 +44,39 @@ export function CookieConsent() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [edits, setEdits] = useState<Partial<CookieChoice>>({});
   const selection = { ...(choice ?? ESSENTIAL_ONLY), ...edits };
-  useEffect(observeChoices, []);
 
+  const handleClickAnchor = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const href = event.currentTarget.getAttribute("href");
+    if (href?.startsWith("#") && dialog.current instanceof HTMLDialogElement) {
+      dialog.current.close();
+      event.preventDefault();
+      const target = document.querySelector(href);
+      if (target instanceof HTMLElement) target.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  useEffect(observeChoices, []);
   return (
     <>
       {choiceLoaded && choice === null && (
         <section className={styles.consent} aria-labelledby={heading}>
           <h2 id={heading}>Cookieの利用について</h2>
           <p>
-            必須のものを除き、同意を得られた内容のCookieのみ利用します。
+            必須のものを除き、同意を得られた場合に限りアクセス解析・コンテンツの最適化・マーケティングのためのCookieを利用します。
             <br />
             詳細は<Link href="/policies/privacy-policy">プライバシーポリシー</Link>をご確認ください。
           </p>
+          {/*<p>
+            必須のものを除き、同意を得られた内容のCookieのみ利用します。
+            <br />
+            詳細は<Link href="/policies/privacy-policy">プライバシーポリシー</Link>をご確認ください。
+          </p>*/}
           <div className={styles.actions}>
             <button type="button" onClick={() => saveChoice(ESSENTIAL_ONLY)}>
-              拒否
+              全て拒否
             </button>
             <button type="button" onClick={() => saveChoice(ALL_OPTIONAL)}>
-              同意
+              全て同意
             </button>
             <CookieSettingsButton>設定</CookieSettingsButton>
           </div>
@@ -91,13 +106,25 @@ export function CookieConsent() {
         <form method="dialog" onSubmit={() => saveChoice(selection)}>
           <hgroup>
             <h2 id={`${settingsId}-title`}>Cookie設定</h2>
-            <p>この設定はCookie Preferenceからいつでも変更できます。</p>
+            <p>
+              この設定は
+              <Link href="#footer" onClick={handleClickAnchor}>
+                クッキー設定
+              </Link>
+              からいつでも変更できます。
+            </p>
           </hgroup>
           <div className={styles.purposes}>
             <div className={styles.purpose}>
               <input id={`${settingsId}-essential`} type="checkbox" checked disabled />
               <label htmlFor={`${settingsId}-essential`}>必須（常に有効）</label>
-              <p>当サイトを利用する際のCookie設定内容や、カートの商品の保持などの動作に必須となるCookieです。</p>
+              <p>
+                Cookieの設定やカートに追加した商品の保持、購入手続きや改竄の防止などの動作に必須となるCookieで、カートと決済の機能を提供する
+                <Link href="https://www.shopify.com/legal/cookies" prefetch={false} target="_blank" rel="noreferrer">
+                  Shopify
+                </Link>
+                がこれらの機能の提供のためにのみ取り扱います。
+              </p>
             </div>
             {COOKIE_PURPOSES.map((purpose) => (
               <div key={purpose} className={styles.purpose}>
@@ -119,11 +146,13 @@ export function CookieConsent() {
           <p className={styles.note}>
             保存された設定内容は、関連するポリシーの内容に変更があった場合、あるいは1年間のいずれか短い期間有効です。
           </p>
-          <div className={styles.actions}>
-            <button type="button" onClick={() => dialog.current?.close()}>
-              キャンセル
-            </button>
-            <button type="submit">設定を保存</button>
+          <div className={styles.sticky}>
+            <div className={styles.actions}>
+              <button type="button" onClick={() => dialog.current?.close()}>
+                キャンセル
+              </button>
+              <button type="submit">保存</button>
+            </div>
           </div>
         </form>
       </LightDismissDialog>
