@@ -15,7 +15,7 @@ import { StorefrontScripts } from "@/components/cookie/scripts";
 import { PageTracking } from "@/components/cookie/tracking";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { Menu } from "@/components/nav/menu";
+import { Menu } from "@/components/menu";
 import { getFooterPolicyData, getShopMetadata } from "@/lib/shopify";
 import { seedCart } from "@/lib/shopify/cart-server";
 
