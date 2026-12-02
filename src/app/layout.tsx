@@ -3,9 +3,9 @@ import Script from "next/script";
 // import Link from "next/link";
 // import Image from "next/image";
 import { Suspense } from "react";
-import "gen-interface-jp/400.css";
-import "gen-interface-jp/600.css";
-import "gen-interface-jp/700.css";
+// import "gen-interface-jp/400.css";
+// import "gen-interface-jp/600.css";
+// import "gen-interface-jp/700.css";
 import "@/styles/reset.css";
 import "@/styles/globals.css";
 
@@ -28,10 +28,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   colorScheme: "light dark",
-  // themeColor: [
-  //   { media: "(prefers-color-scheme: light)", color: "#f8f8f8" },
-  //   { media: "(prefers-color-scheme: dark)", color: "#161616" },
-  // ],
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 };
 
 export async function generateMetadata(): Promise<Metadata> {

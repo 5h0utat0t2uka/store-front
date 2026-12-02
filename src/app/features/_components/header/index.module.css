@@ -6,12 +6,13 @@
   margin-block: calc(var(--space) * 2);
   > h1 {
     text-box: cap alphabetic trim-both;
+    font-size: var(--font-xl);
     margin-block: 0;
   }
   > time {
     color: var(--secondary);
     font-variant-numeric: tabular-nums;
-    font-size: 0.875rem;
+    font-size: var(--font-md);
   }
   > img {
     aspect-ratio: 8 / 5;

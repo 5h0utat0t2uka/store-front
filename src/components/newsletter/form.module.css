@@ -33,7 +33,7 @@
     cursor: pointer;
     border-radius: none;
     outline: none;
-    background: var(--foreground);
+    background: light-dark(var(--black), var(--white));
     /*border-radius: 0.375rem;*/
     border-radius: 50%;
     padding: 0.8rem;
@@ -54,12 +54,5 @@
       block-size: 0.8lh;
       display: grid;
     }
-
-    /*svg {
-      color: var(--foreground);
-      block-size: 0.6lh;
-      inline-size: 0.6lh;
-      aspect-ratio: 1;
-    }*/
   }
 }

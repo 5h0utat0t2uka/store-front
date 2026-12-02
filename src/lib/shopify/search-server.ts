@@ -60,7 +60,7 @@ export type SearchProductsResult = {
 };
 
 // 検索結果はキーワードごとに変わるため "use cache" には入れず、リクエストごとに問い合わせる。
-// 入力中の候補（/api/predictive-search）と同じく、購入者の IP を Storefront API に渡す。
+// 入力中の商品候補と同じく、購入者の IP を Storefront API に渡す。
 export async function searchProducts(term: string, cursor?: SearchCursor): Promise<SearchProductsResult> {
   const requestContext = createBuyerRequestContext({
     headers: await headers(),

@@ -1,33 +1,64 @@
 :root {
   color-scheme: light dark;
+  /*--w: tan(atan2(var(--_w), 1px));*/
+  /*--h: tan(atan2(var(--_h), 1px));*/
+
   /*--background: #f5f5f5;*/
   /*--foreground: #0a0a0a;*/
-  --background: light-dark(#f5f5f5, #0a0a0a);
-  --foreground: light-dark(#0a0a0a, #f5f5f5);
+  --black: #0a0a0a;
+  --white: #f7f7f7;
+  --background: light-dark(var(--white), var(--black));
   --primary: light-dark(oklch(30% 0 none), oklch(95% 0 none));
   --secondary: light-dark(oklch(60% 0 none), oklch(65% 0 none));
   --border: light-dark(oklch(88% 0 none), oklch(30% 0 none));
-  --popover: light-dark(#fcfcfc, #191919);
-  /*--shadow: 0 4px 16px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 38%));*/
   --shadow: 0 4px 16px
     light-dark(color-mix(in oklab, black 10%, transparent), color-mix(in oklab, black 38%, transparent));
-  --w: tan(atan2(var(--_w), 1px));
-  --h: tan(atan2(var(--_h), 1px));
-  /*--content-inline: min(100%, 72rem);*/
-  --content-inline: min(100%, 1100px);
+  --popover: light-dark(#fcfcfc, #191919);
+  /*--popover: light-dark(#fcfcfc, #202020);*/
+  /*--shadow: 0 4px 16px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 38%));*/
+  --min-inline: 375px;
+  --max-inline: 1100px;
+  --content-inline: min(100%, var(--max-inline));
   --space: clamp(1rem, 0.368rem + 3.16vw, 1.75rem);
-  /*--header-block: calc((var(--space) * 2) + 60px);*/
   --header-block: calc((var(--space) * 2) + 2rem);
-  --header-top: calc(var(--space) / 2);
+  --header-inset: calc(var(--space) / 2);
   --menu-block: 2.8rem;
-  --menu-position: -50% -50%;
-  --menu-position: -50% 0;
-  /*--footer-block: var(--header-block);*/
-
   @media (min-aspect-ratio: 0.8) {
     --menu-block: 3.2rem;
-    --menu-position: -50% -100%;
-    --menu-position: -50% 0;
+  }
+
+  /*.-fluid-text {
+    --min-font-size: var(--fluid-text--min-font-size, 16);
+    --max-font-size: var(--fluid-text--max-font-size, 18);
+    --rel-unit: var(--fluid-text--rel-unit, 100svi);
+    --rel-min-inline: var(--fluid-text--rel-min-inline, var(--min-inline));
+    --rel-max-inline: var(--fluid-text--rel-max-inline, var(--max-inline));
+
+    --progress: progress(
+      var(--rel-unit),
+      var(--rel-min-inline) / 16 * 1rem,
+      var(--rel-max-inline) / 16 * 1rem
+    );
+
+    font-size: calc(
+      (var(--min-font-size) + (var(--max-font-size) - var(--min-font-size)) * var(--progress)) / 16 * 1rem
+    );
+  }*/
+
+  --basis: 16;
+  --fluid: progress(
+    100svi,
+    var(--min-inline) / (var(--basis) * 1px) * 1rem,
+    var(--max-inline) / (var(--basis) * 1px) * 1rem
+  );
+  --font-xs: calc((10 + (12 - 10) * var(--fluid)) / var(--basis) * 1rem);
+  --font-sm: calc((13 + (14 - 13) * var(--fluid)) / var(--basis) * 1rem);
+  --font-md: calc((16 + (17 - 16) * var(--fluid)) / var(--basis) * 1rem);
+  --font-lg: calc((22 + (28 - 22) * var(--fluid)) / var(--basis) * 1rem);
+  --font-xl: calc((34 + (44 - 34) * var(--fluid)) / var(--basis) * 1rem);
+
+  .class {
+    font-size: calc((20 + (26 - 20) * var(--fluid)) / var(--basis) * 1rem);
   }
 }
 
@@ -61,7 +92,11 @@ body {
   flex-direction: column;*/
   color: var(--primary);
   background: var(--background);
-  font-family: "Gen Interface JP", sans-serif;
+
+  /*font-family: "Gen Interface JP", sans-serif;*/
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -135,9 +170,9 @@ h3 {
     margin-block-end: calc(var(--space) * 10);
     padding-inline: calc(var(--space) + calc(env(safe-area-inset-left) / 2) + calc(env(safe-area-inset-right) / 2));
     /*padding-block: calc(var(--space) * 1);*/
-    > h1 {
+    /*> h1 {
       margin-block: 0.8em;
-    }
+    }*/
   }
   > footer {
     container-type: inline-size;
@@ -176,6 +211,11 @@ h3 {
   syntax: "<url>";
   inherits: false;
   initial-value: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 10.5L21 3m-5 0h5v5m0 6v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>');
+}
+@property --icon-list {
+  syntax: "<url>";
+  inherits: false;
+  initial-value: url('data:image/svg+xml, <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>');
 }
 @property --icon-tag {
   syntax: "<url>";

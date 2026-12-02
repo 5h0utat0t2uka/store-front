@@ -14,16 +14,19 @@ import { type MouseEvent as ReactMouseEvent, useId, useRef, useState } from "rea
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { ShopifyImage } from "@/components/image/shopify";
 import { formatPrice } from "@/lib/shopify/money";
-import { getSearchUrl, MAX_SEARCH_TERM_LENGTH, routeTemplates, SEARCH_PATH } from "@/lib/shopify/search";
+import {
+  getSearchUrl,
+  MAX_SEARCH_TERM_LENGTH,
+  routeTemplates,
+  SEARCH_PATH,
+  SEARCH_SUGGESTIONS_PATH,
+} from "@/lib/shopify/search";
 import styles from "./index.module.css";
 
-// 入力中の候補は /api/predictive-search から取得する。入力の間引き（既定で 150 ミリ秒）と、
-// 古い応答の破棄は Hydrogen のストアが処理する。商品と、キーワードの候補をそれぞれ 4 件まで受け取る。
-// Hydrogen の既定では購入できない商品を候補から除外するため、検索結果のページ（search-server.ts）と
-// 同じく、除外せずに末尾へ並べる。
+// 入力の間引きと古い応答の破棄は Hydrogen のストアが処理する。
 export function Search() {
   return (
-    <PredictiveSearchProvider limit={4} types={["PRODUCT", "QUERY"]} unavailableProducts="LAST">
+    <PredictiveSearchProvider predictiveSearchEndpoint={SEARCH_SUGGESTIONS_PATH}>
       <SearchDialog />
     </PredictiveSearchProvider>
   );

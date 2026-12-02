@@ -8,7 +8,7 @@ export function CartDetails({ loadFailed }: { loadFailed: boolean }) {
   return (
     <>
       <hgroup>
-        <h1>Cart</h1>
+        <h1>カート</h1>
         {loadFailed ? (
           <p role="alert">カートを取得できませんでした。</p>
         ) : (

@@ -6,15 +6,15 @@
 
   h1 {
     text-wrap: balance;
-    font-size: clamp(2rem, 5vw, 3rem);
+    font-size: var(--font-xl);
     font-weight: normal;
     line-height: 1.2;
   }
 }
 .link {
-  background: var(--foreground);
+  background: light-dark(var(--black), var(--white));
+  color: light-dark(var(--white), var(--black));
   text-transform: capitalize;
-  color: var(--background);
   border-radius: 0.375rem;
   grid-template-columns: auto 1fr;
   align-items: center;

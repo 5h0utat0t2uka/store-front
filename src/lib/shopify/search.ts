@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 // 検索結果のページ。検索フォームの送信先と、候補から検索結果へ進むリンクに使う。
 export const SEARCH_PATH = "/search";
+export const SEARCH_SUGGESTIONS_PATH = "/api/search-suggestions";
 
 // 検索キーワードの上限。入力欄の maxlength と、サーバーでの切り詰めの両方に使う。
 export const MAX_SEARCH_TERM_LENGTH = 100;

@@ -1,8 +1,8 @@
 .header {
   display: grid;
-  block-size: var(--header-block);
   position: sticky;
-  top: var(--header-top);
+  block-size: var(--header-block);
+  inset-block-start: var(--header-inset);
   z-index: 10;
   background: color-mix(in oklab, var(--popover) 50%, transparent);
   backdrop-filter: blur(20px);

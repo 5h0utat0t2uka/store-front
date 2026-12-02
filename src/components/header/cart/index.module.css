@@ -10,7 +10,6 @@
   min-inline-size: 1.25rem;
   padding-inline: 0.25rem;
   border-radius: calc(infinity * 1px);
-  /*background: var(--foreground);*/
   background: orangered;
   /*color: var(--background);*/
   color: white;
@@ -31,7 +30,7 @@
   background: var(--background);
   background: var(--popover);
   box-shadow: var(--shadow);
-  color: var(--foreground);
+  color: var(--primary);
 
   /* 閉じているときの display: none を上書きしないよう、開いているときだけ指定する。 */
   &:popover-open {

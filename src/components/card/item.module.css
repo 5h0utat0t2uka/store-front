@@ -58,17 +58,16 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
     > .category {
-      font-size: 0.875rem;
+      font-size: var(--font-sm);
       line-height: 1.5;
       color: var(--secondary);
     }
 
     > .title {
-      font-size: 1.125rem;
-      line-height: 1.6;
+      font-size: calc((18 + (20 - 18) * var(--fluid)) / var(--basis) * 1rem);
+      line-height: 1.5;
 
       > .link {
-        /* 見出しのリンクのクリック領域をカード全体に広げる。 */
         &::after {
           content: "";
           position: absolute;
@@ -82,12 +81,10 @@
       }
     }
     > .price {
-      /*font-size: 1.125rem;*/
-      font-size: 1rem;
-      /*font-weight: 600;*/
+      font-size: var(--font-md);
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
-      text-box: trim-both cap alphabetic;
+      /*text-box: trim-both cap alphabetic;*/
     }
   }
 }
