@@ -121,8 +121,8 @@
       border: 1px solid currentColor;
       /*border-radius: 0.375rem;*/
       border-radius: 50%;
-      background: light-dark(var(--black), var(--white));
-      color: light-dark(var(--white), var(--black));
+      background: var(--black);
+      color: var(--white);
     }
   }
 }

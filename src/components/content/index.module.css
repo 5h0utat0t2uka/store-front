@@ -43,10 +43,6 @@
 /* 本文は Shopify のエディターが出力する HTML で、クラスが付かないため要素で指定する。
    globals.css が全要素の margin と padding を 0 にしているので、要素の間隔はここで付け直す。 */
 .body {
-  /* 1 行が長くなりすぎないようにする。日本語の全角でおよそ 45 文字。 */
-  /*max-inline-size: 45rem;*/
-  text-wrap: pretty;
-
   > * + * {
     margin-block-start: 1.25em;
   }
@@ -63,11 +59,9 @@
   h2 {
     font-size: 1.5rem;
   }
-
   h3 {
     font-size: 1.25rem;
   }
-
   :is(h4, h5, h6) {
     font-size: 1rem;
   }
@@ -75,7 +69,6 @@
   a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-
     &:focus-visible {
       outline: 2px solid currentColor;
       outline-offset: 2px;

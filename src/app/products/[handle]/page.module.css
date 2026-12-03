@@ -62,6 +62,9 @@
     .description {
       font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
       line-height: 1.5;
+      * {
+        text-wrap: auto;
+      }
     }
     .tags {
       margin-block-start: var(--space);
@@ -103,7 +106,7 @@
   }
 }
 
-.relatedProducts {
+.related {
   display: grid;
   gap: var(--space);
   margin-block-start: calc(6 * var(--space));

@@ -11,6 +11,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MouseEvent as ReactMouseEvent, useId, useRef, useState } from "react";
+import { useConsent } from "@/components/cookie/consent";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { ShopifyImage } from "@/components/image/shopify";
 import { formatPrice } from "@/lib/shopify/money";
@@ -150,6 +151,7 @@ function Suggestions({ onNavigate }: SuggestionsProps) {
   // term は入力中のキーワード、result は最後に成功した検索の結果。
   // 次の結果が届くまでは前の結果が残るため、読み込み中は薄く表示する。
   const { term, status, result } = usePredictiveSearch();
+  const { analytics } = useConsent();
   const { products, queries } = result.items;
   const failed = status === "error";
 
@@ -184,12 +186,11 @@ function Suggestions({ onNavigate }: SuggestionsProps) {
         >
           {queries.map((query) => (
             <li key={query.text}>
-              {/* リンクには Shopify が返した trackingParameters が含まれる。 */}
               <Link
                 href={
-                  getPredictiveSearchItemUrl(query, {
-                    routes: routeTemplates,
-                  }) as Route
+                  analytics
+                    ? (getPredictiveSearchItemUrl(query, { routes: routeTemplates }) as Route)
+                    : getSearchUrl(query.text)
                 }
                 onClick={onNavigate}
               >
@@ -210,10 +211,9 @@ function Suggestions({ onNavigate }: SuggestionsProps) {
                 <Link
                   className={styles.product}
                   href={
-                    getPredictiveSearchItemUrl(product, {
-                      routes: routeTemplates,
-                      term: result.term,
-                    }) as Route
+                    analytics
+                      ? (getPredictiveSearchItemUrl(product, { routes: routeTemplates, term: result.term }) as Route)
+                      : `/products/${encodeURIComponent(product.handle)}`
                   }
                   onClick={onNavigate}
                 >

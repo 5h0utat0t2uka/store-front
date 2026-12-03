@@ -1,4 +1,5 @@
 import type { Metadata, ResolvingMetadata } from "next";
+import { navigation } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -94,10 +95,21 @@ async function ProductPurchase({
   );
 }
 
+async function RelatedProducts({ product }: { product: ProductDetail }) {
+  await navigation();
+  const products = product.relatedProducts?.references?.nodes.filter((node) => node.__typename === "Product") ?? [];
+  return (
+    products.length > 0 && (
+      <section aria-labelledby="related-products-heading" className={styles.related}>
+        <h2 id="related-products-heading">Related Products</h2>
+        <ProductGrid products={products} prioritizeFirstRow={false} />
+      </section>
+    )
+  );
+}
+
 export default async function ProductPage({ params, searchParams }: PageProps<"/products/[handle]">) {
   const product = await getProduct(params);
-  const relatedProducts =
-    product.relatedProducts?.references?.nodes.filter((node) => node.__typename === "Product") ?? [];
   const primaryImage = product.featuredImage ?? product.images.nodes[0];
   const images = primaryImage
     ? [primaryImage, ...product.images.nodes.filter((image) => image.url !== primaryImage.url)]
@@ -140,12 +152,16 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           )}
         </div>
       </article>
-      {relatedProducts.length > 0 && (
+
+      <Suspense fallback={null}>
+        <RelatedProducts product={product} />
+      </Suspense>
+      {/*{relatedProducts.length > 0 && (
         <section aria-labelledby="related-products-heading" className={styles.relatedProducts}>
           <h2 id="related-products-heading">Related Products</h2>
           <ProductGrid products={relatedProducts} prioritizeFirstRow={false} />
         </section>
-      )}
+      )}*/}
     </main>
   );
 }

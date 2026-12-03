@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { Suspense, useId, useRef, useState } from "react";
 import { CartContents } from "@/components/cart/contents";
+import { CartView } from "@/components/cookie/tracking";
 import { useCart } from "@/lib/shopify/cart";
 import styles from "./index.module.css";
 
@@ -50,9 +51,12 @@ export function Cart() {
         className={styles.popover}
       >
         {/*<h2 id={headingId}>カート</h2>*/}
-        <CartContents onNavigate={close} visible={open} />
+        <Suspense fallback={null}>
+          {open && <CartView popover />}
+          <CartContents onNavigate={close} />
+        </Suspense>
         <Link className={styles.link} href="/cart" onClick={close}>
-          カートのページを開く
+          カートページを開く
         </Link>
       </div>
     </>

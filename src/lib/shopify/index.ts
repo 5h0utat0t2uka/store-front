@@ -596,42 +596,33 @@ export async function getShopPolicies() {
   const policies: {
     policy: typeof shop.privacyPolicy;
     displayTitle: string;
-    footerPlacement?: "policy" | "legal" | "address";
+    footerPlacement?: "policy" | "legal";
     showTableOfContents?: boolean;
   }[] = [
     { policy: shop.termsOfService, displayTitle: "利用規約", footerPlacement: "legal" },
-    { policy: shop.termsOfSale, displayTitle: "販売条件", showTableOfContents: false },
-    { policy: shop.privacyPolicy, displayTitle: "プライバシーポリシー" },
-    { policy: shop.refundPolicy, displayTitle: "返品・返金ポリシー" },
-    { policy: shop.shippingPolicy, displayTitle: "配送ポリシー" },
+    { policy: shop.termsOfSale, displayTitle: "販売条件", footerPlacement: "policy", showTableOfContents: false },
+    { policy: shop.privacyPolicy, displayTitle: "プライバシーポリシー", footerPlacement: "policy" },
+    { policy: shop.refundPolicy, displayTitle: "返品・返金ポリシー", footerPlacement: "policy" },
+    { policy: shop.shippingPolicy, displayTitle: "配送ポリシー", footerPlacement: "policy" },
     { policy: shop.legalNotice, displayTitle: "特定商取引法に基づく表記", footerPlacement: "legal" },
-    {
-      policy: shop.contactInformation,
-      displayTitle: "連絡先情報",
-      footerPlacement: "address",
-      showTableOfContents: false,
-    },
+    { policy: shop.contactInformation, displayTitle: "連絡先情報", showTableOfContents: false },
   ];
-  return policies.flatMap(({ policy, displayTitle, footerPlacement = "policy", showTableOfContents = true }) =>
+  return policies.flatMap(({ policy, displayTitle, footerPlacement, showTableOfContents = true }) =>
     policy?.id == null ? [] : [{ ...policy, displayTitle, footerPlacement, showTableOfContents }],
   );
 }
 
 // 失敗した結果をキャッシュしないよう、フォールバックはキャッシュ関数の外で行う。
-export async function getFooterPolicyData() {
+export async function getFooterPolicyLinks() {
   try {
     const policies = await getShopPolicies();
-    const contact = policies.find((policy) => policy.footerPlacement === "address");
-    return {
-      policies: policies
-        .filter((policy) => policy.footerPlacement !== "address")
-        .map(({ handle, displayTitle, footerPlacement }) => ({ handle, displayTitle, footerPlacement })),
-      contactHtml: contact?.body.trim() ?? "",
-    };
+    return policies.flatMap(({ handle, displayTitle, footerPlacement }) =>
+      footerPlacement ? [{ handle, displayTitle, footerPlacement }] : [],
+    );
   } catch (error) {
     // Next.js が制御に使う内部エラーは握りつぶさない。
     unstable_rethrow(error);
     console.error("Failed to fetch shop policies.", error);
-    return { policies: [], contactHtml: "" };
+    return [];
   }
 }

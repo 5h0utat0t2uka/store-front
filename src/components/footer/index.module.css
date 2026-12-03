@@ -32,14 +32,13 @@
         place-items: center;
         gap: 0.5em;
         text-align: center;
-        text-wrap: pretty;
         > h2 {
           font-size: calc((22 + (42 - 22) * var(--fluid)) / var(--basis) * 1rem);
           /*font-weight: 600;*/
           /*letter-spacing: -0.08ch;*/
         }
         > p {
-          font-size: calc((10 + (16 - 10) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((10 + (18 - 10) * var(--fluid)) / var(--basis) * 1rem);
           line-height: 1.4;
         }
       }
@@ -93,14 +92,9 @@
           padding: 0;
         }
         > .logo {
-          font-size: 1.4rem;
-        }
-        > address {
-          font-size: var(--font-sm);
-          line-height: 1.6;
-          * {
-            text-wrap: balance;
-          }
+          color: var(--secondary);
+          font-size: 1.6rem;
+          white-space: nowrap;
         }
       }
 
