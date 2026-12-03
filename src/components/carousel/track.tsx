@@ -4,10 +4,9 @@ import { Children, type ReactNode, useEffect, useId, useRef, useState } from "re
 import { cx } from "@/utils/class";
 import styles from "./track.module.css";
 
-function offsetFromCenter(track: HTMLElement, slide: Element) {
-  const trackRect = track.getBoundingClientRect();
-  const slideRect = slide.getBoundingClientRect();
-  return slideRect.left + slideRect.width / 2 - (trackRect.left + trackRect.width / 2);
+function centerX(element: Element) {
+  const { left, width } = element.getBoundingClientRect();
+  return left + width / 2;
 }
 
 type CarouselTrackProps = {
@@ -22,7 +21,6 @@ export function CarouselTrack({ children, className, markersClassName }: Carouse
   const pendingTarget = useRef<number | null>(null);
   const settledIndexRef = useRef(0);
   const frameRef = useRef<number | null>(null);
-  const timerRef = useRef<number | undefined>(undefined);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [status, setStatus] = useState("");
   const slideCount = Children.count(children);
@@ -33,16 +31,16 @@ export function CarouselTrack({ children, className, markersClassName }: Carouse
     const track = trackRef.current;
     if (!track) return;
 
-    const getCurrentIndex = () => {
+    const getCurrentIndex = (trackCenter = centerX(track)) => {
       let index = 0;
       let distance = Number.POSITIVE_INFINITY;
-      Array.from(track.children).forEach((slide, slideIndex) => {
-        const offset = Math.abs(offsetFromCenter(track, slide));
+      for (let slideIndex = 0; slideIndex < track.children.length; slideIndex++) {
+        const offset = Math.abs(centerX(track.children[slideIndex]) - trackCenter);
         if (offset < distance) {
           index = slideIndex;
           distance = offset;
         }
-      });
+      }
       return index;
     };
 
@@ -52,14 +50,14 @@ export function CarouselTrack({ children, className, markersClassName }: Carouse
       setCurrentIndex(index);
     };
     syncPosition();
-    const supportsScrollEnd = "onscrollend" in track;
 
     const settle = () => {
-      const target = pendingTarget.current;
+      const target = pendingTarget.current === null ? null : track.children.item(pendingTarget.current);
+      const trackCenter = centerX(track);
       // 連続クリックで新しい移動が始まった直後の、古い scrollend は採用しない。
-      if (target !== null && Math.abs(offsetFromCenter(track, track.children[target])) > 1) return;
+      if (target && Math.abs(centerX(target) - trackCenter) > 1) return;
       pendingTarget.current = null;
-      const index = getCurrentIndex();
+      const index = getCurrentIndex(trackCenter);
       setCurrentIndex(index);
       // 初期表示は読み上げず、移動が完了したときだけ通知する。
       if (index !== settledIndexRef.current) {
@@ -75,11 +73,6 @@ export function CarouselTrack({ children, className, markersClassName }: Carouse
           if (pendingTarget.current === null) setCurrentIndex(getCurrentIndex());
         });
       }
-      // scrollend に未対応の Safari でも、スクロールが落ち着いてから通知する。
-      if (!supportsScrollEnd) {
-        window.clearTimeout(timerRef.current);
-        timerRef.current = window.setTimeout(settle, 150);
-      }
     };
     const interrupt = () => {
       pendingTarget.current = null;
@@ -92,7 +85,7 @@ export function CarouselTrack({ children, className, markersClassName }: Carouse
     });
     observer.observe(track);
     track.addEventListener("scroll", onScroll, { passive: true });
-    if (supportsScrollEnd) track.addEventListener("scrollend", settle);
+    track.addEventListener("scrollend", settle);
     track.addEventListener("pointerdown", interrupt, { passive: true });
     track.addEventListener("wheel", interrupt, { passive: true });
     track.addEventListener("keydown", interrupt);
@@ -101,8 +94,6 @@ export function CarouselTrack({ children, className, markersClassName }: Carouse
       observer.disconnect();
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
-      window.clearTimeout(timerRef.current);
-      timerRef.current = undefined;
       track.removeEventListener("scroll", onScroll);
       track.removeEventListener("scrollend", settle);
       track.removeEventListener("pointerdown", interrupt);
@@ -116,7 +107,7 @@ export function CarouselTrack({ children, className, markersClassName }: Carouse
     const track = trackRef.current;
     const slide = track?.children[index];
     if (!track || !slide) return;
-    const offset = offsetFromCenter(track, slide);
+    const offset = centerX(slide) - centerX(track);
     setCurrentIndex(index);
     pendingTarget.current = Math.abs(offset) > 1 ? index : null;
     // ページ全体を動かさず、トラックだけを移動する。

@@ -1,17 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ContentBody } from "@/components/content";
 import { CookieSettingsButton } from "@/components/cookie";
 import { Logo } from "@/components/header";
 import { NewsletterForm } from "@/components/newsletter/form";
 // import { FluidSimulation } from "@/components/test/fluid-simulation";
 import { BayerDithering } from "@/components/test/bayer-dithering";
-import type { getFooterPolicyData } from "@/lib/shopify";
+import type { getFooterPolicyLinks } from "@/lib/shopify";
 import styles from "./index.module.css";
 
-type Props = { name: string } & Awaited<ReturnType<typeof getFooterPolicyData>>;
+type Props = { name: string; policies: Awaited<ReturnType<typeof getFooterPolicyLinks>> };
 
-export function Footer({ name, policies, contactHtml }: Props) {
+export function Footer({ name, policies }: Props) {
   const legalLinks = [];
   const policyLinks = [];
 
@@ -77,14 +76,9 @@ export function Footer({ name, policies, contactHtml }: Props) {
 
       <div className={styles.common}>
         <div className={styles.content}>
-          <section className={styles.store}>
+          <div className={styles.store}>
             <Logo name={name} className={styles.logo} />
-            {contactHtml && (
-              <address>
-                <ContentBody html={contactHtml} />
-              </address>
-            )}
-          </section>
+          </div>
           {legalLinks.length > 0 && (
             <section className={styles.legal}>
               <h4 id="footer-legal" className={styles.heading}>
@@ -102,10 +96,10 @@ export function Footer({ name, policies, contactHtml }: Props) {
             <nav aria-labelledby="footer-policy">
               {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
               <ul role="list">
-                {policyLinks}
                 <li>
-                  <CookieSettingsButton>クッキー設定</CookieSettingsButton>
+                  <CookieSettingsButton>クッキーポリシー</CookieSettingsButton>
                 </li>
+                {policyLinks}
               </ul>
             </nav>
           </section>

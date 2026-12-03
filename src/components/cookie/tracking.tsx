@@ -11,36 +11,60 @@ import {
 import { useCartAnalytics } from "@shopify/hydrogen/react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCart, useSuspenseCart } from "@/lib/shopify/cart";
 import { reportConsentError, setupConsent, useConsent } from "./consent";
+import { createPageVisits } from "./page-visits";
 
 const consent = { mode: "custom-banner", setup: setupConsent } as const;
+const pageVisits = createPageVisits();
+const getServerVisit = () => null;
+
+function usePageVisit() {
+  return useSyncExternalStore(pageVisits.subscribe, pageVisits.getSnapshot, getServerVisit);
+}
+
+function pageKey(pathname = window.location.pathname, params = new URLSearchParams(window.location.search)) {
+  return `${pathname}?${params}`;
+}
 
 export function AnalyticsRuntime({ shop, i18n }: { shop: ShopifyScriptsShop; i18n: ShopifyScriptsI18n }) {
   const { choice, analytics } = useConsent();
-  const hasChoice = choice !== null;
-  useEffect(() => {
-    if (hasChoice) void initializeShopifyScripts({ consent, webMcp: false });
-  }, [hasChoice]);
+  const [globalReady, setGlobalReady] = useState(false);
+  const [busReady, setBusReady] = useState(false);
   // 標準のタグ一覧には独立して送信する Perf Kit も含まれる。使用するものだけを出力する。
   const { scripts } = getShopifyScriptTags({ shop, i18n, analytics: { channel: "headless" }, consent });
   return scripts.map(({ attributes, innerHTML }) => {
     const { id, src, crossorigin, ...rest } = attributes ?? {};
     switch (id) {
       case "shopify-global-bootstrap":
-      case "shopify-analytics-bus":
         return (
-          <script key={id} id={id} {...rest}>
+          <Script key={id} id={id} {...rest} strategy="afterInteractive" onReady={() => setGlobalReady(true)}>
             {innerHTML}
-          </script>
+          </Script>
+        );
+      case "shopify-analytics-bus":
+        if (!globalReady) return null;
+        return (
+          <Script key={id} id={id} {...rest} strategy="afterInteractive" onReady={() => setBusReady(true)}>
+            {innerHTML}
+          </Script>
         );
       case "shopify-consent":
+        if (!busReady || choice === null) return null;
         return (
-          hasChoice && <Script key={id} id={id} src={src} crossOrigin={crossorigin} onError={reportConsentError} />
+          <Script
+            key={id}
+            id={id}
+            src={src}
+            crossOrigin={crossorigin}
+            {...rest}
+            onReady={() => void initializeShopifyScripts({ consent, webMcp: false })}
+            onError={reportConsentError}
+          />
         );
       case "shopify-storefront-analytics":
-        return analytics && <Script key={id} id={id} src={src} crossOrigin={crossorigin} />;
+        return analytics && <Script key={id} id={id} src={src} crossOrigin={crossorigin} {...rest} />;
       default:
         return null;
     }
@@ -53,19 +77,26 @@ function CartChanges() {
 }
 
 // カート画面の表示と、popover を実際に開いたときだけ呼ぶ。
-export function CartView() {
+export function CartView({ popover = false }: { popover?: boolean }) {
   const { analytics } = useConsent();
+  const visit = usePageVisit();
   const cart = useSuspenseCart((state) => state.data);
   const pending = useCart((state) => Boolean(state.revalidating || state.pending.cost || state.pending.note));
-  const reported = useRef(false);
+  const reportedPopover = useRef(false);
   useEffect(() => {
     if (!analytics) {
-      reported.current = false;
+      reportedPopover.current = false;
       return;
     }
-    if (pending || reported.current) return;
-    reported.current = true;
-    window.Shopify?.analytics?.publish(AnalyticsEvent.CART_VIEWED, {
+    const bus = window.Shopify?.analytics;
+    if (!bus || pending) return;
+    if (popover) {
+      if (reportedPopover.current) return;
+      reportedPopover.current = true;
+    } else if (!pageVisits.markViewed(visit, pageKey(), AnalyticsEvent.CART_VIEWED)) {
+      return;
+    }
+    bus.publish(AnalyticsEvent.CART_VIEWED, {
       cart:
         cart.id && cart.updatedAt
           ? {
@@ -97,24 +128,24 @@ export function CartView() {
             }
           : null,
     });
-  }, [analytics, cart, pending]);
+  }, [analytics, cart, pending, popover, visit]);
   return null;
 }
 
 export function PageTracking() {
   const pathname = usePathname();
   const params = useSearchParams();
-  const url = `${pathname}?${params}`;
+  const url = pageKey(pathname, params);
   const { analytics } = useConsent();
-  const previous = useRef<string | null>(null);
   useEffect(() => {
     if (!analytics) {
-      previous.current = null;
+      pageVisits.setUrl(null);
       return;
     }
-    if (previous.current === url) return;
-    previous.current = url;
-    window.Shopify?.analytics?.publish(AnalyticsEvent.PAGE_VIEWED);
+    const bus = window.Shopify?.analytics;
+    if (bus && url === pageKey() && pageVisits.setUrl(url)) {
+      bus.publish(AnalyticsEvent.PAGE_VIEWED);
+    }
   }, [analytics, url]);
   return analytics ? <CartChanges /> : null;
 }
@@ -126,30 +157,26 @@ type View =
 
 export function ResourceView(view: View) {
   const { analytics } = useConsent();
-  const previous = useRef<string | null>(null);
+  const visit = usePageVisit();
   useEffect(() => {
-    if (!analytics) {
-      previous.current = null;
-      return;
-    }
-    const key = view.kind === "product" ? view.product.id : view.kind === "collection" ? view.id : view.term;
-    if (previous.current === key) return;
-    previous.current = key;
     const bus = window.Shopify?.analytics;
+    if (!analytics || !bus) return;
+    const id = view.kind === "product" ? view.product.id : view.kind === "collection" ? view.id : view.term;
+    if (!pageVisits.markViewed(visit, pageKey(), `${view.kind}:${id}`)) return;
     switch (view.kind) {
       case "product":
-        bus?.publish(AnalyticsEvent.PRODUCT_VIEWED, { products: [{ ...view.product }] });
+        bus.publish(AnalyticsEvent.PRODUCT_VIEWED, { products: [{ ...view.product }] });
         break;
       case "collection":
-        bus?.publish(AnalyticsEvent.COLLECTION_VIEWED, { collection: { id: view.id, handle: view.handle } });
+        bus.publish(AnalyticsEvent.COLLECTION_VIEWED, { collection: { id: view.id, handle: view.handle } });
         break;
       case "search":
-        bus?.publish(AnalyticsEvent.SEARCH_VIEWED, {
+        bus.publish(AnalyticsEvent.SEARCH_VIEWED, {
           searchTerm: view.term,
           searchResults: { totalCount: view.totalCount },
         });
         break;
     }
-  }, [analytics, view]);
+  }, [analytics, view, visit]);
   return null;
 }

@@ -16,7 +16,7 @@ import { PageTracking } from "@/components/cookie/tracking";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/menu";
-import { getFooterPolicyData, getShopMetadata } from "@/lib/shopify";
+import { getFooterPolicyLinks, getShopMetadata } from "@/lib/shopify";
 import { seedCart } from "@/lib/shopify/cart-server";
 
 // アプリ全体で、App Shell とリンクごとの先読みを静的な出力に限定する。
@@ -57,8 +57,8 @@ async function ShopHeader() {
 }
 
 async function ShopFooter() {
-  const [shop, { policies, contactHtml }] = await Promise.all([getShopMetadata(), getFooterPolicyData()]);
-  return <Footer name={shop.name} policies={policies} contactHtml={contactHtml} />;
+  const [shop, policies] = await Promise.all([getShopMetadata(), getFooterPolicyLinks()]);
+  return <Footer name={shop.name} policies={policies} />;
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

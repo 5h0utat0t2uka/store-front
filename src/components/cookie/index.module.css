@@ -46,7 +46,7 @@
     gap: 0.5rem;
     > * {
       /*flex: 1 1 0;*/
-      padding: 0.5em 1.2em;
+      padding: 0.5em 1em;
       border-radius: 0.375rem;
       font-size: calc((11 + (13 - 11) * var(--fluid)) / var(--basis) * 1rem);
       background: var(--popover);
@@ -82,10 +82,10 @@
       display: grid;
       gap: 1em;
       > h2 {
-        font-size: var(--font-lg);
+        font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
       }
       > p {
-        font-size: var(--font-md);
+        font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
       }
       a {
         margin-inline: 0.2em;
@@ -175,7 +175,8 @@
       }
     }
     .note {
-      font-size: var(--font-sm);
+      /*font-size: var(--font-sm);*/
+      font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
       color: var(--secondary);
     }
     .sticky {
@@ -195,7 +196,7 @@
         > * {
           display: grid;
           place-items: center;
-          padding: 0.8em 2em;
+          padding: 0.8em 1.6em;
           border-radius: 0.375rem;
           /*font-size: 0.8rem;*/
           font-size: var(--font-sm);

@@ -24,8 +24,6 @@
         /*font-size: var(--font-xl);*/
         font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
         line-height: 1.5;
-        /*text-wrap: balance;*/
-        text-wrap: pretty;
         text-box: trim-both;
       }
       > p {

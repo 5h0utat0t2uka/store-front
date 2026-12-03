@@ -1,6 +1,7 @@
 "use client";
 
 import { CartContents } from "@/components/cart/contents";
+import { CartView } from "@/components/cookie/tracking";
 import { useSuspenseCart } from "@/lib/shopify/cart";
 
 export function CartDetails({ loadFailed }: { loadFailed: boolean }) {
@@ -15,6 +16,7 @@ export function CartDetails({ loadFailed }: { loadFailed: boolean }) {
           <p>{isEmpty ? "カートに商品はありません。" : "税金と送料はチェックアウト時に計算されます。"}</p>
         )}
       </hgroup>
+      {!loadFailed && <CartView />}
       {!isEmpty && <CartContents />}
     </>
   );

@@ -45,6 +45,7 @@
   .link {
     margin-block: 0.5rem;
     justify-self: center;
+    font-size: calc((14 + (15 - 14) * var(--fluid)) / var(--basis) * 1rem);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }

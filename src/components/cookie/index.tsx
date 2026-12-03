@@ -45,15 +45,15 @@ export function CookieConsent() {
   const [edits, setEdits] = useState<Partial<CookieChoice>>({});
   const selection = { ...(choice ?? ESSENTIAL_ONLY), ...edits };
 
-  const handleClickAnchor = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const href = event.currentTarget.getAttribute("href");
-    if (href?.startsWith("#") && dialog.current instanceof HTMLDialogElement) {
-      dialog.current.close();
-      event.preventDefault();
-      const target = document.querySelector(href);
-      if (target instanceof HTMLElement) target.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  // const handleClickAnchor = (event: React.MouseEvent<HTMLAnchorElement>) => {
+  //   const href = event.currentTarget.getAttribute("href");
+  //   if (href?.startsWith("#") && dialog.current instanceof HTMLDialogElement) {
+  //     dialog.current.close();
+  //     event.preventDefault();
+  //     const target = document.querySelector(href);
+  //     if (target instanceof HTMLElement) target.scrollIntoView({ behavior: "smooth" });
+  //   }
+  // };
 
   useEffect(observeChoices, []);
   return (
@@ -66,11 +66,6 @@ export function CookieConsent() {
             <br />
             詳細は<Link href="/policies/privacy-policy">プライバシーポリシー</Link>をご確認ください。
           </p>
-          {/*<p>
-            必須のものを除き、同意を得られた内容のCookieのみ利用します。
-            <br />
-            詳細は<Link href="/policies/privacy-policy">プライバシーポリシー</Link>をご確認ください。
-          </p>*/}
           <div className={styles.actions}>
             <button type="button" onClick={() => saveChoice(ESSENTIAL_ONLY)}>
               全て拒否
@@ -83,18 +78,21 @@ export function CookieConsent() {
         </section>
       )}
       {failed && choice !== null && (
-        <p className={styles.consent} role="status">
-          Cookie設定を同期できませんでした。
-          <button
-            type="button"
-            onClick={() => {
-              if (typeof window.Shopify?.customerPrivacy?.setTrackingConsent === "function") saveChoice(choice);
-              else window.location.reload();
-            }}
-          >
-            再試行
-          </button>
-        </p>
+        <section className={styles.consent} aria-labelledby={heading}>
+          <h2 id={heading}>Cookieの利用について</h2>
+          <p role="status">Cookie設定を同期できませんでした、再試行をおこなってください。</p>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window.Shopify?.customerPrivacy?.setTrackingConsent === "function") saveChoice(choice);
+                else window.location.reload();
+              }}
+            >
+              再試行
+            </button>
+          </div>
+        </section>
       )}
       <LightDismissDialog
         id={settingsId}
@@ -106,12 +104,15 @@ export function CookieConsent() {
         <form method="dialog" onSubmit={() => saveChoice(selection)}>
           <hgroup>
             <h2 id={`${settingsId}-title`}>Cookie設定</h2>
-            <p>
+            {/*<p>
               この設定は
               <Link href="#footer" onClick={handleClickAnchor}>
-                クッキー設定
+                ページ最下部のクッキー設定
               </Link>
               からいつでも変更できます。
+            </p>*/}
+            <p>
+              この設定はページ最下部にある<q>クッキー設定</q>からいつでも変更できます。
             </p>
           </hgroup>
           <div className={styles.purposes}>

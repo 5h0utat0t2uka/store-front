@@ -62,7 +62,7 @@
       (var(--min) + (var(--max) - var(--min)) * var(--fluid)) * var(--rem)
     );
   }*/
-  .class {
+  .example-class {
     /*font-size: --fluid-font(48, 80);*/
     font-size: calc((20 + (26 - 20) * var(--fluid)) / var(--basis) * 1rem);
   }
