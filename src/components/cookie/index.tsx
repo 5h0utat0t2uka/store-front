@@ -22,12 +22,19 @@ const purposes = {
   },
 } as const;
 
-export function CookieSettingsButton({ children = "Cookie設定" }: { children?: string }) {
+export function CookieSettingsButton({
+  children = "Cookie設定",
+  className,
+}: {
+  children?: string;
+  className?: string;
+}) {
   return (
     <button
       type="button"
       aria-haspopup="dialog"
       aria-controls={settingsId}
+      className={className}
       onClick={() => {
         const dialog = document.getElementById(settingsId);
         if (dialog instanceof HTMLDialogElement) dialog.showModal();
@@ -64,7 +71,7 @@ export function CookieConsent() {
           <p>
             必須のものを除き、同意を得られた場合に限りアクセス解析・コンテンツの最適化・マーケティングのためのCookieを利用します。
             <br />
-            詳細は<Link href="/policies/privacy-policy">プライバシーポリシー</Link>をご確認ください。
+            詳細は<Link href="/cookie">クッキーポリシー</Link>をご確認ください。
           </p>
           <div className={styles.actions}>
             <button type="button" onClick={() => saveChoice(ESSENTIAL_ONLY)}>
@@ -104,15 +111,12 @@ export function CookieConsent() {
         <form method="dialog" onSubmit={() => saveChoice(selection)}>
           <hgroup>
             <h2 id={`${settingsId}-title`}>Cookie設定</h2>
-            {/*<p>
-              この設定は
-              <Link href="#footer" onClick={handleClickAnchor}>
-                ページ最下部のクッキー設定
+            <p>
+              同意に関する設定は
+              <Link href="/cookie" onNavigate={() => dialog.current?.close()}>
+                クッキーポリシー
               </Link>
               からいつでも変更できます。
-            </p>*/}
-            <p>
-              この設定はページ最下部にある<q>クッキー設定</q>からいつでも変更できます。
             </p>
           </hgroup>
           <div className={styles.purposes}>

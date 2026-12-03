@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CookieSettingsButton } from "@/components/cookie";
+// import { CookieSettingsButton } from "@/components/cookie";
 import { Logo } from "@/components/header";
 import { NewsletterForm } from "@/components/newsletter/form";
 // import { FluidSimulation } from "@/components/test/fluid-simulation";
@@ -97,7 +97,7 @@ export function Footer({ name, policies }: Props) {
               {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
               <ul role="list">
                 <li>
-                  <CookieSettingsButton>クッキーポリシー</CookieSettingsButton>
+                  <Link href="/cookie">クッキーポリシー</Link>
                 </li>
                 {policyLinks}
               </ul>

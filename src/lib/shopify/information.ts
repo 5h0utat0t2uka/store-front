@@ -47,7 +47,7 @@ function parsePublicationDate(type: string, value: string) {
       // Shopify の既定は UTC。明示されたオフセットがあればそちらを使う。
       const instant = Temporal.ZonedDateTime.from(`${value}[UTC]`, { offset: "use" }).toInstant();
       const displayDate = instant.toZonedDateTimeISO(DISPLAY_TIME_ZONE).toPlainDate().toString();
-      return { publishedAt: instant.toString(), displayDate, instant };
+      return { publishedAt: instant.toString({ fractionalSecondDigits: 3 }), displayDate, instant };
     }
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
