@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-// import Link from "next/link";
-// import Image from "next/image";
 import { Suspense } from "react";
 // import "gen-interface-jp/400.css";
 // import "gen-interface-jp/600.css";
@@ -62,8 +60,7 @@ async function ShopFooter() {
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  // await しない。未解決の Promise のままクライアントのストアへ渡し、
-  // カートの読み取りで静的なシェルの表示を止めない。
+  // await せず、未解決の Promise のままクライアントのストアへ渡し、カートの読み取りで静的なシェルの表示を止めない。
   const cartData = seedCart();
 
   return (
