@@ -22,7 +22,7 @@ export default function CartPage() {
           fallback={
             <>
               <hgroup>
-                <h1>Cart</h1>
+                <h1>カート</h1>
                 <p role="status">カートを読み込んでいます…</p>
               </hgroup>
               <div className={styles.skelton}></div>

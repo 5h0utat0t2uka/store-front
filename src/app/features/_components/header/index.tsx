@@ -11,7 +11,7 @@ export default function Header({ feature }: Props) {
   return (
     <header className={styles.header}>
       <h1>{feature.title}</h1>
-      <time dateTime={feature.date}>Published {feature.date}</time>
+      <time dateTime={feature.date}>{feature.date}</time>
       <Image {...feature.image} alt="" sizes={MAIN_WIDTH} loading="eager" />
     </header>
   );

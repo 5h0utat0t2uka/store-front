@@ -24,7 +24,12 @@
     padding: 1rem;
     text-align: center;
     h1 {
+      font-size: var(--font-xl);
       font-weight: 600;
+    }
+    p {
+      font-size: calc((14 + (18 - 14) * var(--fluid)) / var(--basis) * 1rem);
+      text-wrap: pretty;
     }
   }
   /*img + .heroContent {
@@ -42,7 +47,13 @@
   align-content: start;
   gap: var(--space);
   overflow-wrap: anywhere;
-
+  > h1 {
+    margin-block: var(--space);
+    font-size: var(--font-xl);
+  }
+  > h2 {
+    font-size: calc((28 + (36 - 28) * var(--fluid)) / var(--basis) * 1rem);
+  }
   > a {
     justify-self: start;
     text-decoration: underline;

@@ -3,7 +3,7 @@ import { handleShopifyRoutes } from "@shopify/hydrogen";
 import { type NextRequest, NextResponse, type ProxyConfig } from "next/server";
 import { cartHandlers } from "@/lib/shopify/cart-handlers";
 import { createBuyerClient, createBuyerRequestContext } from "@/lib/shopify/client";
-import { predictiveSearchHandlers } from "@/lib/shopify/search-handlers";
+import { searchHandlers } from "@/lib/shopify/search-handlers";
 import { readCookieChoice, restrictShopifyCookies } from "@/lib/shopify/storefront-cookies";
 
 export const config: ProxyConfig = {
@@ -41,7 +41,7 @@ function handleStorefront(request: NextRequest) {
     request,
     requestContext,
     storefrontClient: createBuyerClient(requestContext),
-    handlers: [cartHandlers, predictiveSearchHandlers],
+    handlers: [cartHandlers, searchHandlers],
   });
   if (shopifyRoute) return shopifyRoute.then((response) => restrictShopifyCookies(response, choice));
 

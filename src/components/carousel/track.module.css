@@ -62,13 +62,13 @@
     padding: 0;
     border: none;
     border-radius: 50%;
-    color: var(--foreground);
+    color: var(--primary);
     background: color-mix(in oklab, var(--background) 50%, transparent);
     backdrop-filter: blur(10px);
     cursor: pointer;
   }
   &::scroll-button(*):focus-visible {
-    outline: 2px solid var(--foreground);
+    outline: 2px solid var(--primary);
     outline-offset: -4px;
   }
   &::scroll-button(*):disabled {
@@ -117,7 +117,7 @@
       block-size: 0.5rem;
       padding: 0.5rem;
       border-radius: calc(infinity * 1px);
-      background: var(--foreground) content-box;
+      background: var(--primary) content-box;
       opacity: 0.3;
       cursor: pointer;
       transition:
@@ -134,7 +134,7 @@
       opacity: 1;
     }
     &::scroll-marker:focus-visible {
-      outline: 2px solid var(--foreground);
+      outline: 2px solid var(--primary);
     }
   }
 }
@@ -151,7 +151,7 @@
         content: "";
         z-index: 3;
         pointer-events: none;
-        background-color: var(--foreground);
+        background-color: var(--primary);
         mask: var(--icon-angle) center / 1.2rem no-repeat;
         opacity: 0.3;
       }
@@ -205,7 +205,7 @@
     padding: 0.5rem;
     border: 0;
     border-radius: calc(infinity * 1px);
-    background: var(--foreground) content-box;
+    background: var(--primary) content-box;
     opacity: 0.6;
     cursor: pointer;
     touch-action: manipulation;
@@ -223,7 +223,7 @@
 
     &:focus-visible {
       opacity: 1;
-      outline: 2px solid var(--foreground);
+      outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
 

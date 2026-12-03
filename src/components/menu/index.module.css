@@ -5,7 +5,6 @@
   inset-block-end: calc(var(--menu-block) / 2);
   inset-inline-start: 50%;
   /*translate: -50% -100%;*/
-  translate: var(--menu-position);
   translate: -50% 0;
   block-size: var(--menu-block);
   contain: content;
@@ -28,7 +27,6 @@
   align-items: center;
   text-transform: uppercase;
   font-size: 0.8rem;
-  /*color: var(--foreground);*/
   color: var(--primary);
   color: light-dark(black, white);
   box-shadow: var(--shadow);
@@ -76,7 +74,7 @@
   overscroll-behavior: contain;
   padding: clamp(1rem, 4vw, 3rem);
   padding-block-end: 7rem;
-  color: var(--foreground);
+  color: var(--primary);
   place-content: center;
 
   ul {

@@ -4,14 +4,19 @@
   gap: var(--space);
   overflow-wrap: anywhere;
 
+  > h1 {
+    margin-block: var(--space);
+    font-size: var(--font-xl);
+  }
+
   /*> a {
     justify-self: start;
     text-decoration: underline;
   }*/
   > .link {
-    background: var(--foreground);
+    background: light-dark(var(--black), var(--white));
+    color: light-dark(var(--white), var(--black));
     text-transform: capitalize;
-    color: var(--background);
     text-indent: 0.4lh;
     border-radius: 0.375rem;
     grid-template-columns: 1fr auto;

@@ -3,6 +3,10 @@
   gap: var(--space);
   overflow-wrap: anywhere;
   display: grid;
+  > h1 {
+    margin-block: var(--space);
+    font-size: var(--font-xl);
+  }
 
   > .entries {
     display: grid;
@@ -36,13 +40,15 @@
         overflow-wrap: anywhere;
 
         > time {
-          font-size: 0.875rem;
+          /*font-size: 0.875rem;*/
+          font-size: var(--font-md);
           font-variant-numeric: tabular-nums;
           /*text-box: trim-both cap alphabetic;*/
           color: var(--secondary);
         }
         > .title {
           font-size: 1.125rem;
+          font-size: calc((18 + (20 - 18) * var(--fluid)) / var(--basis) * 1rem);
           line-height: 1.4;
           > .link {
             &:focus-visible {

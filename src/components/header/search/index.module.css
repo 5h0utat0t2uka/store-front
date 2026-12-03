@@ -17,7 +17,7 @@
   border-radius: 0.75rem;
   background: var(--popover);
   box-shadow: var(--shadow);
-  color: var(--foreground);
+  color: var(--primary);
   overflow: hidden;
 
   /* 閉じているときの display: none を上書きしないよう、開いているときだけ指定する。 */

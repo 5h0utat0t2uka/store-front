@@ -7,7 +7,8 @@
   }
 }*/
 .price {
-  font-size: 1.5rem;
+  /*font-size: 1.5rem;*/
+  font-size: var(--font-lg);
   /*font-weight: 600;*/
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -39,6 +40,8 @@
         min-inline-size: 0;
         overflow-wrap: anywhere;
         font-weight: normal;
+        font-size: var(--font-sm);
+        text-box: trim-both;
         color: var(--secondary);
         text-transform: uppercase;
       }
@@ -129,14 +132,14 @@
           border: 1px solid var(--border);
           border-radius: 0.375rem;
           /*border-radius: calc(infinity * 1px);*/
-          background-color: var(--background);
-          color: var(--foreground);
+          /*background: light-dark(var(--black), var(--white));*/
+          /*color: light-dark(var(--white), var(--black));*/
           text-box-trim: trim-both;
           font-weight: 600;
 
           &[aria-current="true"] {
-            background-color: var(--foreground);
-            color: var(--background);
+            background: light-dark(var(--black), var(--white));
+            color: light-dark(var(--white), var(--black));
             /*font-weight: 700;*/
             text-decoration: underline;
             text-decoration: none;
@@ -148,17 +151,18 @@
         }
 
         [data-available="false"] {
-          --slash: color-mix(in oklab, var(--border) 40%, transparent);
-          background-color: color-mix(in oklab, var(--foreground) 8%, var(--background));
+          --slash: color-mix(in oklab, var(--border) 100%, transparent);
+          background-color: color-mix(in oklab, var(--primary) 5%, transparent);
           background-image: linear-gradient(
             to bottom right,
             transparent calc(50% - 1px),
             var(--slash) calc(50% - 0.5px) calc(50% + 0.5px),
             transparent calc(50% + 1px)
           );
+          color: var(--secondary);
           cursor: not-allowed;
           &[aria-current="true"] {
-            background-color: color-mix(in oklab, var(--foreground) 80%, var(--background));
+            background-color: color-mix(in oklab, var(--primary) 80%, var(--background));
           }
         }
       }
@@ -194,9 +198,8 @@
     padding: 1rem 1.5rem;
     border: 1px solid currentColor;
     border-radius: 0.375rem;
-    background: var(--foreground);
-    /*background: color-mix(in oklab, var(--foreground) 50%, transparent);*/
-    color: var(--background);
+    background: light-dark(var(--black), var(--white));
+    color: light-dark(var(--white), var(--black));
     font-weight: 600;
     cursor: pointer;
     &::before {
@@ -226,7 +229,7 @@
     margin-block-start: 1rem;
     color: var(--secondary);
     text-align: center;
-    font-size: 0.875rem;
+    font-size: var(--font-sm);
     /*svg {
       block-size: 0.65lh;
       inline-size: 0.65lh;
