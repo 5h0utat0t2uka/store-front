@@ -57,7 +57,13 @@
   --font-lg: calc((22 + (28 - 22) * var(--fluid)) / var(--basis) * 1rem);
   --font-xl: calc((34 + (44 - 34) * var(--fluid)) / var(--basis) * 1rem);
 
+  /*@function --fluid-font(--min <number>, --max <number>) returns <length> {
+    result: calc(
+      (var(--min) + (var(--max) - var(--min)) * var(--fluid)) * var(--rem)
+    );
+  }*/
   .class {
+    /*font-size: --fluid-font(48, 80);*/
     font-size: calc((20 + (26 - 20) * var(--fluid)) / var(--basis) * 1rem);
   }
 }
