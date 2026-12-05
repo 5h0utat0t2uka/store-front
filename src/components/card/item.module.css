@@ -41,12 +41,22 @@
   }
   > .frame {
     position: relative;
-    display: block;
+    display: grid;
     inline-size: 100%;
     aspect-ratio: 1;
     border-radius: 0.375rem;
-    background: color-mix(in oklab, currentColor 4%, transparent);
+    background: color-mix(in oklab, currentColor 6%, transparent);
     contain: strict;
+    &:not(:has(.image)) {
+      &::after {
+        content: "";
+        mask-image: var(--icon-img);
+        aspect-ratio: 1;
+        background-color: color-mix(in oklab, currentColor 12%, transparent);
+        place-self: center;
+        block-size: 30%;
+      }
+    }
     > .image {
       object-fit: contain;
       border-radius: inherit;

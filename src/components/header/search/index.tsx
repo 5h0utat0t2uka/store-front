@@ -219,14 +219,24 @@ function Suggestions({ onNavigate }: SuggestionsProps) {
                 >
                   <span className={styles.thumbnail}>
                     {/* 商品名を隣に表示するため、画像は装飾として扱う。 */}
-                    <ShopifyImage
+                    {image?.url && (
+                      <ShopifyImage
+                        src={image.url}
+                        alt={image.altText ?? product.title}
+                        width={56}
+                        height={56}
+                        loading="lazy"
+                        sizes="auto"
+                      />
+                    )}
+                    {/*<ShopifyImage
                       src={image?.url ?? "/placehold.svg"}
                       alt=""
                       width={56}
                       height={56}
                       loading="lazy"
                       sizes="auto"
-                    />
+                    />*/}
                   </span>
                   <span className={styles.title}>{product.title}</span>
                   {variant && <span className={styles.price}>{formatPrice(variant.price)}</span>}

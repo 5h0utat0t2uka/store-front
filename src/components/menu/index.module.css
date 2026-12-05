@@ -37,7 +37,7 @@
     aspect-ratio: 1;
   }
   @media (min-aspect-ratio: 0.8) {
-    inset-block-end: calc(var(--menu-block) * 1.5);
+    inset-block-end: calc(var(--menu-block) * 1);
   }
 }
 

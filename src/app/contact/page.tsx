@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { ContactForm } from "./_components/form";
 import styles from "./page.module.css";
 
+// export const ensureStatic = "navigation";
+
 export const metadata: Metadata = {
   title: "Contact",
   robots: { index: false, follow: false },

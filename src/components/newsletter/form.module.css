@@ -1,6 +1,15 @@
+.newsletter {
+  display: grid;
+  place-items: center;
+  gap: var(--space);
+  inline-size: 100%;
+}
+
 .form {
   display: grid;
   grid-template-columns: 1fr auto;
+  inline-size: min(100%, 380px);
+  gap: 1em;
   /*background: var(--background);*/
   background: color-mix(in oklab, var(--background) 50%, transparent);
   backdrop-filter: blur(10px);
@@ -22,6 +31,9 @@
     border: none;
     outline: none;
     background: transparent;
+    &::placeholder {
+      color: color-mix(in oklab, var(--primary) 50%, transparent);
+    }
   }
   button {
     aspect-ratio: 1;
@@ -36,23 +48,140 @@
     background: light-dark(var(--black), var(--white));
     /*border-radius: 0.375rem;*/
     border-radius: 50%;
-    padding: 0.8rem;
-    &:disabled {
-      opacity: 0.4;
-      cursor: progress;
-      &::after {
-        mask-image: var(--icon-spinner);
-      }
-    }
+    padding: 0.8em;
     &::after {
       content: "";
       mask-image: var(--icon-arrow);
       aspect-ratio: 1;
-      background-color: currentColor;
+      /*background-color: currentColor;*/
       background-color: var(--background);
       place-self: center;
       block-size: 0.8lh;
       display: grid;
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: progress;
+      &::after {
+        mask-image: var(--icon-loading);
+      }
+    }
+    &[data-state="accepted"] {
+      pointer-events: none;
+      &::after {
+        mask-image: var(--icon-check);
+      }
+    }
+  }
+}
+
+.status {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5em;
+  align-items: center;
+  font-size: calc((12 + (13 - 12) * var(--fluid)) / var(--basis) * 1rem);
+  color: var(--red);
+  font-weight: 600;
+  &::before {
+    content: "";
+    mask-image: var(--icon-error);
+    aspect-ratio: 1;
+    background-color: currentColor;
+    place-self: center;
+    block-size: 1lh;
+    display: grid;
+  }
+}
+
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  align-items: center;
+  font-size: calc((12 + (13 - 12) * var(--fluid)) / var(--basis) * 1rem);
+  > .checkbox {
+    --size: 1lh;
+  }
+  > a {
+    text-decoration: underline;
+  }
+}
+
+.policy {
+  contain: content;
+  container-type: size;
+  margin: auto;
+  inline-size: min(calc(100% - var(--space) * 2), 660px);
+  max-block-size: 90dvb;
+  min-block-size: 90dvb;
+  color: var(--primary);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  position: fixed;
+  overflow-y: auto;
+  > section {
+    display: grid;
+    gap: var(--space);
+    padding: calc(var(--space) * 1.5) calc(var(--space) * 1.5) 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    block-size: 100cqb;
+    > h2 {
+      font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
+    }
+    > .body {
+      &:is(:empty) {
+        display: grid;
+        place-items: center;
+        &::after {
+          content: "";
+          mask-image: var(--icon-loading);
+          aspect-ratio: 1;
+          background-color: currentColor;
+          place-self: center;
+          block-size: var(--font-xl);
+          display: grid;
+        }
+      }
+      outline: none;
+      a {
+        text-decoration: underline;
+      }
+    }
+    > .sticky {
+      position: sticky;
+      inset-block-end: 0;
+      inline-size: 100%;
+      padding: calc(var(--space) * 1) 0 calc(var(--space) * 1);
+      background: var(--popover);
+      > .actions {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        inline-size: fit-content;
+        margin-inline: auto;
+        gap: 1rem;
+
+        > * {
+          display: grid;
+          place-items: center;
+          padding: 0.8em 1.6em;
+          border-radius: 0.375rem;
+          /*font-size: 0.8rem;*/
+          font-size: var(--font-sm);
+          &:not(:last-child) {
+            background: var(--popover);
+          }
+          &:is(:last-child) {
+            background: light-dark(var(--black), var(--white));
+            color: light-dark(var(--white), var(--black));
+            border: 1px solid light-dark(var(--black), var(--white));
+          }
+        }
+      }
     }
   }
 }

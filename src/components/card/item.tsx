@@ -17,22 +17,32 @@ type ItemCardProps = {
 export function ItemCard({ product, heading: Heading, sizes, loading = "lazy" }: ItemCardProps) {
   const { minVariantPrice, maxVariantPrice } = product.priceRange;
   const featuredImage = product.featuredImage;
-  const imageSrc = featuredImage?.url ?? "/placehold.svg";
+  // const imageSrc = featuredImage?.url ?? "/placehold.svg";
   // 商品名は直後の見出しで伝えるため、固有の代替テキストがない画像は装飾として扱う。
-  const imageAlt = featuredImage?.altText?.trim() ?? "";
+  const imageAlt = featuredImage?.altText?.trim() ?? product.title;
   const price = formatPriceRange(minVariantPrice, maxVariantPrice);
 
   return (
     <article className={styles.card}>
       <div className={styles.frame}>
-        <ShopifyImage
+        {featuredImage?.url && (
+          <ShopifyImage
+            className={styles.image}
+            src={featuredImage?.url}
+            alt={imageAlt}
+            fill
+            sizes={loading === "eager" ? sizes : "auto"}
+            loading={loading}
+          />
+        )}
+        {/*<ShopifyImage
           className={styles.image}
           src={imageSrc}
           alt={imageAlt}
           fill
           sizes={loading === "eager" ? sizes : "auto"}
           loading={loading}
-        />
+        />*/}
       </div>
       <div className={styles.details}>
         <p className={styles.category}>{product.category?.name ?? UNASSIGNED_CATEGORY_LABEL}</p>

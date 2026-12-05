@@ -1,0 +1,45 @@
+.input {
+  --size: 1lh;
+  --box-color: var(--blue);
+  --icon-color: var(--white);
+  display: grid;
+  place-content: center;
+  appearance: none;
+  position: relative;
+  inline-size: var(--size);
+  block-size: var(--size);
+  aspect-ratio: 1;
+  background: var(--background);
+  border: solid 1px var(--border);
+  border-radius: 4px;
+
+  &::before {
+    grid-area: 1 / 1;
+    content: "";
+    mask-image: var(--icon-check);
+    mask-size: contain;
+    aspect-ratio: 1;
+    background-color: var(--icon-color);
+    place-self: center;
+    block-size: 0.65lh;
+    display: grid;
+    opacity: 0;
+  }
+  &:checked {
+    background: var(--box-color);
+    border-color: color-mix(in oklab, var(--box-color) 8%, var(--background));
+  }
+  &:checked::before {
+    opacity: 1;
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+  @media (any-hover: hover) {
+    transition: border 0.2s ease-in-out;
+    &:enabled:hover {
+      cursor: pointer;
+      border-color: var(--box-color);
+    }
+  }
+}

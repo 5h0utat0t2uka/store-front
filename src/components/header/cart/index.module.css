@@ -10,7 +10,7 @@
   min-inline-size: 1.25rem;
   padding-inline: 0.25rem;
   border-radius: calc(infinity * 1px);
-  background: orangered;
+  background: var(--red);
   /*color: var(--background);*/
   color: white;
   font-size: 0.75rem;

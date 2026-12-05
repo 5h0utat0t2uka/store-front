@@ -1,20 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-// import { CookieSettingsButton } from "@/components/cookie";
 import { Logo } from "@/components/header";
-import { NewsletterForm } from "@/components/newsletter/form";
+import { NewsletterForm } from "@/components/newsletter";
+// import { FlutedGlassBackground } from "@/components/test/fractal-glass";
 // import { FluidSimulation } from "@/components/test/fluid-simulation";
 import { BayerDithering } from "@/components/test/bayer-dithering";
-import type { getFooterPolicyLinks } from "@/lib/shopify";
+import type { getShopPoliciesOrEmpty } from "@/lib/shopify";
 import styles from "./index.module.css";
 
-type Props = { name: string; policies: Awaited<ReturnType<typeof getFooterPolicyLinks>> };
+type Props = { name: string; policies: Awaited<ReturnType<typeof getShopPoliciesOrEmpty>> };
 
 export function Footer({ name, policies }: Props) {
   const legalLinks = [];
   const policyLinks = [];
 
   for (const { handle, displayTitle, footerPlacement } of policies) {
+    if (!footerPlacement) continue;
     const link = (
       <li key={handle}>
         <Link href={`/policies/${encodeURIComponent(handle)}`}>{displayTitle}</Link>
@@ -32,15 +33,15 @@ export function Footer({ name, policies }: Props) {
       <BayerDithering
         className={styles.newsletter}
         palettes={{
-          light: { background: "transparent", accent: "#cdcdcd" },
-          dark: { background: "transparent", accent: "#282828" },
+          light: { background: "transparent", accent: "#d1d1d1" },
+          dark: { background: "transparent", accent: "#0d0d0d" },
         }}
       >
         <Image src="/bg.webp" width={1920} height={1067} alt="" loading="lazy" />
-        <section className={styles.form}>
+        <section>
           <hgroup>
             <h2>Subscribe to our newsletter</h2>
-            <p>Stay in the loop with drops, events, and in-stock alerts.</p>
+            <p>新商品やセール・キャンペーン情報をお届けします。</p>
           </hgroup>
           <NewsletterForm />
         </section>
@@ -54,7 +55,7 @@ export function Footer({ name, policies }: Props) {
         className={styles.newsletter}
       >
         <Image src="/bg.webp" width={1920} height={1067} alt="" loading="lazy" />
-        <section className={styles.form}>
+        <section>
           <hgroup>
             <h2>Subscribe to our newsletter</h2>
             <p>Stay in the loop with drops, events, and in-stock alerts.</p>
@@ -65,7 +66,7 @@ export function Footer({ name, policies }: Props) {
 
       {/*<div className={styles.newsletter}>
         <Image src="/bg.webp" width={1600} height={1067} alt="" loading="lazy" />
-        <section className={styles.form}>
+        <section>
           <hgroup>
             <h2>Subscribe to our newsletter</h2>
             <p>Stay in the loop with drops, events, and in-stock alerts.</p>
@@ -97,7 +98,7 @@ export function Footer({ name, policies }: Props) {
               {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
               <ul role="list">
                 <li>
-                  <Link href="/cookie">クッキーポリシー</Link>
+                  <Link href="/policies/cookie">クッキーポリシー</Link>
                 </li>
                 {policyLinks}
               </ul>
@@ -126,7 +127,7 @@ export function Footer({ name, policies }: Props) {
             </nav>
           </section>
         </div>
-        <small className={styles.copy}>© 2026 {name}</small>
+        <small className={styles.copy}>© {name}</small>
       </div>
     </footer>
   );
