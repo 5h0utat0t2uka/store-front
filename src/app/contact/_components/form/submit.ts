@@ -5,10 +5,12 @@ import { isValidEmail } from "@/lib/email";
 import { adminGraphql } from "@/lib/shopify/admin";
 import { type ContactFields, limits } from "./fields";
 
+type ContactValues = ContactFields & { consent: boolean };
+
 export type ContactState = {
   status: "idle" | "invalid" | "error" | "accepted";
-  values?: ContactFields;
-  errors?: Partial<ContactFields>;
+  values?: ContactValues;
+  errors?: Partial<Record<keyof ContactValues, string>>;
   requestId?: string;
 };
 
@@ -85,16 +87,19 @@ export async function submitContact(_previous: ContactState, formData: FormData)
   const email = readText(formData, "email");
   const subject = readText(formData, "subject");
   const body = readText(formData, "body").replace(/\r\n?/g, "\n");
-  const errors: Partial<ContactFields> = {};
+  const consent = formData.get("consent") === "agreed";
+  const errors: NonNullable<ContactState["errors"]> = {};
   if (!isValidEmail(email)) errors.email = "返信先のメールアドレスを正しい形式で入力してください。";
   if (!subject || subject.length > limits.subject || /[\r\n]/.test(subject)) {
     errors.subject = `件名は${limits.subject}文字以内の1行で入力してください。`;
   }
   if (!body || body.length > limits.body) errors.body = `本文は${limits.body}文字以内で入力してください。`;
+  if (!consent) errors.consent = "プライバシーポリシーへの同意が必要です。";
   const values = {
     email: email.slice(0, limits.email),
     subject: subject.slice(0, limits.subject),
     body: body.slice(0, limits.body),
+    consent,
   };
   const key = readText(formData, "requestId");
   const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)

@@ -33,11 +33,13 @@
         gap: 0.5em;
         text-align: center;
         > h2 {
-          font-size: calc((23 + (42 - 23) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((26 + (42 - 26) * var(--fluid)) / var(--basis) * 1rem);
+          text-wrap: pretty;
         }
         > p {
-          font-size: calc((9 + (14 - 9) * var(--fluid)) / var(--basis) * 1rem);
-          line-height: 1.4;
+          font-size: calc((11 + (16 - 11) * var(--fluid)) / var(--basis) * 1rem);
+          text-wrap: balance;
+          opacity: 0.8;
         }
       }
     }
