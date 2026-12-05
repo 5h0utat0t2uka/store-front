@@ -36,7 +36,7 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
     const isMain = index === 0;
     return (
       <>
-        <ShopifyImage
+        {/*<ShopifyImage
           className={styles.image}
           src={image?.src ?? "/placehold.svg"}
           alt={image?.alt ?? `${title}（商品画像なし）`}
@@ -44,15 +44,27 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
           sizes={isMain ? PRODUCT_HERO_SIZES : "auto"}
           loading={isMain ? "eager" : "lazy"}
           fetchPriority={isMain && image ? "high" : "auto"}
-        />
+        />*/}
+
         {image && (
-          <button
-            type="button"
-            className={styles.zoom}
-            aria-label={`${title}の商品画像 ${index + 1} を拡大`}
-            aria-haspopup="dialog"
-            onClick={(event) => openImage(image, event.currentTarget)}
-          />
+          <>
+            <ShopifyImage
+              className={styles.image}
+              src={image.src}
+              alt={image.alt ?? `${title}`}
+              fill
+              sizes={isMain ? PRODUCT_HERO_SIZES : "auto"}
+              loading={isMain ? "eager" : "lazy"}
+              fetchPriority={isMain ? "high" : "auto"}
+            />
+            <button
+              type="button"
+              className={styles.zoom}
+              aria-label={`${title}の商品画像 ${index + 1} を拡大`}
+              aria-haspopup="dialog"
+              onClick={(event) => openImage(image, event.currentTarget)}
+            />
+          </>
         )}
       </>
     );

@@ -613,12 +613,9 @@ export async function getShopPolicies() {
 }
 
 // 失敗した結果をキャッシュしないよう、フォールバックはキャッシュ関数の外で行う。
-export async function getFooterPolicyLinks() {
+export async function getShopPoliciesOrEmpty() {
   try {
-    const policies = await getShopPolicies();
-    return policies.flatMap(({ handle, displayTitle, footerPlacement }) =>
-      footerPlacement ? [{ handle, displayTitle, footerPlacement }] : [],
-    );
+    return await getShopPolicies();
   } catch (error) {
     // Next.js が制御に使う内部エラーは握りつぶさない。
     unstable_rethrow(error);

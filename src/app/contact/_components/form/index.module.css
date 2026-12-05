@@ -14,8 +14,8 @@
     grid-template-columns: repeat(2, max-content);
     place-content: center;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
+    gap: 1em;
+    padding: 1em 1.5em;
     font-weight: 600;
     display: grid;
 
@@ -64,7 +64,8 @@
       color: #ff1d00;
       background: color-mix(in oklab, #ff1d00 10%, transparent);
       padding: 0.5rem;
-      border-radius: 0.25rem;
+      /*border-radius: 0.25rem;*/
+      border-radius: 0.375rem;
       font-size: 0.75rem;
       text-box: cap alphabetic trim-both;
     }

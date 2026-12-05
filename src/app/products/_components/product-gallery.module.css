@@ -43,8 +43,18 @@
   inline-size: 100%;
   aspect-ratio: 1;
   border-radius: 0.75rem;
-  background: color-mix(in oklab, currentColor 4%, transparent);
+  background: color-mix(in oklab, currentColor 6%, transparent);
   contain: strict;
+  &:not(:has(img)) {
+    &::after {
+      content: "";
+      mask-image: var(--icon-img);
+      aspect-ratio: 1;
+      background-color: color-mix(in oklab, currentColor 12%, transparent);
+      place-self: center;
+      block-size: 30%;
+    }
+  }
 }
 
 .image {

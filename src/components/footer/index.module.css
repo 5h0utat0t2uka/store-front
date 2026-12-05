@@ -18,7 +18,7 @@
       block-size: 100%;
       object-fit: cover;
       z-index: -1;
-      filter: brightness(1) opacity(0.3) contrast(1.2);
+      filter: brightness(1) opacity(0.2);
       @media (prefers-reduced-transparency) {
         filter: brightness(1) opacity(1);
       }
@@ -33,19 +33,12 @@
         gap: 0.5em;
         text-align: center;
         > h2 {
-          font-size: calc((22 + (42 - 22) * var(--fluid)) / var(--basis) * 1rem);
-          /*font-weight: 600;*/
-          /*letter-spacing: -0.08ch;*/
+          font-size: calc((23 + (42 - 23) * var(--fluid)) / var(--basis) * 1rem);
         }
         > p {
-          font-size: calc((10 + (18 - 10) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((9 + (14 - 9) * var(--fluid)) / var(--basis) * 1rem);
           line-height: 1.4;
         }
-      }
-      > form {
-        inline-size: min(100%, 360px);
-        gap: 1em;
-        /*box-shadow: var(--shadow);*/
       }
     }
   }
@@ -92,9 +85,12 @@
           padding: 0;
         }
         > .logo {
-          color: var(--secondary);
           font-size: 1.6rem;
           white-space: nowrap;
+          svg {
+            block-size: 0.8lh;
+            inline-size: 0.8lh;
+          }
         }
       }
 
@@ -145,7 +141,7 @@
                 mask-image: var(--icon-external-link);
                 aspect-ratio: 1;
                 background-color: var(--secondary);
-                inline-size: 1em;
+                inline-size: 0.8lh;
                 display: grid;
               }
             }

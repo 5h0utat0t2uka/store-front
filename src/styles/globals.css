@@ -7,6 +7,8 @@
   /*--foreground: #0a0a0a;*/
   --black: #0a0a0a;
   --white: #f7f7f7;
+  --red: #ff1800;
+  --blue: #006cff;
   --background: light-dark(var(--white), var(--black));
   --primary: light-dark(oklch(30% 0 none), oklch(95% 0 none));
   --secondary: light-dark(oklch(60% 0 none), oklch(65% 0 none));
@@ -22,9 +24,9 @@
   --space: clamp(1rem, 0.368rem + 3.16vw, 1.75rem);
   --header-block: calc((var(--space) * 2) + 2rem);
   --header-inset: calc(var(--space) / 2);
-  --menu-block: 2.8rem;
+  --menu-block: 3rem;
   @media (min-aspect-ratio: 0.8) {
-    --menu-block: 3.2rem;
+    --menu-block: 3.3rem;
   }
 
   /*.-fluid-text {
@@ -56,6 +58,10 @@
   --font-md: calc((16 + (17 - 16) * var(--fluid)) / var(--basis) * 1rem);
   --font-lg: calc((22 + (28 - 22) * var(--fluid)) / var(--basis) * 1rem);
   --font-xl: calc((34 + (44 - 34) * var(--fluid)) / var(--basis) * 1rem);
+
+  --round-sm: 0.375rem;
+  --round-md: 0.75rem;
+  --round-lg: 1rem;
 
   /*@function --fluid-font(--min <number>, --max <number>) returns <length> {
     result: calc(
@@ -196,15 +202,25 @@ h3 {
   inherits: false;
   initial-value: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L16 12L8 20" /></svg>');
 }
+@property --icon-img {
+  syntax: "<url>";
+  inherits: false;
+  initial-value: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M3.48 19q-.459 0-.695-.388q-.237-.389-.029-.787l2.27-4.345q.209-.4.582-.632q.374-.233.838-.233q.485 0 .89.253q.406.252.589.716l.521 1.227q.185.4.688.367t.647-.43l2.092-6.675q.312-.989 1.155-1.57q.843-.58 1.87-.58q1.006 0 1.843.568t1.155 1.526l3.606 9.908q.137.404-.109.74q-.245.335-.668.335zm2.654-9.096q-1.019 0-1.75-.728q-.73-.729-.73-1.734q0-1.038.73-1.75q.731-.711 1.75-.711t1.73.711t.713 1.748q0 1.016-.713 1.74t-1.73.724"/></svg>');
+}
 @property --icon-check {
   syntax: "<url>";
   inherits: false;
   initial-value: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12l6 6L20 6"/></svg>');
 }
+@property --icon-check-circle {
+  syntax: "<url>";
+  inherits: false;
+  initial-value: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m8 12.5l3 3l5-6"/><circle cx="12" cy="12" r="10"/></g></svg>');
+}
 @property --icon-external-link {
   syntax: "<url>";
   inherits: false;
-  initial-value: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 10.5L21 3m-5 0h5v5m0 6v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>');
+  initial-value: url('data:image/svg+xml, <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M8 6h10v10"/></svg>');
 }
 @property --icon-list {
   syntax: "<url>";
@@ -221,10 +237,16 @@ h3 {
   inherits: false;
   initial-value: url('data:image/svg+xml, <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3.977 9.84A2 2 0 0 1 5.971 8h12.058a2 2 0 0 1 1.994 1.84l.803 10A2 2 0 0 1 18.833 22H5.167a2 2 0 0 1-1.993-2.16z"/><path d="M16 11V6a4 4 0 0 0-4-4v0a4 4 0 0 0-4 4v5"/></g></svg>');
 }
+
 @property --icon-send {
   syntax: "<url>";
   inherits: false;
   initial-value: url('data:image/svg+xml, <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.912 12H4L2.023 4.135A.7.7 0 0 1 2 3.995c-.022-.721.772-1.221 1.46-.891L22 12L3.46 20.896c-.68.327-1.464-.159-1.46-.867a.7.7 0 0 1 .033-.186L3.5 15"/></svg>');
+}
+@property --icon-error {
+  syntax: "<url>";
+  inherits: false;
+  initial-value: url('data:image/svg+xml, <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2m-.001 12.502a1 1 0 1 0 0 1.998a1 1 0 0 0 0-1.998M11.994 7a.75.75 0 0 0-.749.751l.004 4.501l.007.101a.75.75 0 0 0 1.493-.102l-.004-4.502l-.007-.102A.75.75 0 0 0 11.994 7"/></svg>');
 }
 @property --icon-spinner {
   syntax: "<url>";

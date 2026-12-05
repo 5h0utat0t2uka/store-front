@@ -69,7 +69,7 @@ export function CartContents({ onNavigate }: Props) {
           {cart.checkoutUrl && (
             // Shopify のチェックアウトは別ドメインなので、通常のリンクで移動する。
             <a className={styles.checkout} href={cart.checkoutUrl}>
-              購入手続きへ進む
+              購入手続き
             </a>
           )}
         </>

@@ -20,8 +20,8 @@
   align-items: center;
   gap: 0.25rem;
   inline-size: fit-content;
-  padding: 0.8rem calc(1rem + 0.4lh) 0.8rem 1rem;
-  font-size: 0.8rem;
+  padding: 0.8em 1em;
+  font-size: var(--font-sm);
   display: grid;
   &::before {
     content: "";

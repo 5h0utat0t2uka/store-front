@@ -3,7 +3,7 @@
 import { EMAIL_MAX_LENGTH, isValidEmail } from "@/lib/email";
 import { adminGraphql } from "@/lib/shopify/admin";
 
-export type NewsletterState = { status: "idle" | "invalid" | "error" | "accepted"; email?: string };
+export type NewsletterState = { status: "idle" | "invalid" | "consentRequired" | "error" | "accepted"; email?: string };
 
 type CustomerMutation = { customer: { id: string } | null; userErrors: { field: string[] | null }[] };
 type ExistingCustomer = {
@@ -64,6 +64,7 @@ export async function subscribeToNewsletter(_previous: NewsletterState, formData
   if (!isValidEmail(email)) {
     return { status: "invalid", email: email.slice(0, EMAIL_MAX_LENGTH) };
   }
+  if (formData.get("consent") !== "agreed") return { status: "consentRequired", email };
   try {
     await subscribeEmail(email);
     return { status: "accepted" };

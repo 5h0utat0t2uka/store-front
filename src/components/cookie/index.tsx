@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
+import { Checkbox } from "@/components/form/checkbox";
 import { ALL_OPTIONAL, COOKIE_PURPOSES, type CookieChoice, ESSENTIAL_ONLY } from "@/lib/shopify/storefront-cookies";
 import { observeChoices, saveChoice, useConsent } from "./consent";
 import styles from "./index.module.css";
@@ -71,7 +72,7 @@ export function CookieConsent() {
           <p>
             必須のものを除き、同意を得られた場合に限りアクセス解析・コンテンツの最適化・マーケティングのためのCookieを利用します。
             <br />
-            詳細は<Link href="/cookie">クッキーポリシー</Link>をご確認ください。
+            詳細は<Link href="/policies/cookie">クッキーポリシー</Link>をご確認ください。
           </p>
           <div className={styles.actions}>
             <button type="button" onClick={() => saveChoice(ESSENTIAL_ONLY)}>
@@ -110,10 +111,12 @@ export function CookieConsent() {
       >
         <form method="dialog" onSubmit={() => saveChoice(selection)}>
           <hgroup>
-            <h2 id={`${settingsId}-title`}>Cookie設定</h2>
+            <h2 id={`${settingsId}-title`} tabIndex={-1}>
+              Cookie設定
+            </h2>
             <p>
               同意に関する設定は
-              <Link href="/cookie" onNavigate={() => dialog.current?.close()}>
+              <Link href="/policies/cookie" onNavigate={() => dialog.current?.close()}>
                 クッキーポリシー
               </Link>
               からいつでも変更できます。
@@ -121,9 +124,14 @@ export function CookieConsent() {
           </hgroup>
           <div className={styles.purposes}>
             <div className={styles.purpose}>
-              <input id={`${settingsId}-essential`} type="checkbox" checked disabled />
+              <Checkbox
+                id={`${settingsId}-essential`}
+                aria-describedby={`${settingsId}-essential-description`}
+                checked
+                disabled
+              />
               <label htmlFor={`${settingsId}-essential`}>必須（常に有効）</label>
-              <p>
+              <p id={`${settingsId}-essential-description`}>
                 Cookieの設定やカートに追加した商品の保持、購入手続きや改竄の防止などの動作に必須となるCookieで、カートと決済の機能を提供する
                 <Link href="https://www.shopify.com/legal/cookies" prefetch={false} target="_blank" rel="noreferrer">
                   Shopify
@@ -133,9 +141,9 @@ export function CookieConsent() {
             </div>
             {COOKIE_PURPOSES.map((purpose) => (
               <div key={purpose} className={styles.purpose}>
-                <input
+                <Checkbox
                   id={`${settingsId}-${purpose}`}
-                  type="checkbox"
+                  aria-describedby={`${settingsId}-${purpose}-description`}
                   name={purpose}
                   checked={selection[purpose]}
                   onChange={(event) => {
@@ -144,7 +152,7 @@ export function CookieConsent() {
                   }}
                 />
                 <label htmlFor={`${settingsId}-${purpose}`}>{purposes[purpose].label}</label>
-                <p>{purposes[purpose].description}</p>
+                <p id={`${settingsId}-${purpose}-description`}>{purposes[purpose].description}</p>
               </div>
             ))}
           </div>
