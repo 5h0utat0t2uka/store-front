@@ -1,13 +1,14 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { PolicyConsent } from "@/components/form/policy-consent";
 import { limits } from "./fields";
 import { type ContactState, submitContact } from "./submit";
 import styles from "./index.module.css";
 
 const initialState: ContactState = { status: "idle" };
 
-export function ContactForm() {
+export function ContactForm({ privacyPolicy }: { privacyPolicy: string | null }) {
   const [state, action, pending] = useActionState(submitContact, initialState, "/contact");
   const form = useRef<HTMLFormElement>(null);
   const requestId = useRef<HTMLInputElement>(null);
@@ -53,7 +54,11 @@ export function ContactForm() {
           aria-invalid={state.errors?.email ? true : undefined}
           aria-describedby={state.errors?.email ? "contact-email-error" : undefined}
         />
-        {state.errors?.email && <p id="contact-email-error">{state.errors.email}</p>}
+        {state.errors?.email && (
+          <p className={styles.fielderror} id="contact-email-error">
+            {state.errors.email}
+          </p>
+        )}
       </div>
       <div className={styles.field}>
         <label data-required="必須" htmlFor="contact-subject">
@@ -71,7 +76,11 @@ export function ContactForm() {
           aria-invalid={state.errors?.subject ? true : undefined}
           aria-describedby={state.errors?.subject ? "contact-subject-error" : undefined}
         />
-        {state.errors?.subject && <p id="contact-subject-error">{state.errors.subject}</p>}
+        {state.errors?.subject && (
+          <p className={styles.fielderror} id="contact-subject-error">
+            {state.errors.subject}
+          </p>
+        )}
       </div>
       <div className={styles.field}>
         <label data-required="必須" htmlFor="contact-body">
@@ -89,17 +98,29 @@ export function ContactForm() {
           aria-invalid={state.errors?.body ? true : undefined}
           aria-describedby={state.errors?.body ? "contact-body-error" : undefined}
         />
-        {state.errors?.body && <p id="contact-body-error">{state.errors.body}</p>}
+        {state.errors?.body && (
+          <p className={styles.fielderror} id="contact-body-error">
+            {state.errors.body}
+          </p>
+        )}
       </div>
-      <div>
+      <PolicyConsent
+        className={styles.consent}
+        policy={privacyPolicy}
+        defaultChecked={state.values?.consent}
+        error={state.errors?.consent}
+      />
+      <div className={styles.actions}>
         <button type="submit" disabled={pending}>
           {pending ? "送信中…" : "送信する"}
         </button>
-        <p role="status" className={styles.status}>
-          {state.status === "accepted" && "お問い合わせを受け付けました。"}
-          {state.status === "invalid" && "入力内容を確認してください。"}
-          {state.status === "error" && "受付を確認できませんでした。時間をおいてもう一度送信してください。"}
-        </p>
+        <div role="status" className={styles.status} data-status={state.status}>
+          {state.status === "accepted" && (
+            <p>お問い合わせを受け付けました。確認後3営業日以内に入力されたメールアドレス宛にご連絡します。</p>
+          )}
+          {state.status === "invalid" && <p>入力内容を確認してください。</p>}
+          {state.status === "error" && <p>受付を確認できませんでした。時間をおいてもう一度送信してください。</p>}
+        </div>
       </div>
     </form>
   );

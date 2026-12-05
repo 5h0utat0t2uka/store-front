@@ -18,7 +18,7 @@ const purposes = {
     description: "表示に関する設定などを記憶し、コンテンツを最適化するためのCookieです。",
   },
   marketing: {
-    label: "広告・マーケティング",
+    label: "マーケティング",
     description: "広告の効果測定や、興味・関心に応じた広告表示のためのCookieです。",
   },
 } as const;
@@ -130,7 +130,7 @@ export function CookieConsent() {
                 checked
                 disabled
               />
-              <label htmlFor={`${settingsId}-essential`}>必須（常に有効）</label>
+              <label htmlFor={`${settingsId}-essential`}>エッセンシャル（常に有効）</label>
               <p id={`${settingsId}-essential-description`}>
                 Cookieの設定やカートに追加した商品の保持、購入手続きや改竄の防止などの動作に必須となるCookieで、カートと決済の機能を提供する
                 <Link href="https://www.shopify.com/legal/cookies" prefetch={false} target="_blank" rel="noreferrer">

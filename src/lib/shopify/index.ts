@@ -623,3 +623,8 @@ export async function getShopPoliciesOrEmpty() {
     return [];
   }
 }
+
+export async function getPrivacyPolicyBody() {
+  const policies = await getShopPoliciesOrEmpty();
+  return policies.find(({ handle }) => handle === "privacy-policy")?.body.trim() || null;
+}

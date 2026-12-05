@@ -6,7 +6,7 @@
   /*--background: #f5f5f5;*/
   /*--foreground: #0a0a0a;*/
   --black: #0a0a0a;
-  --white: #f7f7f7;
+  --white: #f8f8f8;
   --red: #ff1800;
   --blue: #006cff;
   --background: light-dark(var(--white), var(--black));

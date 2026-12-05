@@ -1,6 +1,5 @@
 import { load } from "cheerio";
-
-export type PolicyHeading = { id: string; text: string };
+import type { PolicyHeading } from "../_components/table-of-contents";
 
 export function getPolicyContents(html: string, showTableOfContents: boolean) {
   const headings: PolicyHeading[] = [];

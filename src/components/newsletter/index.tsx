@@ -1,8 +1,7 @@
-import { getShopPoliciesOrEmpty } from "@/lib/shopify";
+import { getPrivacyPolicyBody } from "@/lib/shopify";
 import { ClientForm } from "./form";
 
 export async function NewsletterForm() {
-  const policies = await getShopPoliciesOrEmpty();
-  const privacyPolicy = policies.find(({ handle }) => handle === "privacy-policy")?.body.trim() || null;
+  const privacyPolicy = await getPrivacyPolicyBody();
   return <ClientForm privacyPolicy={privacyPolicy} />;
 }

@@ -16,13 +16,14 @@
   backdrop-filter: blur(20px);
   background: color-mix(in oklab, var(--popover) 90%, transparent);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow);
+
   /*backdrop-filter: blur(20px);*/
   color: var(--primary);
   text-align: center;
   @media (min-aspect-ratio: 0.8) {
     /*inset-block-end: calc(var(--menu-block) * 1);*/
     inset-block-end: calc(var(--menu-block) / 2);
+    box-shadow: var(--shadow);
   }
   > h2 {
     font-size: var(--font-md);
@@ -66,8 +67,8 @@
   margin: auto;
   inline-size: min(calc(100% - var(--space) * 2), 660px);
   max-block-size: 90dvb;
-  padding: calc(var(--space) * 1.5);
-  padding-block-end: 0;
+  /*padding: calc(var(--space) * 1.5);*/
+  /*padding-block-end: 0;*/
   color: var(--primary);
   background: var(--popover);
   border: 1px solid var(--border);
@@ -80,6 +81,7 @@
     > hgroup {
       display: grid;
       gap: 1em;
+      padding: calc(var(--space) * 1.5) calc(var(--space) * 1.5) 0;
       > h2 {
         font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
       }
@@ -96,9 +98,10 @@
     > .purposes {
       display: grid;
       gap: 1em;
-      padding: var(--space);
+      padding: calc(var(--space) * 1);
+      inline-size: calc(100% - calc(var(--space) * 3));
+      margin-inline: auto;
       border-radius: 0.375rem;
-      background: var(--background);
       background: color-mix(in oklab, var(--primary) 4%, transparent);
       > .purpose {
         display: grid;
@@ -126,15 +129,19 @@
     }
     .note {
       /*font-size: var(--font-sm);*/
+      padding-inline: calc(var(--space) * 1.5);
       font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
       color: var(--secondary);
     }
     .sticky {
       position: sticky;
-      inset-block-end: 0;
-      inline-size: 100%;
       padding: calc(var(--space) * 1) 0 calc(var(--space) * 1);
-      background: var(--popover);
+      inline-size: calc(100% - var(--space));
+      inset-block-end: calc(var(--space) / 2);
+      background: color-mix(in oklab, var(--popover) 50%, transparent);
+      backdrop-filter: blur(80px);
+      margin-inline: auto;
+      border-radius: 0.75rem;
       > .actions {
         display: grid;
         grid-auto-flow: column;

@@ -1,7 +1,8 @@
-import type { PolicyHeading } from "./headings";
 import styles from "./table-of-contents.module.css";
 
-export function TableOfContents({ headings }: { headings: PolicyHeading[] }) {
+export type PolicyHeading = { id: string; text: string };
+
+export function TableOfContents({ headings }: { headings: readonly PolicyHeading[] }) {
   return (
     <nav className={styles.nav} aria-label="目次">
       <details open>

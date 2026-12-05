@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { Content } from "@/components/content";
 import { getShopPolicies } from "@/lib/shopify";
 import { parseHandle } from "@/lib/shopify/handle";
+import { TableOfContents } from "../_components/table-of-contents";
 import { getPolicyContents } from "./headings";
-import { TableOfContents } from "./table-of-contents";
 
 // ビルド時に 1 件も生成できないとビルドが失敗するため、ポリシーが 0 件のときに使う。
 // このハンドルのポリシーは存在しないので、404 のページとして生成される。

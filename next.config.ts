@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
         description: /is not recognized as a valid pseudo-class/,
       },
       {
-        path: /(?:^|\/)src\/app\/policies\/\[handle\]\/table-of-contents\.module\.css$/,
+        path: "**/src/app/policies/_components/table-of-contents.module.css",
         description: /'target-current' is not recognized as a valid pseudo-class/,
       },
     ],
