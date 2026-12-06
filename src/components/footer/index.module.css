@@ -1,4 +1,6 @@
 .footer {
+  --gutter: max(calc(var(--space) / 2), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+
   > .newsletter {
     contain: content;
     position: relative;
@@ -8,7 +10,8 @@
     margin-block-end: calc(var(--space) * 4);
     clip-path: inset(0 round 0.75rem);
     inline-size: var(--content-inline);
-    max-inline-size: calc(100cqi - var(--space) - var(--space));
+    /*max-inline-size: calc(100cqi - var(--space) - var(--space));*/
+    max-inline-size: calc(100% - 2 * var(--gutter));
     padding: calc(var(--space) * 2) calc(var(--space) * 1);
     background: light-dark(#e3e3e3, #191919);
     > img {
@@ -33,11 +36,11 @@
         gap: 0.5em;
         text-align: center;
         > h2 {
-          font-size: calc((26 + (42 - 26) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((23 + (42 - 23) * var(--fluid)) / var(--basis) * 1rem);
           text-wrap: pretty;
         }
         > p {
-          font-size: calc((11 + (16 - 11) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((10 + (16 - 10) * var(--fluid)) / var(--basis) * 1rem);
           text-wrap: balance;
           opacity: 0.8;
         }
@@ -50,7 +53,8 @@
     flex-direction: column;
     gap: calc(var(--space) * 2);
     inline-size: var(--content-inline);
-    max-inline-size: calc(100cqi - var(--space) - var(--space));
+    /*max-inline-size: calc(100cqi - var(--space) - var(--space));*/
+    max-inline-size: calc(100% - 2 * var(--gutter));
     margin-inline: auto;
     padding-inline: calc(var(--space) * 1);
     padding-block: calc(var(--space) * 1) calc(var(--space) * 1 + env(safe-area-inset-bottom));
