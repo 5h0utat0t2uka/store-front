@@ -14,7 +14,7 @@
   inline-size: max-content;
   /*inline-size: 10rem;*/
   display: grid;
-  place-content: center;
+  /*place-content: center;*/
   /*padding: 1rem 2rem;*/
   /*padding: 0.8rem 1.6rem;*/
   /*padding-inline: 1.6rem;*/
@@ -75,21 +75,76 @@
   padding: clamp(1rem, 4vw, 3rem);
   padding-block-end: 7rem;
   color: var(--primary);
-  place-content: center;
+  /*place-content: center;*/
 
   ul {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    place-content: center;
-    place-items: center;
+    place-items: start;
     font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1.35;
-    padding: 3rem;
+    padding: calc(var(--space) * 1.5);
     > li:not(:has(a)) {
       text-decoration: line-through;
       text-decoration-thickness: 4px;
       text-decoration-color: red;
+    }
+    @media (min-aspect-ratio: 0.8) {
+      place-items: center;
+    }
+  }
+
+  /*ul {
+    list-style: none;
+    counter-reset: num;
+  }
+  ul li {
+    counter-increment: num;
+  }
+  ul li::before {
+    content: counter(item-index) ". ";
+    content: counter(num, decimal-leading-zero) ".";
+    font-variant-numeric: tabular-nums;
+  }*/
+  ul:is(.global) {
+    gap: 0.6em;
+  }
+  ul:is(.legal, .social) {
+    gap: 1em;
+    border-block-start: 1px solid var(--border);
+    > li {
+      /*color: var(--secondary);*/
+      text-decoration: none;
+      /*text-underline-offset: 0.2em;*/
+    }
+    &:is(.legal) {
+      font-size: var(--font-md);
+    }
+    &:is(.social) {
+      gap: 1em;
+      font-size: var(--font-md);
+      flex-direction: column;
+      place-content: start;
+      @media (min-aspect-ratio: 0.8) {
+        flex-direction: row;
+        place-content: center;
+      }
+      li {
+        a {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          align-items: center;
+          gap: 0.25em;
+          &::after {
+            content: "";
+            mask-image: var(--icon-external-link);
+            aspect-ratio: 1;
+            background-color: var(--secondary);
+            inline-size: 0.8lh;
+            display: grid;
+          }
+        }
+      }
     }
   }
 }
