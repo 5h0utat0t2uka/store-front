@@ -3,12 +3,28 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
+import type { getShopPoliciesOrEmpty } from "@/lib/shopify";
 import styles from "./index.module.css";
 
-export function Menu() {
+type Props = { policies: Awaited<ReturnType<typeof getShopPoliciesOrEmpty>> };
+
+export function Menu({ policies }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const open = () => dialogRef.current?.showModal();
   const close = () => dialogRef.current?.close();
+
+  const links = [];
+  for (const { handle, displayTitle, footerPlacement } of policies) {
+    if (!footerPlacement) continue;
+    const link = (
+      <li key={handle}>
+        <Link href={`/policies/${encodeURIComponent(handle)}`} onNavigate={close}>
+          {displayTitle}
+        </Link>
+      </li>
+    );
+    links.push(link);
+  }
 
   return (
     <>
@@ -41,31 +57,57 @@ export function Menu() {
           </button>
         </form>
         <nav className={styles.nav}>
-          <ul>
+          <ul className={styles.global}>
             <li>
-              <Link href="/" onClick={close}>
+              <Link href="/" onNavigate={close}>
                 Home
               </Link>
             </li>
             <li>
-              <Link href="/products" onClick={close}>
+              <Link href="/products" onNavigate={close}>
                 Products
               </Link>
             </li>
             <li>
-              <Link href="/features" onClick={close}>
+              <Link href="/features" onNavigate={close}>
                 Features
               </Link>
             </li>
             <li>
-              <Link href="/collections" onClick={close}>
+              <Link href="/collections" onNavigate={close}>
                 Categories
               </Link>
             </li>
             <li>Blog</li>
             <li>
-              <Link href="/contact" onClick={close}>
+              <Link href="/contact" onNavigate={close}>
                 Contact
+              </Link>
+            </li>
+          </ul>
+
+          <ul className={styles.legal}>
+            <li>
+              <Link href={`/policies/cookie`} onNavigate={close}>
+                クッキーポリシー
+              </Link>
+            </li>
+            {links}
+          </ul>
+          <ul className={styles.social}>
+            <li>
+              <Link href="https://www.instagram.com/" target="_blank" rel="noreferrer" onClick={close}>
+                Instagram
+              </Link>
+            </li>
+            <li>
+              <Link href="https://www.facebook.com/" target="_blank" rel="noreferrer" onClick={close}>
+                Facebook
+              </Link>
+            </li>
+            <li>
+              <Link href="https://x.com/" target="_blank" rel="noreferrer" onClick={close}>
+                X
               </Link>
             </li>
           </ul>

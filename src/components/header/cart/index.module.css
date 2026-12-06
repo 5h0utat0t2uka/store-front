@@ -22,12 +22,13 @@
 .popover {
   /*inline-size: min(24rem, calc(100vw - 4rem));*/
   /*inline-size: min(calc(100% - clamp(1rem, 4vw, 3rem) - 1rem), 500px);*/
-  inline-size: min(500px, 100% - 2 * var(--space));
-  max-block-size: min(36rem, calc(100svb - 2rem));
+  /*inline-size: min(500px, 100% - 2 * var(--space));*/
+  inline-size: min(500px, calc(100% - var(--space)));
+  /*max-block-size: min(36rem, calc(100svb - 2rem));*/
+  max-block-size: min(60svb, calc(100svb - var(--header-block)));
   padding: var(--space);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
-  background: var(--background);
   background: var(--popover);
   box-shadow: var(--shadow);
   color: var(--primary);
@@ -38,10 +39,10 @@
     gap: 1rem;
   }
 
-  h2 {
+  /*h2 {
     font-size: 1.125rem;
     line-height: 1.6;
-  }
+  }*/
   .link {
     margin-block: 0.5rem;
     justify-self: center;
@@ -56,12 +57,21 @@
 @supports (position-area: block-end) {
   .popover {
     inset: auto;
-    margin-block: 1rem;
+    /*margin-block: 1rem;
+    margin-block: calc(var(--space) / 2);
     margin-inline: 0;
+    margin-inline: calc(var(--space) / 2) 0;*/
+    margin: calc(var(--space) / 2) calc(var(--space) * -0.5);
     position-area: block-end span-inline-start;
     position-try-fallbacks:
       flip-block,
       flip-inline,
       flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .popover {
+    margin: calc(var(--header-block) + var(--space)) auto;
   }
 }
