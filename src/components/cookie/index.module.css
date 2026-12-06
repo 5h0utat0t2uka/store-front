@@ -1,7 +1,7 @@
 .consent {
   contain: content;
   /*inline-size: min(calc(100% - var(--space) * 2), 550px);*/
-  inline-size: min(calc(100% - var(--space) * 1), 550px);
+  inline-size: min(calc(100% - var(--space) * 1), 660px);
   position: fixed;
   /*inset-block-end: calc(var(--menu-block) / 2);*/
   inset-block-end: calc(var(--space) / 2);
@@ -82,6 +82,7 @@
       display: grid;
       gap: 1em;
       padding: calc(var(--space) * 1.5) calc(var(--space) * 1.5) 0;
+      padding: calc(var(--space) * 1.5) calc(var(--space) * 1) 0;
       > h2 {
         font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
       }
@@ -100,6 +101,7 @@
       gap: 1em;
       padding: calc(var(--space) * 1);
       inline-size: calc(100% - calc(var(--space) * 3));
+      inline-size: calc(100% - calc(var(--space) * 2));
       margin-inline: auto;
       border-radius: 0.375rem;
       background: color-mix(in oklab, var(--primary) 4%, transparent);
@@ -130,6 +132,7 @@
     .note {
       /*font-size: var(--font-sm);*/
       padding-inline: calc(var(--space) * 1.5);
+      padding-inline: calc(var(--space) * 1);
       font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
       color: var(--secondary);
     }
@@ -153,7 +156,7 @@
         > * {
           display: grid;
           place-items: center;
-          padding: 0.8em 1.6em;
+          padding: 0.7em 1.6em;
           border-radius: 0.375rem;
           font-size: var(--font-sm);
           &:not(:last-child) {

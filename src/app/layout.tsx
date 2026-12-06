@@ -59,6 +59,11 @@ async function ShopFooter() {
   return <Footer name={shop.name} policies={policies} />;
 }
 
+async function ShopMenu() {
+  const policies = await getShopPoliciesOrEmpty();
+  return <Menu policies={policies} />;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   // await せず、未解決の Promise のままクライアントのストアへ渡し、カートの読み取りで静的なシェルの表示を止めない。
   const cartData = seedCart();
@@ -78,6 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <div id="root">
           <CookieConsent />
+          <ShopMenu />
           <CartRoot cartData={cartData}>
             <Suspense fallback={null}>
               <PageTracking />
@@ -86,7 +92,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
             <ShopFooter />
           </CartRoot>
-          <Menu />
         </div>
       </body>
     </html>

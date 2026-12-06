@@ -599,11 +599,11 @@ export async function getShopPolicies() {
     footerPlacement?: "policy" | "legal";
     showTableOfContents?: boolean;
   }[] = [
-    { policy: shop.termsOfService, displayTitle: "利用規約", footerPlacement: "legal" },
     { policy: shop.termsOfSale, displayTitle: "販売条件", footerPlacement: "policy", showTableOfContents: false },
     { policy: shop.privacyPolicy, displayTitle: "プライバシーポリシー", footerPlacement: "policy" },
     { policy: shop.refundPolicy, displayTitle: "返品・返金ポリシー", footerPlacement: "policy" },
     { policy: shop.shippingPolicy, displayTitle: "配送ポリシー", footerPlacement: "policy" },
+    { policy: shop.termsOfService, displayTitle: "利用規約", footerPlacement: "legal" },
     { policy: shop.legalNotice, displayTitle: "特定商取引法に基づく表記", footerPlacement: "legal" },
     { policy: shop.contactInformation, displayTitle: "連絡先情報", showTableOfContents: false },
   ];
