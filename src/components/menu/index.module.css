@@ -107,7 +107,7 @@
     font-variant-numeric: tabular-nums;
   }*/
   ul:is(.global) {
-    gap: 0.6em;
+    gap: 0.5em;
   }
   ul:is(.legal, .social) {
     gap: 1em;
