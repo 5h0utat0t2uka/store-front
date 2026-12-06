@@ -38,9 +38,7 @@ export function ContactForm({ privacyPolicy }: { privacyPolicy: string | null })
         <input id="contact-website" type="text" name="website" autoComplete="off" tabIndex={-1} />
       </div>
       <div className={styles.field}>
-        <label data-required="必須" htmlFor="contact-email">
-          メールアドレス
-        </label>
+        <label htmlFor="contact-email">メールアドレス</label>
         <input
           id="contact-email"
           name="email"
@@ -61,14 +59,11 @@ export function ContactForm({ privacyPolicy }: { privacyPolicy: string | null })
         )}
       </div>
       <div className={styles.field}>
-        <label data-required="必須" htmlFor="contact-subject">
-          件名
-        </label>
+        <label htmlFor="contact-subject">件名</label>
         <input
           id="contact-subject"
           name="subject"
           type="text"
-          required
           readOnly={pending}
           maxLength={limits.subject}
           placeholder={`件名を${limits.subject}文字以内で入力してください`}
@@ -83,9 +78,7 @@ export function ContactForm({ privacyPolicy }: { privacyPolicy: string | null })
         )}
       </div>
       <div className={styles.field}>
-        <label data-required="必須" htmlFor="contact-body">
-          本文
-        </label>
+        <label htmlFor="contact-body">本文</label>
         <textarea
           id="contact-body"
           name="body"

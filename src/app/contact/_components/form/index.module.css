@@ -10,30 +10,41 @@
 
   > .field {
     display: grid;
-    gap: 1rem;
-    label {
+    gap: 1em;
+    > label {
       inline-size: fit-content;
       display: grid;
       grid-template-columns: auto 1fr;
       align-items: center;
-      gap: 1rem;
+      gap: 1em;
+      font-size: var(--font-md);
       /*color: var(--secondary);*/
+    }
+    &:has(:required) {
+      > label {
+        &::before {
+          content: "必須";
+          color: var(--red);
+          background: color-mix(in oklab, var(--red) 10%, transparent);
+        }
+      }
+    }
+    > label {
       &::before {
-        content: attr(data-required);
-        color: var(--red);
-        background: color-mix(in oklab, var(--red) 10%, transparent);
+        content: "任意";
+        color: var(--secondary);
+        background: color-mix(in oklab, var(--secondary) 10%, transparent);
         padding: 0.5rem;
-        /*border-radius: 0.25rem;*/
         border-radius: 0.375rem;
-        font-size: 0.75rem;
+        font-size: var(--font-sm);
         text-box: cap alphabetic trim-both;
       }
     }
-    input,
-    textarea {
+
+    > input,
+    > textarea {
       inline-size: 100%;
       min-inline-size: 0;
-      /*min-block-size: 3rem;*/
       min-block-size: calc(1lh + calc(0.625rem * 2) + 2px);
       padding: 0.625rem 0.875rem;
       border: 1px solid var(--border);
@@ -62,10 +73,10 @@
       }
     }
 
-    textarea {
+    > textarea {
       resize: vertical;
       field-sizing: content;
-      block-size: 8lh;
+      block-size: 6lh;
       min-block-size: calc(1lh + calc(0.625rem * 2) + 2px);
     }
   }

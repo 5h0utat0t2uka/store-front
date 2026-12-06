@@ -68,7 +68,8 @@ async function saveInquiry({ email, subject, body }: ContactFields, requestId: s
       handle: { type, handle },
       entry: {
         fields: [
-          { key: "subject", value: subject },
+          // Shopify では件名を必須の表示名に使うため、空欄の場合だけ補う。
+          { key: "subject", value: subject || "（件名なし）" },
           { key: "body", value: body },
           { key: "email", value: email },
           { key: "customer", value: customerSet.customer.id },
@@ -90,7 +91,7 @@ export async function submitContact(_previous: ContactState, formData: FormData)
   const consent = formData.get("consent") === "agreed";
   const errors: NonNullable<ContactState["errors"]> = {};
   if (!isValidEmail(email)) errors.email = "返信先のメールアドレスを正しい形式で入力してください。";
-  if (!subject || subject.length > limits.subject || /[\r\n]/.test(subject)) {
+  if (subject.length > limits.subject || /[\r\n]/.test(subject)) {
     errors.subject = `件名は${limits.subject}文字以内の1行で入力してください。`;
   }
   if (!body || body.length > limits.body) errors.body = `本文は${limits.body}文字以内で入力してください。`;
