@@ -36,10 +36,7 @@ export function CookieSettingsButton({
       aria-haspopup="dialog"
       aria-controls={settingsId}
       className={className}
-      onClick={() => {
-        const dialog = document.getElementById(settingsId);
-        if (dialog instanceof HTMLDialogElement) dialog.showModal();
-      }}
+      {...{ commandfor: settingsId, command: "show-modal" }}
     >
       {children}
     </button>
@@ -161,10 +158,12 @@ export function CookieConsent() {
           </p>
           <div className={styles.sticky}>
             <div className={styles.actions}>
-              <button type="button" onClick={() => dialog.current?.close()}>
+              <button type="button" {...{ commandfor: settingsId, command: "close" }}>
                 キャンセル
               </button>
-              <button type="submit">保存</button>
+              <button type="submit" disabled={!choiceLoaded}>
+                保存
+              </button>
             </div>
           </div>
         </form>

@@ -26,7 +26,7 @@
   gap: 0.5rem;
   align-items: center;
   text-transform: uppercase;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: var(--primary);
   color: light-dark(black, white);
   box-shadow: var(--shadow);
@@ -72,8 +72,9 @@
   block-size: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(1rem, 4vw, 3rem);
-  padding-block-end: 7rem;
+  /*padding: clamp(1rem, 4vw, 3rem);
+  padding-block-end: 7rem;*/
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 1.5) calc(var(--menu-block) * 2);
   color: var(--primary);
   /*place-content: center;*/
 
@@ -84,7 +85,7 @@
     /*font-size: clamp(2rem, 5vw, 3rem);*/
     font-size: calc((36 + (48 - 36) * var(--fluid)) / var(--basis) * 1rem);
     line-height: 1.35;
-    padding: calc(var(--space) * 1.5);
+    padding-block: calc(var(--space) * 1.5);
     > li:not(:has(a)) {
       text-decoration: line-through;
       text-decoration-thickness: 4px;
@@ -114,17 +115,20 @@
   ul:is(.legal, .social) {
     gap: 1em;
     border-block-start: 1px solid var(--border);
+    padding-block: calc(var(--space) * 3);
     > li {
       /*color: var(--secondary);*/
       text-decoration: none;
       /*text-underline-offset: 0.2em;*/
     }
     &:is(.legal) {
-      font-size: var(--font-md);
+      font-size: var(--font-sm);
+      font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
     }
     &:is(.social) {
       gap: 1em;
-      font-size: var(--font-md);
+      font-size: var(--font-sm);
+      font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
       flex-direction: column;
       place-content: start;
       @media (min-aspect-ratio: 0.8) {

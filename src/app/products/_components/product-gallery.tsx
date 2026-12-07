@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { CarouselTrack } from "@/components/carousel/track";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { ShopifyImage } from "@/components/image/shopify";
@@ -8,29 +8,12 @@ import { PRODUCT_HERO_SIZES } from "@/styles/image-sizes";
 import styles from "./product-gallery.module.css";
 
 type GalleryImage = { src: string; alt: string };
-type Selection = { image: GalleryImage; trigger: HTMLButtonElement };
 
 export function ProductGallery({ images, title }: { images: GalleryImage[]; title: string }) {
+  const dialogId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [selection, setSelection] = useState<Selection | null>(null);
+  const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
   const hasGallery = images.length > 1;
-
-  useEffect(() => {
-    if (!selection) return;
-    // レイアウトの切り替えで起動ボタンが非表示になったら、拡大表示も終了する。
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry.contentRect.width === 0) dialogRef.current?.close();
-    });
-    observer.observe(selection.trigger);
-    return () => observer.disconnect();
-  }, [selection]);
-
-  function openImage(image: GalleryImage, trigger: HTMLButtonElement) {
-    // マウスクリックでボタンにフォーカスしないブラウザーでも、閉じたときは元の画像に戻す。
-    trigger.focus({ preventScroll: true });
-    setSelection({ image, trigger });
-    dialogRef.current?.showModal();
-  }
 
   function renderImage(image: GalleryImage | undefined, index: number) {
     const isMain = index === 0;
@@ -62,7 +45,13 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
               className={styles.zoom}
               aria-label={`${title}の商品画像 ${index + 1} を拡大`}
               aria-haspopup="dialog"
-              onClick={(event) => openImage(image, event.currentTarget)}
+              aria-controls={dialogId}
+              {...{ commandfor: dialogId, command: "show-modal" }}
+              onClick={(event) => {
+                // 閉じたときに、クリックした画像のボタンへフォーカスを戻す。
+                event.currentTarget.focus({ preventScroll: true });
+                setSelectedImage(image);
+              }}
             />
           </>
         )}
@@ -85,15 +74,16 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
       )}
       {images.length > 0 && (
         <LightDismissDialog
+          id={dialogId}
           ref={dialogRef}
           className={styles.dialog}
           aria-label={`${title}の商品画像を拡大表示`}
           onClose={(event) => {
-            if (!event.currentTarget.open) setSelection(null);
+            if (!event.currentTarget.open) setSelectedImage(null);
           }}
         >
-          {selection && (
-            <ShopifyImage className={styles.image} {...selection.image} fill sizes="80vmin" loading="eager" />
+          {selectedImage && (
+            <ShopifyImage className={styles.image} {...selectedImage} fill sizes="80vmin" loading="eager" />
           )}
           <form method="dialog" className={styles.close}>
             {/*<button type="submit">閉じる</button>*/}

@@ -18,6 +18,7 @@ type Props = {
 
 export function PolicyConsent({ className, policy, formId, defaultChecked = false, error }: Props) {
   const dialogId = useId();
+  const closeCommand = { commandfor: dialogId, command: "close" };
   const consentId = useId();
   const consent = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -112,17 +113,17 @@ export function PolicyConsent({ className, policy, formId, defaultChecked = fals
           </div>
           <div className={styles.sticky}>
             <div className={styles.actions}>
-              <button type="button" onClick={() => dialog.current?.close()}>
+              <button type="button" {...closeCommand}>
                 閉じる
               </button>
               <button
                 type="button"
+                {...closeCommand}
                 onClick={() => {
                   if (consent.current) consent.current.checked = true;
-                  dialog.current?.close();
                 }}
               >
-                確認
+                同意
               </button>
             </div>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import type { getShopPoliciesOrEmpty } from "@/lib/shopify";
 import styles from "./index.module.css";
@@ -9,8 +9,8 @@ import styles from "./index.module.css";
 type Props = { policies: Awaited<ReturnType<typeof getShopPoliciesOrEmpty>> };
 
 export function Menu({ policies }: Props) {
+  const dialogId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const open = () => dialogRef.current?.showModal();
   const close = () => dialogRef.current?.close();
 
   const links = [];
@@ -28,7 +28,14 @@ export function Menu({ policies }: Props) {
 
   return (
     <>
-      <button type="button" className={styles.menu} onClick={open} aria-label="Open Menu" aria-haspopup="dialog">
+      <button
+        type="button"
+        className={styles.menu}
+        aria-label="Open Menu"
+        aria-haspopup="dialog"
+        aria-controls={dialogId}
+        {...{ commandfor: dialogId, command: "show-modal" }}
+      >
         <svg role="img" aria-hidden="true" width={24} height={24} viewBox="0 0 24 24">
           <path
             fill="none"
@@ -42,7 +49,7 @@ export function Menu({ policies }: Props) {
         <span className={styles.label}>Menu</span>
       </button>
 
-      <LightDismissDialog ref={dialogRef} className={styles.dialog} aria-label="Menu">
+      <LightDismissDialog id={dialogId} ref={dialogRef} className={styles.dialog} aria-label="Menu">
         {/* 開くボタンはダイアログの外側にあり操作できなくなるため、同じ位置に閉じるボタンを重ねる。
             パネルより前に置き、中身の量にかかわらず、開いたときのフォーカスをこのボタンに当てる。 */}
         <form method="dialog">

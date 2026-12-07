@@ -10,18 +10,12 @@ import {
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type MouseEvent as ReactMouseEvent, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useConsent } from "@/components/cookie/consent";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { ShopifyImage } from "@/components/image/shopify";
 import { formatPrice } from "@/lib/shopify/money";
-import {
-  getSearchUrl,
-  MAX_SEARCH_TERM_LENGTH,
-  routeTemplates,
-  SEARCH_PATH,
-  SEARCH_SUGGESTIONS_PATH,
-} from "@/lib/shopify/search";
+import { getSearchUrl, MAX_SEARCH_TERM_LENGTH, routeTemplates, SEARCH_SUGGESTIONS_PATH } from "@/lib/shopify/search";
 import styles from "./index.module.css";
 
 // 入力の間引きと古い応答の破棄は Hydrogen のストアが処理する。
@@ -37,24 +31,11 @@ function SearchDialog() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [pointerFocus, setPointerFocus] = useState(false);
+  const dialogId = useId();
   const inputId = useId();
   const router = useRouter();
   const { clear } = usePredictiveSearchActions();
   const { formProps, register } = usePredictiveSearchForm();
-
-  // 入口は /search へのリンクにして、JavaScript が読み込まれる前でも検索のページへ進めるようにする。
-  // 読み込み後は通常のクリックだけをダイアログに切り替え、新しいタブで開く操作などはリンクのまま動かす。
-  const open = (event: ReactMouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-    event.preventDefault();
-    // Enter など、クリック回数が 0 の起動ではフォーカス枠を表示する。
-    setPointerFocus(event.detail > 0);
-    // showModal() で開くと、外側を操作できなくする処理、フォーカスの閉じ込め、
-    // Esc で閉じる動作、閉じたあとのフォーカスの復帰までブラウザが処理する。
-    dialogRef.current?.showModal();
-  };
 
   // ヘッダーはページを移動しても残るため、候補のリンクで移動するときは自分で閉じる。
   const close = () => dialogRef.current?.close();
@@ -67,7 +48,15 @@ function SearchDialog() {
 
   return (
     <>
-      <Link className={styles.search} href={SEARCH_PATH} onClick={open} aria-label="検索" aria-haspopup="dialog">
+      <button
+        type="button"
+        className={styles.search}
+        aria-label="検索を開く"
+        aria-haspopup="dialog"
+        aria-controls={dialogId}
+        {...{ commandfor: dialogId, command: "show-modal" }}
+        onClick={(event) => setPointerFocus(event.detail > 0)}
+      >
         <svg role="img" aria-hidden="true" width={24} height={24} viewBox="0 0 24 24">
           <path
             fill="none"
@@ -78,9 +67,10 @@ function SearchDialog() {
             d="m21 21l-4.343-4.343m0 0A8 8 0 1 0 5.343 5.343a8 8 0 0 0 11.314 11.314"
           ></path>
         </svg>
-      </Link>
+      </button>
 
       <LightDismissDialog
+        id={dialogId}
         ref={dialogRef}
         className={styles.dialog}
         aria-label="商品を検索"
@@ -128,7 +118,12 @@ function SearchDialog() {
               autoCorrect: "off",
             })}
           />
-          <button type="button" className={styles.close} onClick={close} aria-label="検索を閉じる">
+          <button
+            type="button"
+            className={styles.close}
+            aria-label="検索を閉じる"
+            {...{ commandfor: dialogId, command: "close" }}
+          >
             <svg role="img" aria-hidden="true" width={20} height={20} viewBox="0 0 24 24">
               <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}>
                 <path d="m5 5 14 14"></path>
