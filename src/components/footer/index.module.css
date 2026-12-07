@@ -36,11 +36,11 @@
         gap: 0.5em;
         text-align: center;
         > h2 {
-          font-size: calc((23 + (42 - 23) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((23 + (42 - 23) * var(--fluid)) / var(--font-basis) * 1rem);
           text-wrap: pretty;
         }
         > p {
-          font-size: calc((10 + (16 - 10) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((10 + (16 - 10) * var(--fluid)) / var(--font-basis) * 1rem);
           text-wrap: balance;
           opacity: 0.8;
         }

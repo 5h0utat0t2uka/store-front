@@ -22,6 +22,6 @@
   gap: var(--space);
   margin-block-start: var(--space);
   > h2 {
-    font-size: calc((28 + (36 - 28) * var(--fluid)) / var(--basis) * 1rem);
+    font-size: calc((28 + (36 - 28) * var(--fluid)) / var(--font-basis) * 1rem);
   }
 }

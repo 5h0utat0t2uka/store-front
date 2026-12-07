@@ -123,7 +123,7 @@ export function PolicyConsent({ className, policy, formId, defaultChecked = fals
                   if (consent.current) consent.current.checked = true;
                 }}
               >
-                同意
+                同意する
               </button>
             </div>
           </div>

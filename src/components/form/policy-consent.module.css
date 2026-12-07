@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 0.8em;
-  /*font-size: calc((12 + (13 - 12) * var(--fluid)) / var(--basis) * 1rem);*/
+  /*font-size: calc((12 + (13 - 12) * var(--fluid)) / var(--font-basis) * 1rem);*/
   font-size: var(--font-md);
   > .checkbox {
     --size: 1lh;
@@ -36,7 +36,7 @@
     > h2 {
       padding: calc(var(--space) * 1.5);
       padding: calc(var(--space) * 1.5) calc(var(--space) * 1) 0;
-      font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
+      font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
     }
     > .body {
       padding: 0 calc(var(--space) * 1.5) calc(var(--space) * 1.5);

@@ -39,7 +39,7 @@
     place-items: center;
     padding: calc(var(--space) * 1.5);
     > .heading {
-      font-size: calc((22 + (38 - 22) * var(--fluid)) / var(--basis) * 1rem);
+      font-size: calc((22 + (38 - 22) * var(--fluid)) / var(--font-basis) * 1rem);
       font-weight: 600;
       line-height: 1.4;
       /*color: var(--primary);*/
@@ -47,7 +47,7 @@
       text-align: center;
     }
     > .description {
-      font-size: calc((14 + (18 - 14) * var(--fluid)) / var(--basis) * 1rem);
+      font-size: calc((14 + (18 - 14) * var(--fluid)) / var(--font-basis) * 1rem);
       line-height: 1.4;
       color: light-dark(
         color-mix(in oklab, var(--black) 70%, transparent),

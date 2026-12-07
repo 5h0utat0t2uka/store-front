@@ -25,7 +25,7 @@
   /*inline-size: min(500px, 100% - 2 * var(--space));*/
   inline-size: min(500px, calc(100% - var(--space)));
   /*max-block-size: min(36rem, calc(100svb - 2rem));*/
-  max-block-size: min(60svb, calc(100svb - var(--header-block)));
+  max-block-size: min(70svb, calc(100svb - var(--header-block)));
   padding: var(--space);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
@@ -46,7 +46,7 @@
   .link {
     margin-block: 0.5rem;
     justify-self: center;
-    font-size: calc((14 + (15 - 14) * var(--fluid)) / var(--basis) * 1rem);
+    font-size: calc((14 + (15 - 14) * var(--fluid)) / var(--font-basis) * 1rem);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
