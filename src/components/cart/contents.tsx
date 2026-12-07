@@ -84,6 +84,7 @@ function Line({ line, onNavigate }: Props & { line: CartLine }) {
   const lineErrors = useCart((state) => state.errors.lines.get(line.id));
   const errorId = useId();
   const actionsFormId = useId();
+  const removeHintId = useId();
 
   const merchandise = line.merchandise;
   const title = merchandise?.product.title ?? "商品";
@@ -94,7 +95,7 @@ function Line({ line, onNavigate }: Props & { line: CartLine }) {
 
   return (
     <div className={styles.line}>
-      <div className={styles.thumb}>
+      <div className={styles.thumbnail}>
         {merchandise?.image && (
           // 隣に商品名があるため、画像は装飾として扱う。
           <ShopifyImage
@@ -191,8 +192,14 @@ function Line({ line, onNavigate }: Props & { line: CartLine }) {
             </button>
           </div>
 
-          <button form={actionsFormId} className={styles.remove} {...register("remove")}>
-            <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
+          <button
+            form={actionsFormId}
+            className={styles.remove}
+            aria-label={`${line.merchandise?.product.title ?? "商品"}をカートから削除`}
+            {...register("remove")}
+            {...{ interestfor: removeHintId }}
+          >
+            <svg role="img" aria-hidden="true" width={24} height={24} viewBox="0 0 24 24">
               <path
                 fill="none"
                 stroke="currentColor"
@@ -204,6 +211,10 @@ function Line({ line, onNavigate }: Props & { line: CartLine }) {
             </svg>
           </button>
         </form>
+
+        <div id={removeHintId} popover="hint" className={styles.hint}>
+          <p>カートから削除</p>
+        </div>
 
         {hasError && (
           <div className={styles.error} id={errorId} role="alert">

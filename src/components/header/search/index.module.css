@@ -1,9 +1,10 @@
 .search {
   display: grid;
   place-items: center;
+  border: none;
 }
 
-/* showModal() で最前面のレイヤーに表示される。UA の中央寄せ（margin: auto）は globals.css の
+/* モーダルは最前面のレイヤーに表示される。UA の中央寄せ（margin: auto）は globals.css の
    * { margin: 0 } で消えるため、ここで指定する。左右は中央に寄せ、上だけ固定して画面の上寄りに置く。
    高さは中身で決まり、画面に収まらない分は .results の中でスクロールする。 */
 .dialog {
@@ -190,7 +191,7 @@
   border-radius: 0.375rem;
   contain: strict;
   background: color-mix(in oklab, currentColor 6%, transparent);
-  &:not(:has(img)) {
+  &:is(:empty) {
     &::after {
       content: "";
       mask-image: var(--icon-img);
@@ -200,6 +201,16 @@
       block-size: 50%;
     }
   }
+  /*&:not(:has(img)) {
+    &::after {
+      content: "";
+      mask-image: var(--icon-img);
+      aspect-ratio: 1;
+      background-color: color-mix(in oklab, currentColor 12%, transparent);
+      place-self: center;
+      block-size: 50%;
+    }
+  }*/
 
   img {
     inline-size: 100%;
