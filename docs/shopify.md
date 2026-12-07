@@ -48,22 +48,15 @@ sops decrypt --input-type dotenv --output-type dotenv .enc.env | gh secret set -
 
 ## 問い合わせフォーム
 
-`/contact` は、1回の問い合わせにつき1件の `contact_inquiry` を保存します。初回は次の設定を行う
+`/contact` は Resend で問い合わせをメール送信します。プライバシーポリシーの本文は引き続き Shopify から取得します。
 
-1. Dev Dashboard で既存の Admin API アプリに `read_metaobject_definitions` と `write_metaobjects` を追加、顧客用の `write_customers` も有効にし、バージョンをリリース  
-2. この開発ストアの日本語画面では、Dev Dashboard のアプリ概要で **「インストール数」カード右上の「テストアプリ」** を開き、ストア選択が表示されたら `store-front` を選んで追加権限の確認が表示されたら承認し、付与済みの権限はこのアプリのクライアント認証で新しく取得したトークン応答の `scope` で確認可能  [Dev Dashboard の公式手順](https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard)・[Shopify 担当者による既存インストールの更新手順](https://community.shopify.dev/t/enable-protected-customer-data-access-for-a-custom-app-created-in-the-dev-dashboard-no-ui-option-available/35445/2)
-3. 開発ストアで以下を一度実行  CLI の `write_metaobject_definitions` は定義作成用で、アプリの実行時には使用しない
+| サーバー環境変数 | 設定する値 |
+|---|---|
+| `RESEND_API_KEY` | 送信権限のある Resend API キー |
+| `CONTACT_EMAIL_FROM` | Resend で送信認証済みのドメインのアドレス |
+| `CONTACT_EMAIL_TO` | 担当者が問い合わせを確認する受信アドレス1件 |
 
-```sh
-pnpm exec shopify store auth --store store-front-9clxicd4.myshopify.com --scopes write_metaobject_definitions
-pnpm exec shopify store execute --store store-front-9clxicd4.myshopify.com --version 2026-10 --allow-mutations --query-file scripts/shopify/create-contact-inquiry.graphql
-```
-
-`userErrors` が空で、定義の `storefront` と `customerAccount` が両方とも `NONE` なら設定完了、この公開設定を変えるとフォームは受付を停止する  
-
-問い合わせは管理画面の **コンテンツ → メタオブジェクト → お問い合わせ** で確認を行う  
-個別メールを送るには **返信先のお客様** の顧客詳細を開き、メールアドレスをクリックして件名と返信を入力、送信前に「受付時のメールアドレス」と現在の宛先が一致することを確認する  
-顧客からの再返信はストアの返信先メールボックスに届く[Shopify の個別メール送信手順](https://help.shopify.com/ja/manual/customers/manage-customers)
+ローカルでは `sops edit .enc.env` で設定し、デプロイ先でも同じ環境変数を設定します。メールに返信すると、フォームに入力されたアドレスが宛先になります。Resend の受信箱で運用する場合は、その受信箱のアドレスを `CONTACT_EMAIL_TO` に指定します。[Resend の送信 API](https://resend.com/docs/api-reference/emails/send-email)・[Resend での受信](https://resend.com/docs/dashboard/receiving/introduction)
 
 ## キャッシュ
 | データ | キャッシュの単位 | `stale` | `revalidate` | `expire` |

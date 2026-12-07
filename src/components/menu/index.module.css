@@ -42,7 +42,7 @@
 }
 
 .dialog {
-  --dialog-backdrop-blur: 20px;
+  --dialog-backdrop-blur: 40px;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
@@ -114,7 +114,7 @@
   }
   ul:is(.legal, .social) {
     gap: 1em;
-    border-block-start: 1px solid var(--border);
+    border-block-start: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
     padding-block: calc(var(--space) * 3);
     > li {
       /*color: var(--secondary);*/

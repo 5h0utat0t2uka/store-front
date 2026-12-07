@@ -2,7 +2,6 @@
 
 import { createHash, randomUUID } from "node:crypto";
 import { isValidEmail } from "@/lib/email";
-import { adminGraphql } from "@/lib/shopify/admin";
 import { type ContactFields, limits } from "./fields";
 
 type ContactValues = ContactFields & { consent: boolean };
@@ -19,67 +18,38 @@ function readText(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function saveInquiry({ email, subject, body }: ContactFields, requestId: string) {
-  const type = "contact_inquiry";
-  // 設定ミスでお問い合わせが公開されることを防ぐ。書き込み前に定義を確認する。
-  const { metaobjectDefinitionByType: definition } = await adminGraphql<{
-    metaobjectDefinitionByType: { access: { storefront: string; customerAccount: string } } | null;
-  }>(
-    `query ContactDefinition($type: String!) {
-      metaobjectDefinitionByType(type: $type) { access { storefront customerAccount } }
-    }`,
-    { type },
-  );
-  if (definition?.access.storefront !== "NONE" || definition.access.customerAccount !== "NONE") {
-    throw new Error("Contact inquiry requires a private metaobject definition.");
-  }
+async function sendInquiry({ email, subject, body }: ContactFields, requestId: string) {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.CONTACT_EMAIL_FROM?.trim();
+  const to = process.env.CONTACT_EMAIL_TO?.trim();
+  if (!apiKey || !from || !to) throw new Error("Contact email configuration is missing.");
 
-  const { customerSet } = await adminGraphql<{
-    customerSet: { customer: { id: string } | null; userErrors: { code: string | null }[] };
-  }>(
-    `mutation ContactCustomer($email: String!) {
-      customerSet(identifier: { email: $email }, input: { email: $email }) {
-        customer { id }
-        userErrors { code }
-      }
-    }`,
-    { email },
-  );
-  if (customerSet.userErrors.length || !customerSet.customer) {
-    throw new Error(
-      `Contact customer lookup or creation failed (${customerSet.userErrors[0]?.code ?? "no customer"}).`,
-    );
-  }
-
-  // タイムアウト後の再送は同じ受付にまとめる。別の本文や宛先で同じ受付を更新させない。
-  const handle = createHash("sha256")
+  const idempotencyKey = createHash("sha256")
     .update(JSON.stringify([requestId, email, subject, body]))
     .digest("hex");
-  const { metaobjectUpsert } = await adminGraphql<{
-    metaobjectUpsert: { metaobject: { id: string } | null; userErrors: { code: string | null }[] };
-  }>(
-    `mutation SaveContactInquiry($handle: MetaobjectHandleInput!, $entry: MetaobjectUpsertInput!) {
-      metaobjectUpsert(handle: $handle, metaobject: $entry) {
-        metaobject { id }
-        userErrors { code }
-      }
-    }`,
-    {
-      handle: { type, handle },
-      entry: {
-        fields: [
-          // Shopify では件名を必須の表示名に使うため、空欄の場合だけ補う。
-          { key: "subject", value: subject || "（件名なし）" },
-          { key: "body", value: body },
-          { key: "email", value: email },
-          { key: "customer", value: customerSet.customer.id },
-        ],
-      },
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": `contact/${idempotencyKey}`,
     },
-  );
-  if (metaobjectUpsert.userErrors.length || !metaobjectUpsert.metaobject) {
-    throw new Error(`Contact inquiry was not saved (${metaobjectUpsert.userErrors[0]?.code ?? "no entry"}).`);
-  }
+    body: JSON.stringify({
+      from,
+      to: [to],
+      reply_to: email,
+      subject: subject || "お問い合わせ（件名なし）",
+      text: `返信先: ${email}\n\n${body}`,
+    }),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
+
+  if (!response) throw new Error("Resend contact request did not return a response.");
+  if (!response.ok) throw new Error(`Resend rejected the contact email (HTTP ${response.status}).`);
+  const result: { id?: string } | null = await response.json().catch(() => null);
+  if (typeof result?.id !== "string" || !result.id) throw new Error("Resend returned no email ID.");
 }
 
 export async function submitContact(_previous: ContactState, formData: FormData): Promise<ContactState> {
@@ -109,7 +79,7 @@ export async function submitContact(_previous: ContactState, formData: FormData)
   if (Object.keys(errors).length) return { status: "invalid", errors, values, requestId };
 
   try {
-    await saveInquiry(values, requestId);
+    await sendInquiry(values, requestId);
     return { status: "accepted" };
   } catch (error) {
     console.error("Contact form submission failed.", error instanceof Error ? error.message : "Unknown error");
