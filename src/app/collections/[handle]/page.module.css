@@ -28,7 +28,7 @@
       font-weight: 600;
     }
     p {
-      font-size: calc((14 + (18 - 14) * var(--fluid)) / var(--basis) * 1rem);
+      font-size: calc((14 + (18 - 14) * var(--fluid)) / var(--font-basis) * 1rem);
       text-wrap: pretty;
     }
   }
@@ -52,7 +52,7 @@
     font-size: var(--font-xl);
   }
   > h2 {
-    font-size: calc((28 + (36 - 28) * var(--fluid)) / var(--basis) * 1rem);
+    font-size: calc((28 + (36 - 28) * var(--fluid)) / var(--font-basis) * 1rem);
   }
   > a {
     justify-self: start;

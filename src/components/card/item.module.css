@@ -74,7 +74,7 @@
     }
 
     > .title {
-      font-size: calc((18 + (20 - 18) * var(--fluid)) / var(--basis) * 1rem);
+      font-size: calc((18 + (20 - 18) * var(--fluid)) / var(--font-basis) * 1rem);
       line-height: 1.5;
 
       > .link {

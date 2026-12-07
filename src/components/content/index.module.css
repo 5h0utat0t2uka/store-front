@@ -11,7 +11,7 @@
       margin-block-start: 0;
       /*font-size: clamp(2rem, 5vw, 3rem);*/
       /*font-size: var(--font-xl);*/
-      font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
+      font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
       text-box: trim-both;
       line-height: 1.5;
       text-wrap: stable;
@@ -32,7 +32,7 @@
           margin-block-start: 0;
           /*font-size: clamp(1.5rem, 4vw, 2rem);*/
           /*font-size: var(--font-xl);*/
-          font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
           text-box: trim-both;
         }
       }

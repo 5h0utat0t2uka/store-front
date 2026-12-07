@@ -83,7 +83,7 @@
     flex-direction: column;
     place-items: start;
     /*font-size: clamp(2rem, 5vw, 3rem);*/
-    font-size: calc((36 + (48 - 36) * var(--fluid)) / var(--basis) * 1rem);
+    font-size: calc((36 + (48 - 36) * var(--fluid)) / var(--font-basis) * 1rem);
     line-height: 1.35;
     padding-block: calc(var(--space) * 1.5);
     > li:not(:has(a)) {
@@ -123,12 +123,12 @@
     }
     &:is(.legal) {
       font-size: var(--font-sm);
-      font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
+      font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--font-basis) * 1rem);
     }
     &:is(.social) {
       gap: 1em;
       font-size: var(--font-sm);
-      font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--basis) * 1rem);
+      font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--font-basis) * 1rem);
       flex-direction: column;
       place-content: start;
       @media (min-aspect-ratio: 0.8) {

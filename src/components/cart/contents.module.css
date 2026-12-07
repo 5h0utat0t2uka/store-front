@@ -1,6 +1,7 @@
 .contents {
-  --thumb-size: 200px;
-  container-type: inline-size;
+  /*--thumb-size: 200px;*/
+  /*--fluid-size: 100cqi;
+  container-type: inline-size;*/
   display: grid;
   /*gap: var(--space);*/
   line-height: 1.6;
@@ -16,6 +17,9 @@
 }
 
 .lines {
+  --fluid-size: 100cqi;
+  container-type: inline-size;
+
   display: grid;
   /*gap: var(--space);*/
   gap: calc(var(--space) * 1.5);
@@ -31,7 +35,7 @@
     align-items: start;
     > .thumbnail {
       display: grid;
-      inline-size: min(var(--thumb-size), 35cqi);
+      inline-size: min(200px, 35cqi);
       aspect-ratio: 1;
       overflow: hidden;
       border-radius: 0.375rem;
@@ -56,18 +60,18 @@
       }
     }
     > .details {
-      --progress: progress(
+      /*--progress: progress(
         100cqi,
-        var(--min-inline) / (var(--basis) * 1px) * 1rem,
-        var(--max-inline) / (var(--basis) * 1px) * 1rem
-      );
+        var(--min-inline) / (var(--font-basis) * 1px) * 1rem,
+        var(--max-inline) / (var(--font-basis) * 1px) * 1rem
+      );*/
 
       display: flex;
       flex-direction: column;
       gap: 0.5em;
       block-size: stretch;
       .title {
-        font-size: calc((18 + (26 - 18) * var(--progress)) / var(--basis) * 1rem);
+        font-size: calc((18 + (26 - 18) * var(--fluid)) / var(--font-basis) * 1rem);
         font-weight: normal;
         line-height: 1.4;
         a {
@@ -77,12 +81,12 @@
       }
       .variant {
         color: var(--secondary);
-        font-size: calc((12 + (20 - 12) * var(--progress)) / var(--basis) * 1rem);
-        text-box: trim-both;
+        font-size: calc((12 + (20 - 12) * var(--fluid)) / var(--font-basis) * 1rem);
+        /*text-box: trim-both;*/
       }
       .price {
         font-variant-numeric: tabular-nums;
-        font-size: calc((14 + (22 - 14) * var(--progress)) / var(--basis) * 1rem);
+        font-size: calc((16 + (22 - 16) * var(--fluid)) / var(--font-basis) * 1rem);
       }
       .controls {
         display: grid;
@@ -219,8 +223,6 @@
   font-weight: 600;
   display: grid;
   grid-template-columns: repeat(2, max-content);
-  /*font-size: var(--font-md);*/
-  font-size: calc((16 + (17 - 16) * var(--fluid)) / var(--basis) * 1rem);
   &::before {
     content: "";
     mask-image: var(--icon-check-circle);

@@ -12,7 +12,7 @@
       > h1 {
         margin: 0;
         /*margin-block-end: 0.5rem;*/
-        font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
+        font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
         line-height: 1.5;
         text-box: trim-both;
       }
@@ -86,7 +86,7 @@
           position: sticky;
           top: calc(var(--header-block) + calc(var(--space) * 1.5));
           h1 {
-            font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
+            font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
             text-box: trim-both;
           }
         }

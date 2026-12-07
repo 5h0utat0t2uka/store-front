@@ -22,7 +22,7 @@
         margin: 0;
         /*font-size: clamp(2rem, 5vw, 3rem);*/
         /*font-size: var(--font-xl);*/
-        font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
+        font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
         line-height: 1.5;
         text-box: trim-both;
       }
@@ -48,7 +48,7 @@
         > h1 {
           /*top: calc(var(--header-block) + var(--space));*/
           /*font-size: clamp(1.5rem, 4vw, 2rem);*/
-          font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
         }
       }
       > .skelton {

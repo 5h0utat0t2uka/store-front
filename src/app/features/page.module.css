@@ -48,7 +48,7 @@
         }
         > .title {
           font-size: 1.125rem;
-          font-size: calc((18 + (20 - 18) * var(--fluid)) / var(--basis) * 1rem);
+          font-size: calc((18 + (20 - 18) * var(--fluid)) / var(--font-basis) * 1rem);
           line-height: 1.4;
           > .link {
             &:focus-visible {
