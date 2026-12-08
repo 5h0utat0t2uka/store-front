@@ -20,22 +20,27 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ```mermaid
 flowchart TD
-    browser["ユーザーのブラウザ"]
-    dns["Cloudflare DNS ONLY"]
+    browser["ブラウザ"]
+    
+    subgraph domain["Cloudflare"]
+        dns["DNS"]
+    end
 
     subgraph hosting["Vercel"]
         app["Next.js"]
     end
 
-    shopify["Shopify（EC）"]
-    microcms["microCMS（ブログ）"]
-    resend["Resend（問い合わせ）"]
+    shopify["Shopify (EC)"]
+    microcms["microCMS (Contents)"]
+    resend["Resend (Form)"]
 
     browser -->|HTTPS| app
-    app -->|Storefront API で商品取得・カート操作| shopify
-    app -->|ブログ記事を取得| microcms
-    app -->|問い合わせ内容をメール送信| resend
+    app -->|商品取得・カート操作| shopify
+    app -->|ブログ記事などの取得| microcms
+    app -->|問い合わせ内容を送信| resend
 
-    dns -.->|ショップの独自ドメイン・導入予定| hosting
-    dns -.->|メールドメインの送信認証・受信設定| resend
+    dns -.->|サイトのドメイン| hosting
+    dns -.->|メールのドメイン| resend
+    classDef default stroke:#8b949e
+    linkStyle default font-size:12px
 ```

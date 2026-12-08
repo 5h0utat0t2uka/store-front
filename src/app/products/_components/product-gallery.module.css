@@ -45,7 +45,7 @@
   border-radius: 0.75rem;
   background: color-mix(in oklab, currentColor 6%, transparent);
   contain: strict;
-  &:not(:has(img)) {
+  &:is(:empty) {
     &::after {
       content: "";
       mask-image: var(--icon-img);
@@ -58,8 +58,7 @@
 }
 
 .image {
-  object-fit: contain;
-  border-radius: inherit;
+  object-fit: cover;
 }
 .zoom {
   display: none;
@@ -77,18 +76,6 @@
       cursor: zoom-in;
     }
   }
-  /*@container (inline-size >= 48rem) {
-    display: block;
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    border: 0;
-    border-radius: inherit;
-    background: transparent;
-    cursor: zoom-in;
-  }*/
-
   &:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: -2px;
@@ -103,9 +90,11 @@
   inline-size: 80vmin;
   block-size: auto;
   aspect-ratio: 1;
+  contain: strict;
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   color: light-dark(var(--white), var(--black));
-  /*&::after {
+  &[aria-busy="true"]::after {
     position: absolute;
     inset: 50%;
     content: "";
@@ -116,7 +105,7 @@
     block-size: 3rem;
     display: grid;
     z-index: -1;
-  }*/
+  }
 
   > .close {
     position: absolute;

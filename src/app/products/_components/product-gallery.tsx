@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { CarouselTrack } from "@/components/carousel/track";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { ShopifyImage } from "@/components/image/shopify";
@@ -11,24 +11,17 @@ type GalleryImage = { src: string; alt: string };
 
 export function ProductGallery({ images, title }: { images: GalleryImage[]; title: string }) {
   const dialogId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
+  const [selection, setSelection] = useState<{ image: GalleryImage; loading: boolean } | null>(null);
   const hasGallery = images.length > 1;
+
+  function finishLoading() {
+    setSelection((current) => (current?.loading && current === selection ? { ...current, loading: false } : current));
+  }
 
   function renderImage(image: GalleryImage | undefined, index: number) {
     const isMain = index === 0;
     return (
       <>
-        {/*<ShopifyImage
-          className={styles.image}
-          src={image?.src ?? "/placehold.svg"}
-          alt={image?.alt ?? `${title}（商品画像なし）`}
-          fill
-          sizes={isMain ? PRODUCT_HERO_SIZES : "auto"}
-          loading={isMain ? "eager" : "lazy"}
-          fetchPriority={isMain && image ? "high" : "auto"}
-        />*/}
-
         {image && (
           <>
             <ShopifyImage
@@ -50,7 +43,7 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
               onClick={(event) => {
                 // 閉じたときに、クリックした画像のボタンへフォーカスを戻す。
                 event.currentTarget.focus({ preventScroll: true });
-                setSelectedImage(image);
+                setSelection({ image, loading: true });
               }}
             />
           </>
@@ -75,15 +68,24 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
       {images.length > 0 && (
         <LightDismissDialog
           id={dialogId}
-          ref={dialogRef}
           className={styles.dialog}
           aria-label={`${title}の商品画像を拡大表示`}
+          aria-busy={selection?.loading ?? false}
           onClose={(event) => {
-            if (!event.currentTarget.open) setSelectedImage(null);
+            if (!event.currentTarget.open) setSelection(null);
           }}
         >
-          {selectedImage && (
-            <ShopifyImage className={styles.image} {...selectedImage} fill sizes="80vmin" loading="eager" />
+          {selection && (
+            <ShopifyImage
+              key={selection.image.src}
+              className={styles.image}
+              {...selection.image}
+              fill
+              sizes="80vmin"
+              loading="eager"
+              onLoad={finishLoading}
+              onError={finishLoading}
+            />
           )}
           <form method="dialog" className={styles.close}>
             {/*<button type="submit">閉じる</button>*/}
