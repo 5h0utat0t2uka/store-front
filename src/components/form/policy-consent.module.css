@@ -41,19 +41,6 @@
     > .body {
       padding: 0 calc(var(--space) * 1.5) calc(var(--space) * 1.5);
       padding: 0 calc(var(--space) * 1) calc(var(--space) * 1);
-      &:is(:empty) {
-        display: grid;
-        place-items: center;
-        &::after {
-          content: "";
-          mask-image: var(--icon-loading);
-          aspect-ratio: 1;
-          background-color: currentColor;
-          place-self: center;
-          block-size: var(--font-xl);
-          display: grid;
-        }
-      }
       outline: none;
       a {
         text-decoration: underline;

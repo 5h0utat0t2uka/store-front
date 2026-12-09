@@ -1,5 +1,6 @@
 "use server";
 
+import { STORE_ENABLED } from "@/constants";
 import { EMAIL_MAX_LENGTH, isValidEmail } from "@/lib/email";
 import { adminGraphql } from "@/lib/shopify/admin";
 
@@ -59,6 +60,7 @@ async function subscribeEmail(email: string) {
 }
 
 export async function subscribeToNewsletter(_previous: NewsletterState, formData: FormData): Promise<NewsletterState> {
+  if (!STORE_ENABLED) return { status: "error" };
   const value = formData.get("email");
   const email = typeof value === "string" ? value.trim() : "";
   if (!isValidEmail(email)) {

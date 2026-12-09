@@ -1,6 +1,7 @@
 "use server";
 
 import { createHash, randomUUID } from "node:crypto";
+import { POLICIES } from "@/constants";
 import { isValidEmail } from "@/lib/email";
 import { type ContactFields, limits } from "./fields";
 
@@ -65,7 +66,7 @@ export async function submitContact(_previous: ContactState, formData: FormData)
     errors.subject = `件名は${limits.subject}文字以内の1行で入力してください。`;
   }
   if (!body || body.length > limits.body) errors.body = `本文は${limits.body}文字以内で入力してください。`;
-  if (!consent) errors.consent = "プライバシーポリシーへの同意が必要です。";
+  if (!consent) errors.consent = `${POLICIES.privacy.title}への同意が必要です。`;
   const values = {
     email: email.slice(0, limits.email),
     subject: subject.slice(0, limits.subject),

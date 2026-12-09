@@ -1,22 +1,21 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { type ReactNode, useActionState, useId } from "react";
 import { PolicyConsent } from "@/components/form/policy-consent";
+import { POLICIES } from "@/constants";
 import { type NewsletterState, subscribeToNewsletter } from "./subscribe";
 import styles from "./form.module.css";
-
-type Props = { privacyPolicy: string | null };
 
 const initialState: NewsletterState = { status: "idle" };
 const messages = {
   idle: "メールアドレス",
   invalid: "メールアドレスの形式を確認してください。",
-  consentRequired: "プライバシーポリシーへの同意が必要です。",
+  consentRequired: `${POLICIES.privacy.title}への同意が必要です。`,
   error: "登録を受け付けられませんでした。時間をおいてもう一度お試しください。",
   accepted: "メールマガジンの登録を受け付けました。",
 };
 
-export function ClientForm({ privacyPolicy }: Props) {
+export function ClientForm({ children }: { children: ReactNode }) {
   const [state, action, pending] = useActionState(subscribeToNewsletter, initialState);
   const formId = useId();
   const statusId = useId();
@@ -48,7 +47,9 @@ export function ClientForm({ privacyPolicy }: Props) {
           {messages[state.status]}
         </p>
       )}
-      <PolicyConsent className={styles.consent} formId={formId} policy={privacyPolicy} />
+      <PolicyConsent className={styles.consent} formId={formId}>
+        {children}
+      </PolicyConsent>
     </div>
   );
 }

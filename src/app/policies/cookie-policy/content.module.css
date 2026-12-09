@@ -1,0 +1,7 @@
+.button {
+  inline-size: fit-content;
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+  border: none;
+  text-decoration: underline;
+}

@@ -1,15 +1,19 @@
-import { getShopMetadata } from "@/lib/shopify";
+import { unstable_rethrow } from "next/navigation";
+import { getShopAnalyticsInfo } from "@/lib/shopify";
 import { I18N } from "@/lib/shopify/client";
 import { AnalyticsRuntime } from "./tracking";
 
 export async function StorefrontScripts() {
-  const shop = await getShopMetadata();
-  const domain = process.env.PUBLIC_STORE_DOMAIN;
-  if (!shop.id || !domain) return null;
+  const shop = await getShopAnalyticsInfo().catch((error: unknown) => {
+    unstable_rethrow(error);
+    console.error("Failed to load shop information for Shopify analytics.", error);
+    return null;
+  });
+  if (!shop) return null;
 
   return (
     <AnalyticsRuntime
-      shop={{ shopId: shop.id, myshopifyDomain: domain, storefrontId: "0" }}
+      shop={{ shopId: shop.shopId, myshopifyDomain: shop.myshopifyDomain, storefrontId: "0" }}
       i18n={{ ...I18N.defaultLocale, currency: shop.currency }}
     />
   );

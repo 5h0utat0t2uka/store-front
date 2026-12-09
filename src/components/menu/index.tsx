@@ -3,28 +3,13 @@
 import Link from "next/link";
 import { useId, useRef } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
-import type { getShopPoliciesOrEmpty } from "@/lib/shopify";
+import { LEGAL_LINKS, MENU_LINKS, POLICY_LINKS, SOCIAL_LINKS } from "@/constants";
 import styles from "./index.module.css";
 
-type Props = { policies: Awaited<ReturnType<typeof getShopPoliciesOrEmpty>> };
-
-export function Menu({ policies }: Props) {
+export function Menu() {
   const dialogId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const close = () => dialogRef.current?.close();
-
-  const links = [];
-  for (const { handle, displayTitle, footerPlacement } of policies) {
-    if (!footerPlacement) continue;
-    const link = (
-      <li key={handle}>
-        <Link href={`/policies/${encodeURIComponent(handle)}`} onNavigate={close}>
-          {displayTitle}
-        </Link>
-      </li>
-    );
-    links.push(link);
-  }
 
   return (
     <>
@@ -65,58 +50,36 @@ export function Menu({ policies }: Props) {
         </form>
         <nav className={styles.nav}>
           <ul className={styles.global}>
-            <li>
-              <Link href="/" onNavigate={close}>
-                Home
-              </Link>
-            </li>
-            <li>
-              <Link href="/products" onNavigate={close}>
-                Products
-              </Link>
-            </li>
-            <li>
-              <Link href="/features" onNavigate={close}>
-                Features
-              </Link>
-            </li>
-            <li>
-              <Link href="/collections" onNavigate={close}>
-                Categories
-              </Link>
-            </li>
-            <li>Blog</li>
-            <li>
-              <Link href="/contact" onNavigate={close}>
-                Contact
-              </Link>
-            </li>
+            {MENU_LINKS.map(({ href, title }) => (
+              <li key={href ?? title}>
+                {href === null ? (
+                  title
+                ) : (
+                  <Link href={href} onNavigate={close}>
+                    {title}
+                  </Link>
+                )}
+              </li>
+            ))}
           </ul>
 
           <ul className={styles.legal}>
-            <li>
-              <Link href={`/policies/cookie`} onNavigate={close}>
-                クッキーポリシー
-              </Link>
-            </li>
-            {links}
+            {[...POLICY_LINKS, ...LEGAL_LINKS].map(({ href, title }) => (
+              <li key={href}>
+                <Link href={href} onNavigate={close}>
+                  {title}
+                </Link>
+              </li>
+            ))}
           </ul>
           <ul className={styles.social}>
-            <li>
-              <Link href="https://www.instagram.com/" target="_blank" rel="noreferrer" onClick={close}>
-                Instagram
-              </Link>
-            </li>
-            <li>
-              <Link href="https://www.facebook.com/" target="_blank" rel="noreferrer" onClick={close}>
-                Facebook
-              </Link>
-            </li>
-            <li>
-              <Link href="https://x.com/" target="_blank" rel="noreferrer" onClick={close}>
-                X
-              </Link>
-            </li>
+            {SOCIAL_LINKS.map(({ name, href }) => (
+              <li key={name}>
+                <Link href={href} target="_blank" rel="noreferrer">
+                  {name}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </LightDismissDialog>

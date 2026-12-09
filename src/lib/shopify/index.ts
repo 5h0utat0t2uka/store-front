@@ -1,19 +1,14 @@
 import "server-only";
 import { gql, type SelectedOption, type StorefrontApi } from "@shopify/hydrogen";
 import { cacheLife } from "next/cache";
-import { unstable_rethrow } from "next/navigation";
 import { createCatalogClient } from "./client";
 import { PRODUCT_CARD_FRAGMENT, PRODUCT_VARIANT_FRAGMENT } from "./product";
 
-const SHOP_METADATA_QUERY = gql(`
-  query ShopMetadata($country: CountryCode, $language: LanguageCode)
+const SHOP_ANALYTICS_QUERY = gql(`
+  query ShopAnalytics($country: CountryCode, $language: LanguageCode)
   @inContext(country: $country, language: $language) {
     localization { country { currency { isoCode } } }
-    shop {
-      id
-      name
-      description
-    }
+    shop { id }
   }
 `);
 
@@ -259,56 +254,7 @@ const PAGE_HANDLES_QUERY = gql(`
   }
 `);
 
-const SHOP_POLICY_FRAGMENT = gql(`
-  fragment ShopPolicyFields on ShopPolicy {
-    id
-    handle
-    title
-    body
-  }
-`);
-
-// 管理画面の設定 → ポリシーで管理する文書。
-const SHOP_POLICIES_QUERY = gql(
-  `
-  query ShopPolicies($country: CountryCode, $language: LanguageCode)
-  @inContext(country: $country, language: $language) {
-    shop {
-      privacyPolicy {
-        ...ShopPolicyFields
-      }
-      refundPolicy {
-        ...ShopPolicyFields
-      }
-      shippingPolicy {
-        ...ShopPolicyFields
-      }
-      termsOfService {
-        ...ShopPolicyFields
-      }
-      termsOfSale {
-        ...ShopPolicyFields
-      }
-      legalNotice {
-        ...ShopPolicyFields
-      }
-      contactInformation {
-        ...ShopPolicyFields
-      }
-    }
-  }
-`,
-  [SHOP_POLICY_FRAGMENT],
-);
-
 export type ProductSummary = StorefrontApi.ResultOf<typeof HOME_PRODUCTS_QUERY>["products"]["nodes"][number];
-
-export type ShopMetadata = {
-  id?: string;
-  currency?: string;
-  name: string;
-  description?: string | null;
-};
 
 export type ProductDetail = NonNullable<StorefrontApi.ResultOf<typeof PRODUCT_QUERY>["product"]>;
 
@@ -318,47 +264,23 @@ export type ContentPage = NonNullable<StorefrontApi.ResultOf<typeof PAGE_QUERY>[
 // expire を 5 分未満、stale を 30 秒未満、revalidate を 0 にすると静的生成から外れ、
 // その部分はリクエストごとの描画になる。
 // stale が 5 分未満の結果は静的生成には含まれるが、App Shell（遷移時に先に表示する共通部分）からは外れる。
-// ショップ情報はルートレイアウトのメタデータに使うため、stale を 5 分にして App Shell に含める。
-// 5 分未満にすると、/cart のように本文がすべて App Shell に入るページで
-// メタデータだけが遅れることになり、Next.js がエラーにする。
-async function fetchShopMetadata(): Promise<ShopMetadata> {
+// ルートレイアウトの計測スクリプトが参照するショップ情報は App Shell に含める。
+export async function getShopAnalyticsInfo() {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
 
   const storefront = createCatalogClient();
-  const result = await storefront.graphql(SHOP_METADATA_QUERY);
+  const result = await storefront.graphql(SHOP_ANALYTICS_QUERY);
   if (result.errors?.length) {
     throw new Error(result.errors.map((error) => error.message).join("\n"));
   }
 
-  const shop = result.data?.shop;
-  if (!shop) {
-    throw new Error("Failed to fetch shop metadata from Shopify Storefront API: Invalid response format.");
+  const shopId = result.data?.shop?.id;
+  const currency = result.data?.localization?.country?.currency?.isoCode;
+  if (!shopId || !currency) {
+    throw new Error("Missing shop ID or currency in Shopify Storefront API response.");
   }
-  return { ...shop, currency: result.data?.localization.country.currency.isoCode };
-}
-
-function getFallbackShopMetadata(): ShopMetadata | null {
-  const name = process.env.PUBLIC_STORE_NAME?.trim();
-  if (!name) return null;
-  return {
-    name,
-    description: process.env.PUBLIC_STORE_DESCRIPTION?.trim() || null,
-  };
-}
-
-// ショップ情報は全ページのレイアウトで使うため、取得に失敗しても環境変数の値で表示を続ける。
-// 失敗した結果をキャッシュしないよう、フォールバックはキャッシュ関数の外で行う。
-export async function getShopMetadata(): Promise<ShopMetadata> {
-  try {
-    return await fetchShopMetadata();
-  } catch (error) {
-    unstable_rethrow(error);
-    const fallback = getFallbackShopMetadata();
-    if (!fallback) throw error;
-    console.error("Failed to fetch shop metadata. Falling back to PUBLIC_STORE_NAME.", error);
-    return fallback;
-  }
+  return { shopId, currency, myshopifyDomain: new URL(storefront.storeUrl).hostname };
 }
 
 export async function getHomeProducts(): Promise<ProductSummary[]> {
@@ -538,7 +460,7 @@ export async function getCollectionLinks() {
   return links.filter(({ isCampaign }) => isCampaign?.value !== "true");
 }
 
-export async function getPageHandles(): Promise<string[]> {
+export async function getPageHandles(): Promise<{ handle: string }[]> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
 
@@ -554,7 +476,7 @@ export async function getPageHandles(): Promise<string[]> {
   if (!Array.isArray(pages)) {
     throw new Error("Failed to fetch pages from Shopify Storefront API: Invalid response format.");
   }
-  return pages.map((page) => page.handle);
+  return pages;
 }
 
 export async function getPageByHandle(handle: string): Promise<ContentPage | null> {
@@ -575,56 +497,4 @@ export async function getPageByHandle(handle: string): Promise<ContentPage | nul
     throw new Error("Failed to fetch page from Shopify Storefront API: Invalid response format.");
   }
   return result.data.page;
-}
-
-// 作成済みのポリシーを、フッターに並べる順で返す。
-// フッターは全ページのレイアウトで使うため、ショップ情報と同じく stale を 5 分にして App Shell に含める。
-export async function getShopPolicies() {
-  "use cache";
-  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
-
-  const storefront = createCatalogClient();
-  const result = await storefront.graphql(SHOP_POLICIES_QUERY);
-  if (result.errors?.length) {
-    throw new Error(result.errors.map((error) => error.message).join("\n"));
-  }
-
-  const shop = result.data?.shop;
-  if (!shop) {
-    throw new Error("Failed to fetch shop policies from Shopify Storefront API: Invalid response format.");
-  }
-  const policies: {
-    policy: typeof shop.privacyPolicy;
-    displayTitle: string;
-    footerPlacement?: "policy" | "legal";
-    showTableOfContents?: boolean;
-  }[] = [
-    { policy: shop.termsOfSale, displayTitle: "販売条件", footerPlacement: "policy", showTableOfContents: false },
-    { policy: shop.privacyPolicy, displayTitle: "プライバシーポリシー", footerPlacement: "policy" },
-    { policy: shop.refundPolicy, displayTitle: "返品・返金ポリシー", footerPlacement: "policy" },
-    { policy: shop.shippingPolicy, displayTitle: "配送ポリシー", footerPlacement: "policy" },
-    { policy: shop.termsOfService, displayTitle: "利用規約", footerPlacement: "legal" },
-    { policy: shop.legalNotice, displayTitle: "特定商取引法に基づく表記", footerPlacement: "legal" },
-    { policy: shop.contactInformation, displayTitle: "連絡先情報", showTableOfContents: false },
-  ];
-  return policies.flatMap(({ policy, displayTitle, footerPlacement, showTableOfContents = true }) =>
-    policy?.id == null ? [] : [{ ...policy, displayTitle, footerPlacement, showTableOfContents }],
-  );
-}
-
-// 失敗した結果をキャッシュしないよう、フォールバックはキャッシュ関数の外で行う。
-export async function getShopPoliciesOrEmpty() {
-  try {
-    return await getShopPolicies();
-  } catch (error) {
-    // Next.js が制御に使う内部エラーは握りつぶさない。
-    unstable_rethrow(error);
-    console.error("Failed to fetch shop policies.", error);
-    return [];
-  }
-}
-
-export async function getPrivacyPolicyBody() {
-  const policies = await getShopPoliciesOrEmpty();
-  return policies.find(({ handle }) => handle === "privacy-policy")?.body.trim() || null;
 }

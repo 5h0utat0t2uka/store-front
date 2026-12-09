@@ -48,7 +48,7 @@ sops decrypt --input-type dotenv --output-type dotenv .enc.env | gh secret set -
 
 ## 問い合わせフォーム
 
-`/contact` は Resend で問い合わせをメール送信します。プライバシーポリシーの本文は引き続き Shopify から取得します。
+`/contact` は Resend で問い合わせをメール送信します。
 
 | サーバー環境変数 | 設定する値 |
 |---|---|
@@ -57,6 +57,12 @@ sops decrypt --input-type dotenv --output-type dotenv .enc.env | gh secret set -
 | `CONTACT_EMAIL_TO` | 担当者が問い合わせを確認する受信アドレス1件 |
 
 ローカルでは `sops edit .enc.env` で設定し、デプロイ先でも同じ環境変数を設定します。メールに返信すると、フォームに入力されたアドレスが宛先になります。Resend の受信箱で運用する場合は、その受信箱のアドレスを `CONTACT_EMAIL_TO` に指定します。[Resend の送信 API](https://resend.com/docs/api-reference/emails/send-email)・[Resend での受信](https://resend.com/docs/dashboard/receiving/introduction)
+
+## ポリシー
+
+サイトのプライバシーポリシーは `src/app/policies/privacy-policy/content.tsx` で編集します。詳細ページと問い合わせ・ニュースレターの同意モーダルが同じ本文を使います。
+
+利用規約、特定商取引法に基づく表記、返品・返金ポリシー、配送ポリシー、連絡先情報の本文は `src/app/(store)/policies/<handle>/content.tsx` で編集します。この5ページは `STORE_ENABLED` が有効なときに公開されます。Shopify のチェックアウトにも適用する変更は、Shopify 管理画面にも反映してください。
 
 ## キャッシュ
 | データ | キャッシュの単位 | `stale` | `revalidate` | `expire` |
@@ -67,11 +73,10 @@ sops decrypt --input-type dotenv --output-type dotenv .enc.env | gh secret set -
 | 商品詳細・価格・販売可否・バリアント・関連商品 | `getProductByHandle()` の商品ハンドル・選択肢別。関連商品は選択肢指定のない取得に含む | 1分 | 1分 | 5分 |
 | `/collections/[handle]` の詳細・掲載商品 | `getCollectionPage()` のコレクションハンドル・カーソル別 | 1分 | 1分 | 5分 |
 | `/collections` の一覧・静的生成用ハンドル | `getCollectionListPage()` のカーソル別。両用途が同じ取得結果を利用 | 5分 | 5分 | 1時間 |
-| ショップ名・説明 | `fetchShopMetadata()` の結果。ルートのメタデータ、ヘッダー、フッターで共用 | 5分 | 5分 | 1時間 |
+| 計測用のショップ情報 | `getShopAnalyticsInfo()` で取得するショップ ID と現在のマーケットの通貨 | 5分 | 5分 | 1時間 |
 | トップのカルーセル | `getHomeCarouselSlides()` が `custom.home_carousel_slides` から組み立てたスライド一覧 | 5分 | 5分 | 1時間 |
 | トップのお知らせ | `getInformationEntries()` が日付を整形し、新しい順に並べた一覧 | 5分 | 5分 | 1時間 |
 | Shopifyの固定ページ | `getPageByHandle()` はハンドル別。静的生成用の `getPageHandles()` は別のキャッシュ | 5分 | 5分 | 1時間 |
-| ポリシー本文・フッターのポリシーリンク | `getShopPolicies()` が取得するポリシー一式。フッターはその結果からリンクを生成 | 5分 | 5分 | 1時間 |
 <!--
 ## Next.js での商品表示
 

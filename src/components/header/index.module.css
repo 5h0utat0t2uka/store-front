@@ -37,20 +37,3 @@
     }
   }
 }
-
-.logo {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.5rem;
-  align-items: center;
-  inline-size: fit-content;
-  min-block-size: 1lh;
-  letter-spacing: -0.1ch;
-  font-weight: 600;
-  font-size: 1rem;
-  svg {
-    block-size: 1lh;
-    inline-size: 1lh;
-    aspect-ratio: 1;
-  }
-}

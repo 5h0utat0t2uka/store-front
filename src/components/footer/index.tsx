@@ -1,51 +1,34 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Logo } from "@/components/header";
+import { Logo } from "@/components/logo";
 import { NewsletterForm } from "@/components/newsletter";
 // import { FlutedGlassBackground } from "@/components/test/fractal-glass";
 // import { FluidSimulation } from "@/components/test/fluid-simulation";
 import { BayerDithering } from "@/components/test/bayer-dithering";
-import type { getShopPoliciesOrEmpty } from "@/lib/shopify";
+import { LEGAL_LINKS, META, POLICY_LINKS, SOCIAL_LINKS, STORE_ENABLED } from "@/constants";
 import styles from "./index.module.css";
 
-type Props = { name: string; policies: Awaited<ReturnType<typeof getShopPoliciesOrEmpty>> };
-
-export function Footer({ name, policies }: Props) {
-  const legalLinks = [];
-  const policyLinks = [];
-
-  for (const { handle, displayTitle, footerPlacement } of policies) {
-    if (!footerPlacement) continue;
-    const link = (
-      <li key={handle}>
-        <Link href={`/policies/${encodeURIComponent(handle)}`}>{displayTitle}</Link>
-      </li>
-    );
-    if (footerPlacement === "legal") {
-      legalLinks.push(link);
-    } else {
-      policyLinks.push(link);
-    }
-  }
-
+export function Footer() {
   return (
     <footer id="footer" className={styles.footer}>
-      <BayerDithering
-        className={styles.newsletter}
-        palettes={{
-          light: { background: "transparent", accent: "#d1d1d1" },
-          dark: { background: "transparent", accent: "#0d0d0d" },
-        }}
-      >
-        <Image src="/bg.webp" width={1920} height={1067} alt="" loading="lazy" />
-        <section>
-          <hgroup>
-            <h2>Subscribe to our newsletter</h2>
-            <p>新商品やセール・キャンペーン情報をお届けします。</p>
-          </hgroup>
-          <NewsletterForm />
-        </section>
-      </BayerDithering>
+      {STORE_ENABLED && (
+        <BayerDithering
+          className={styles.newsletter}
+          palettes={{
+            light: { background: "transparent", accent: "#d1d1d1" },
+            dark: { background: "transparent", accent: "#0d0d0d" },
+          }}
+        >
+          <Image src="/bg.webp" width={1920} height={1067} alt="" loading="lazy" />
+          <section>
+            <hgroup>
+              <h2>Subscribe to our newsletter</h2>
+              <p>新商品やセール・キャンペーン情報をお届けします。</p>
+            </hgroup>
+            <NewsletterForm />
+          </section>
+        </BayerDithering>
+      )}
 
       {/*<FluidSimulation
         palettes={{
@@ -78,15 +61,21 @@ export function Footer({ name, policies }: Props) {
       <div className={styles.common}>
         <div className={styles.content}>
           <div className={styles.store}>
-            <Logo name={name} className={styles.logo} />
+            <Logo className={styles.logo} />
           </div>
-          {legalLinks.length > 0 && (
+          {LEGAL_LINKS.length > 0 && (
             <section className={styles.legal}>
               <h4 id="footer-legal" className={styles.heading}>
                 Legal
               </h4>
               <nav aria-labelledby="footer-legal">
-                <ul role="list">{legalLinks}</ul>
+                <ul role="list">
+                  {LEGAL_LINKS.map(({ href, title }) => (
+                    <li key={href}>
+                      <Link href={href}>{title}</Link>
+                    </li>
+                  ))}
+                </ul>
               </nav>
             </section>
           )}
@@ -97,37 +86,34 @@ export function Footer({ name, policies }: Props) {
             <nav aria-labelledby="footer-policy">
               {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
               <ul role="list">
-                <li>
-                  <Link href="/policies/cookie">クッキーポリシー</Link>
-                </li>
-                {policyLinks}
+                {POLICY_LINKS.map(({ href, title }) => (
+                  <li key={href}>
+                    <Link href={href}>{title}</Link>
+                  </li>
+                ))}
               </ul>
             </nav>
           </section>
           <section className={styles.social}>
-            <h4 className={styles.heading}>Social</h4>
+            <h4 id="footer-social" className={styles.heading}>
+              Social
+            </h4>
             <nav aria-labelledby="footer-social">
               <ul role="list">
-                <li>
-                  <Link href="https://www.instagram.com/" target="_blank" rel="noreferrer">
-                    Instagram
-                  </Link>
-                </li>
-                <li>
-                  <Link href="https://www.facebook.com/" target="_blank" rel="noreferrer">
-                    Facebook
-                  </Link>
-                </li>
-                <li>
-                  <Link href="https://x.com/" target="_blank" rel="noreferrer">
-                    X
-                  </Link>
-                </li>
+                {SOCIAL_LINKS.map(({ name, href }) => (
+                  <li key={name}>
+                    <Link href={href} target="_blank" rel="noreferrer">
+                      {name}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </nav>
           </section>
         </div>
-        <small className={styles.copy}>© {name}</small>
+        <small translate="no" className={styles.copy}>
+          © {META.name}
+        </small>
       </div>
     </footer>
   );

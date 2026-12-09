@@ -1,32 +1,25 @@
 import type { ReactNode } from "react";
-import styles from "./index.module.css";
+import styles from "@/styles/content.module.css";
 
 type Props = {
   title: string;
-  html: string;
-  children?: ReactNode;
+  navigation?: ReactNode;
+  children: ReactNode;
 };
 
-export function ContentBody({ html }: { html: string }) {
-  return (
-    <div
-      className={styles.body}
-      // Shopify 管理画面で編集された HTML を表示するため。
-      // oxlint-disable-next-line react/no-danger
-      dangerouslySetInnerHTML={{ __html: html }} // nosemgrep
-    />
-  );
+export function ContentBody({ children }: { children: ReactNode }) {
+  return <div className={styles.body}>{children}</div>;
 }
 
-export function Content({ title, html, children }: Props) {
+export function Content({ title, navigation, children }: Props) {
   return (
     <main className={styles.main}>
       <article>
         <header>
           <h1>{title}</h1>
-          {children}
+          {navigation}
         </header>
-        <ContentBody html={html} />
+        {children}
       </article>
     </main>
   );
