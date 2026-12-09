@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { ShopifyHtml } from "@/app/(store)/_components/content";
 import { ProductGrid } from "@/components/card/grid";
 import { createPageMetadata } from "@/lib/metadata";
-import { getHomeProducts, getProductByHandle, type ProductDetail } from "@/lib/shopify";
+import { getHomeProducts, getProductByHandle, getRelatedProducts, type ProductDetail } from "@/lib/shopify";
 import { getStoreHandleOrNotFound, getStoreStaticParams } from "@/lib/shopify/handle";
 import { AddToCart } from "../_components/add-to-cart";
 import { ProductGallery } from "../_components/product-gallery";
@@ -88,16 +88,16 @@ async function ProductPurchase({
   );
 }
 
-async function RelatedProducts({ product }: { product: ProductDetail }) {
+async function RelatedProducts({ handle }: { handle: string }) {
   await navigation();
-  const products = product.relatedProducts?.references?.nodes.filter((node) => node.__typename === "Product") ?? [];
+  const products = await getRelatedProducts(handle);
+  if (!products.length) return null;
+
   return (
-    products.length > 0 && (
-      <section aria-labelledby="related-products-heading" className={styles.related}>
-        <h2 id="related-products-heading">Related Products</h2>
-        <ProductGrid products={products} prioritizeFirstRow={false} />
-      </section>
-    )
+    <section aria-labelledby="related-products-heading" className={styles.related}>
+      <h2 id="related-products-heading">Related Products</h2>
+      <ProductGrid products={products} prioritizeFirstRow={false} />
+    </section>
   );
 }
 
@@ -171,7 +171,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
       </article>
 
       <Suspense fallback={null}>
-        <RelatedProducts product={product} />
+        <RelatedProducts handle={product.handle} />
       </Suspense>
     </main>
   );

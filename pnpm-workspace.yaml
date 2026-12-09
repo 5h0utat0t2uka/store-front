@@ -19,8 +19,7 @@ blockExoticSubdeps: true
 verifyDepsBeforeRun: install
 
 trustPolicy: no-downgrade
-trustPolicyExclude:
-  - undici-types@6.21.0
+trustPolicyExcludePrune: true
 
 minimumReleaseAge: 10080
 # minimumReleaseAgeExclude:
@@ -31,7 +30,4 @@ minimumReleaseAge: 10080
 #   - "@types/react-dom"
 
 overrides:
-  "@shopify/hydrogen@2026.10.3>cross-spawn": "7.1.2"
-  "execa@8.0.1>cross-spawn": "7.1.2"
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
+  "cross-spawn@>=7.0.0 <7.1.1": "7.1.2"
