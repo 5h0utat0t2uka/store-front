@@ -15,6 +15,8 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/menu";
 import { META, STORE_ENABLED } from "@/constants";
+import { DEFAULT_LOCALE } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionary";
 import { seedCart } from "@/lib/shopify/cart-server";
 
 // アプリ全体で、App Shell とリンクごとの先読みを静的な出力に限定する。
@@ -33,13 +35,14 @@ export const viewport: Viewport = {
 };
 
 const title = { template: `${META.name} ・ %s`, default: META.name };
+const { meta, menu, cookie, policies } = getDictionary();
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${META.domain}`),
   title,
-  description: META.description,
-  openGraph: { siteName: META.name, title, description: META.description, images: [META.ogp] },
-  twitter: { card: META.twitterCardType },
+  description: meta.description,
+  openGraph: { siteName: META.name, title, description: meta.description, images: [META.ogp] },
+  twitter: { card: META.card_type },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -51,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   );
 
   return (
-    <html lang="ja">
+    <html lang={DEFAULT_LOCALE}>
       <head>
         {STORE_ENABLED && (
           <>
@@ -68,8 +71,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <div id="root">
-          <CookieConsent />
-          <Menu />
+          <CookieConsent cookie={cookie} cookiePolicyTitle={policies.cookie} />
+          <Menu menu={menu} policies={policies} />
           {STORE_ENABLED ? (
             <CartRoot cartData={seedCart()}>
               <Suspense fallback={null}>

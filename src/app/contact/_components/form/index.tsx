@@ -8,7 +8,9 @@ import styles from "./index.module.css";
 
 const initialState: ContactState = { status: "idle" };
 
-export function ContactForm({ children }: { children: ReactNode }) {
+type Props = { children: ReactNode; privacyTitle: string; emailLabel: string };
+
+export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
   const [state, action, pending] = useActionState(submitContact, initialState, "/contact");
   const form = useRef<HTMLFormElement>(null);
   const requestId = useRef<HTMLInputElement>(null);
@@ -29,7 +31,6 @@ export function ContactForm({ children }: { children: ReactNode }) {
         }
       }}
     >
-      {/*<p>お問い合わせいただいた内容は、確認後3営業日以内に入力されたメールアドレス宛に返信します。</p>*/}
       <input ref={requestId} type="hidden" name="requestId" defaultValue={state.requestId ?? ""} />
       <div hidden>
         <label data-required="必須" htmlFor="contact-website">
@@ -38,7 +39,7 @@ export function ContactForm({ children }: { children: ReactNode }) {
         <input id="contact-website" type="text" name="website" autoComplete="off" tabIndex={-1} />
       </div>
       <div className={styles.field}>
-        <label htmlFor="contact-email">メールアドレス</label>
+        <label htmlFor="contact-email">{emailLabel}</label>
         <input
           id="contact-email"
           name="email"
@@ -97,7 +98,12 @@ export function ContactForm({ children }: { children: ReactNode }) {
           </p>
         )}
       </div>
-      <PolicyConsent className={styles.consent} defaultChecked={state.values?.consent} error={state.errors?.consent}>
+      <PolicyConsent
+        title={privacyTitle}
+        className={styles.consent}
+        defaultChecked={state.values?.consent}
+        error={state.errors?.consent}
+      >
         {children}
       </PolicyConsent>
       <div className={styles.actions}>

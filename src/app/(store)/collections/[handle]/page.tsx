@@ -8,6 +8,7 @@ import { ResourceView } from "@/components/cookie/tracking";
 import { ShopifyImage } from "@/components/image/shopify";
 import { Loading } from "@/components/loading";
 import { Pagination } from "@/components/pagination";
+import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/lib/metadata";
 import { getCollectionHandles, getCollectionPage } from "@/lib/shopify";
 import { getStoreHandleOrNotFound, getStoreStaticParams } from "@/lib/shopify/handle";
@@ -68,6 +69,7 @@ async function CampaignHero(props: CollectionProps) {
 }
 
 async function CollectionResults(props: CollectionProps) {
+  const { pagination } = getDictionary().common;
   const { collection, pathname, after, before } = await readCollection(props);
   const isCampaign = collection.isCampaign?.value === "true";
   const heroImage = isCampaign ? collection.image : null;
@@ -85,7 +87,7 @@ async function CollectionResults(props: CollectionProps) {
       ) : (
         <>
           <p>{after || before ? "このページには商品がありません。" : "該当する商品はありません。"}</p>
-          {(after || before) && <Link href={firstHref}>最初のページへ</Link>}
+          {(after || before) && <Link href={firstHref}>{pagination.first}</Link>}
         </>
       )}
       {/*<Link href="/products">All Products</Link>*/}

@@ -2,10 +2,11 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { handleShopifyRoutes } from "@shopify/hydrogen";
 import { type NextRequest, NextResponse, type ProxyConfig } from "next/server";
 import { META, STORE_ENABLED } from "@/constants";
+import { readCookieChoice } from "@/lib/cookie-consent";
 import { cartHandlers } from "@/lib/shopify/cart-handlers";
 import { createBuyerClient, createBuyerRequestContext } from "@/lib/shopify/client";
 import { searchHandlers } from "@/lib/shopify/search-handlers";
-import { readCookieChoice, restrictShopifyCookies } from "@/lib/shopify/storefront-cookies";
+import { restrictShopifyCookies } from "@/lib/shopify/storefront-cookies";
 
 export const config: ProxyConfig = {
   matcher: [

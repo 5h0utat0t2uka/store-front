@@ -1,14 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  CONSENT_VERSION,
-  COOKIE_CHOICE,
-  encodeCookieChoice,
-  ESSENTIAL_ONLY,
-  getShopifyCookieHeader,
-  readCookieChoice,
-  restrictShopifyCookies,
-} from "../src/lib/shopify/storefront-cookies.ts";
+import { CONSENT_VERSION } from "../src/constants.ts";
+import { COOKIE_CHOICE, encodeCookieChoice, ESSENTIAL_ONLY, readCookieChoice } from "../src/lib/cookie-consent.ts";
+import { getShopifyCookieHeader, restrictShopifyCookies } from "../src/lib/shopify/storefront-cookies.ts";
 
 test("バージョンのない選択は v1 の間だけ引き継ぐ", () => {
   const legacyChoices = [
@@ -54,7 +48,13 @@ test("無効な版の回答が残っていても、Shopifyには必須Cookieだ�
 });
 
 test("任意の3用途を独立して保存し、対応するShopify Cookieだけを双方向で通す", () => {
-  const cookies = ["cart=id", "_shopify_analytics=a", "_shopify_marketing=m"];
+  const cookies = [
+    "cart=id",
+    "_shopify_cmp=cmp",
+    "_tracking_consent=legacy",
+    "_shopify_analytics=a",
+    "_shopify_marketing=m",
+  ];
   for (const analytics of [false, true]) {
     for (const preferences of [false, true]) {
       for (const marketing of [false, true]) {
@@ -64,7 +64,7 @@ test("任意の3用途を独立して保存し、対応するShopify Cookieだ�
         const header = [`${COOKIE_CHOICE}=${value}`, ...cookies].join("; ");
         assert.deepEqual(readCookieChoice(header), choice);
 
-        const expected = ["cart=id"];
+        const expected = ["cart=id", "_shopify_cmp=cmp"];
         if (analytics) expected.push("_shopify_analytics=a");
         if (marketing) expected.push("_shopify_marketing=m");
         assert.equal(getShopifyCookieHeader(header), expected.join("; "));

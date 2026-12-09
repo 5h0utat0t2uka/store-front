@@ -6,12 +6,18 @@ import { Suspense, useId } from "react";
 import { ProductGrid } from "@/components/card/grid";
 import { ResourceView } from "@/components/cookie/tracking";
 import { STORE_ENABLED } from "@/constants";
+import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/lib/metadata";
 import { getSearchUrl, MAX_SEARCH_TERM_LENGTH, SEARCH_PATH, type SearchCursor } from "@/lib/shopify/search";
 import { searchProducts } from "@/lib/shopify/search-server";
 import styles from "./page.module.css";
 
-type SearchParams = PageProps<"/search">["searchParams"];
+const dictionary = getDictionary();
+const pageTitle = dictionary.page[SEARCH_PATH].title;
+const { pagination } = dictionary.common;
+
+type SearchProps = PageProps<typeof SEARCH_PATH>;
+type SearchParams = SearchProps["searchParams"];
 
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -27,13 +33,10 @@ function readSearch(params: Awaited<SearchParams>): { term: string; cursor?: Sea
   return { term };
 }
 
-export async function generateMetadata(
-  { searchParams }: PageProps<"/search">,
-  parent: ResolvingMetadata,
-): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: SearchProps, parent: ResolvingMetadata): Promise<Metadata> {
   if (!STORE_ENABLED) notFound();
   const { term, cursor } = readSearch(await searchParams);
-  const title = term ? `「${term}」の検索結果` : "Search";
+  const title = term ? `「${term}」の検索結果` : pageTitle;
   const description = term ? `「${term}」に一致する商品を検索した結果です。` : undefined;
   const url = term ? getSearchUrl(term, cursor) : SEARCH_PATH;
   return createPageMetadata({ title, description, url }, parent);
@@ -77,7 +80,7 @@ async function Results({ term, cursor }: { term: string; cursor?: SearchCursor }
         {view}
         {cursor ? (
           <p className={styles.message}>
-            このページには商品がありません。<Link href={getSearchUrl(term)}>最初のページへ</Link>
+            このページには商品がありません。<Link href={getSearchUrl(term)}>{pagination.first}</Link>
           </p>
         ) : (
           <p className={styles.message}>「{term}」に一致する商品は見つかりませんでした。</p>
@@ -98,8 +101,8 @@ async function Results({ term, cursor }: { term: string; cursor?: SearchCursor }
       <ProductGrid products={products} heading="h2" />
       {(previous || next) && (
         <nav className={styles.pagination} aria-label="検索結果のページ送り">
-          {previous && <Link href={getSearchUrl(term, { before: previous })}>前のページ</Link>}
-          {next && <Link href={getSearchUrl(term, { after: next })}>次のページ</Link>}
+          {previous && <Link href={getSearchUrl(term, { before: previous })}>{pagination.prev}</Link>}
+          {next && <Link href={getSearchUrl(term, { after: next })}>{pagination.next}</Link>}
         </nav>
       )}
     </>
@@ -132,11 +135,11 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
   );
 }
 
-export default function SearchPage({ searchParams }: PageProps<"/search">) {
+export default function SearchPage({ searchParams }: SearchProps) {
   if (!STORE_ENABLED) notFound();
   return (
     <main className={styles.main}>
-      <h1>Search</h1>
+      <h1>{pageTitle}</h1>
       {/* キーワードが届くまでは、空の検索フォームを先に表示する。 */}
       <Suspense fallback={<SearchForm term="" />}>
         <Search searchParams={searchParams} />

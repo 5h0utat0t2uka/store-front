@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import { Content, ContentBody } from "@/components/content";
+import { getDictionary } from "@/i18n/dictionary";
 import styles from "./page.module.css";
 
+const pathname = "/about";
+const page = getDictionary().page[pathname];
+
 export const metadata: Metadata = {
-  title: "私たちについて",
-  alternates: { canonical: "/about" },
+  title: page.title,
+  alternates: { canonical: pathname },
 };
 
-export default function CookiePolicyPage() {
+export default function AboutPage() {
   return (
-    <Content title="私たちについて">
+    <Content title={page.title}>
       <ContentBody>
-        <time dateTime="2026-12-01">最終更新日: 2026年12月1日</time>
         <p>
-          このサイトは一般的なNext.jsアプリでVercelにデプロイされています。Reactの柔軟性を享受しつつECやCMSの機能をヘッドレスで扱うことで疎結合に保ち、特定のSaaSに強く依存しないように設計することで、アプリケーション自体のドメインを維持しながら段階的な導入や廃止、将来的な拡張性と可搬性を出来るだけ高くすることを目的としています。
+          このサイトは一般的なNext.jsアプリでVercelにデプロイされています。
+          <br />
+          Reactの柔軟性を享受しつつECやCMSの機能をヘッドレスで扱うことで疎結合に保ち、特定のSaaSに強く依存しないように設計することで、アプリケーション自体のドメインを維持しながら段階的な導入や廃止、将来的な拡張性と可搬性を出来るだけ高くすることを目的としています。
         </p>
         <h2>技術スタック</h2>
         <dl className={styles.list}>

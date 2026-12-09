@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { POLICIES } from "@/constants";
+import { getDictionary } from "@/i18n/dictionary";
 import { StorePolicy } from "../_components/store-policy";
 import { RefundPolicy, toc } from "./content";
 
+const title = getDictionary().policies.refund;
+
 export const metadata: Metadata = {
-  title: POLICIES.refund.title,
-  alternates: { canonical: POLICIES.refund.href },
+  title,
+  alternates: { canonical: POLICIES.refund },
 };
 
 export default function RefundPolicyPage() {
   return (
-    <StorePolicy title={POLICIES.refund.title} toc={toc}>
+    <StorePolicy title={title} toc={toc}>
       <RefundPolicy />
     </StorePolicy>
   );

@@ -6,16 +6,20 @@ import { ProductGrid } from "@/components/card/grid";
 import { CarouselTrack } from "@/components/carousel/track";
 import { ShopifyImage } from "@/components/image/shopify";
 import { STORE_ENABLED } from "@/constants";
+import { getDictionary } from "@/i18n/dictionary";
 import { getHomeProducts } from "@/lib/shopify";
 import { getHomeCarouselSlides } from "@/lib/shopify/carousel";
 import { getInformationEntries } from "@/lib/shopify/information";
 import { features } from "./features/_data";
 import styles from "./page.module.css";
 
+const pathname = "/";
+const page = getDictionary().page[pathname];
+
 export const metadata: Metadata = {
-  title: "Home",
+  title: page.title,
   // canonical はレイアウトに置くと未指定の子ページへ継承されるため、ページごとに指定する。
-  alternates: { canonical: "/" },
+  alternates: { canonical: pathname },
 };
 
 async function Carousel() {
@@ -89,7 +93,7 @@ async function Products() {
   return <ProductGrid products={products} prioritizeFirstRow={false} />;
 }
 
-export default function Home(_props: PageProps<"/">) {
+export default function Home(_props: PageProps<typeof pathname>) {
   return (
     <>
       {STORE_ENABLED && <Carousel />}

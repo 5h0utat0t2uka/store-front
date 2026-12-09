@@ -3,7 +3,7 @@ import { ContentBody } from "@/components/content";
 export function LegalNotice() {
   return (
     <ContentBody>
-      <p>最終更新日: 2026年12月1日</p>
+      <time dateTime="2026-12-01">最終更新日: 2026年12月1日</time>
       <div id="table-wrap">
         <table>
           <tbody>

@@ -15,7 +15,7 @@ const SectionHeading = createSectionHeading(toc);
 export function RefundPolicy() {
   return (
     <ContentBody>
-      <p>Last updated: December 1, 2026</p>
+      <time dateTime="2026-12-01">最終更新日: 2026年12月1日</time>
       <SectionHeading heading="policy-section-1" />
       <p>Return eligibility depends on the items in your order.</p>
       <p>

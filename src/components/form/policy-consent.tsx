@@ -9,6 +9,7 @@ import { cx } from "@/utils/class";
 import styles from "./policy-consent.module.css";
 
 type Props = {
+  title: string;
   className?: string;
   children: ReactNode;
   formId?: string;
@@ -16,7 +17,7 @@ type Props = {
   error?: string;
 };
 
-export function PolicyConsent({ className, children, formId, defaultChecked = false, error }: Props) {
+export function PolicyConsent({ title, className, children, formId, defaultChecked = false, error }: Props) {
   const dialogId = useId();
   const closeCommand = { commandfor: dialogId, command: "close" };
   const consentId = useId();
@@ -54,7 +55,7 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
         />
         <Link
           id={`${dialogId}-link`}
-          href={POLICIES.privacy.href}
+          href={POLICIES.privacy}
           prefetch={false}
           aria-haspopup="dialog"
           aria-controls={dialogId}
@@ -68,7 +69,7 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
             policyDialog.scrollTop = policyScrollTop.current;
           }}
         >
-          {POLICIES.privacy.title}
+          {title}
         </Link>
         <label id={`${consentId}-label`} htmlFor={consentId}>
           に同意する
@@ -97,7 +98,7 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
               if (heading) heading.autofocus = true;
             }}
           >
-            {POLICIES.privacy.title}
+            {title}
           </h2>
           <div className={styles.body} role="region" aria-label="ポリシー本文">
             {children}
