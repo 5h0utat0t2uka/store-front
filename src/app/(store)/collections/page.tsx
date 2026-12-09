@@ -4,14 +4,16 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ShopifyImage } from "@/components/image/shopify";
 import { STORE_ENABLED } from "@/constants";
+import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/lib/metadata";
 import { getCollectionLinks } from "@/lib/shopify";
 import styles from "./page.module.css";
 
-const TITLE = "Categories";
+const pathname = "/collections";
+const pageTitle = getDictionary().page[pathname].title;
 
-export function generateMetadata(_props: PageProps<"/collections">, parent: ResolvingMetadata): Promise<Metadata> {
-  return createPageMetadata({ title: TITLE, url: "/collections" }, parent);
+export function generateMetadata(_props: PageProps<typeof pathname>, parent: ResolvingMetadata): Promise<Metadata> {
+  return createPageMetadata({ title: pageTitle, url: pathname }, parent);
 }
 
 async function CollectionLinks() {
@@ -22,7 +24,7 @@ async function CollectionLinks() {
     <ul className={styles.list}>
       {collections.map(({ handle, title, image }) => (
         <li key={handle} className={styles.item}>
-          <Link href={`/collections/${encodeURIComponent(handle)}`} className={styles.link}>
+          <Link href={`${pathname}/${encodeURIComponent(handle)}`} className={styles.link}>
             {image && <ShopifyImage src={image.url} alt="" width={80} height={80} loading="lazy" sizes="auto" />}
             <h2>{title}</h2>
           </Link>
@@ -49,7 +51,7 @@ export default function CollectionsPage() {
   if (!STORE_ENABLED) notFound();
   return (
     <main className={styles.main}>
-      <h1>{TITLE}</h1>
+      <h1>{pageTitle}</h1>
       <Suspense fallback={<Skelton />}>
         <CollectionLinks />
       </Suspense>

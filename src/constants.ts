@@ -1,46 +1,46 @@
 // false にすると、Shopify の認証情報を残したままブランドサイトとして公開できる。
 export const STORE_ENABLED = true;
 
+// Cookieの利用目的など、利用者に再同意を求める変更と一緒に更新する。
+export const CONSENT_VERSION = "v1";
+
+export type PolicyKey = keyof typeof POLICIES;
+export type MenuKey = (typeof MENU_LINKS)[number]["key"];
+
 export const META = {
   domain: "store-front-xi-hazel.vercel.app",
   name: "Store Front",
-  description: "This is a headless Shopify storefront built with Hydrogen and Next.js.",
   ogp: "/ogp.png",
-  twitterCardType: "summary",
+  card_type: "summary",
 } as const;
 
 export const POLICIES = {
   // サイト共通
-  cookie: { title: "クッキーポリシー", href: "/policies/cookie-policy" },
-  privacy: { title: "プライバシーポリシー", href: "/policies/privacy-policy" },
+  cookie: "/policies/cookie-policy",
+  privacy: "/policies/privacy-policy",
   // EC用
-  refund: { title: "返品・返金ポリシー", href: "/policies/refund-policy" },
-  shipping: { title: "配送ポリシー", href: "/policies/shipping-policy" },
-  terms: { title: "利用規約", href: "/policies/terms-of-service" },
-  legal: { title: "特定商取引法に基づく表記", href: "/policies/legal-notice" },
-  contact: { title: "連絡先情報", href: "/policies/contact-information" },
+  refund: "/policies/refund-policy",
+  shipping: "/policies/shipping-policy",
+  terms: "/policies/terms-of-service",
+  legal: "/policies/legal-notice",
+  contact: "/policies/contact-information",
 } as const;
 
 export const MENU_LINKS = [
-  { title: "Home", href: "/" },
-  // ...(STORE_ENABLED ? [{ title: "Products", href: "/products" } as const] : []),
-  { title: "Products", href: "/products" },
-  { title: "Features", href: "/features" },
-  // ...(STORE_ENABLED ? [{ title: "Categories", href: "/collections" } as const] : []),
-  { title: "Categories", href: "/collections" },
-  { title: "Blog", href: null },
-  { title: "About", href: "/about" },
-  { title: "Contact", href: "/contact" },
+  { key: "home", href: "/" },
+  ...(STORE_ENABLED ? [{ key: "products", href: "/products" } as const] : []),
+  { key: "features", href: "/features" },
+  ...(STORE_ENABLED ? [{ key: "collections", href: "/collections" } as const] : []),
+  { key: "blog", href: null },
+  { key: "contact", href: "/contact" },
 ] as const;
 
-export const POLICY_LINKS = [POLICIES.cookie, POLICIES.privacy, POLICIES.refund, POLICIES.shipping];
-export const LEGAL_LINKS = [POLICIES.terms, POLICIES.legal];
-// export const POLICY_LINKS = [
-//   POLICIES.cookie,
-//   POLICIES.privacy,
-//   ...(STORE_ENABLED ? [POLICIES.refund, POLICIES.shipping] : []),
-// ];
-// export const LEGAL_LINKS = STORE_ENABLED ? [POLICIES.terms, POLICIES.legal] : [];
+export const POLICY_LINKS: readonly PolicyKey[] = [
+  "cookie",
+  "privacy",
+  ...(STORE_ENABLED ? (["refund", "shipping"] as const) : []),
+];
+export const LEGAL_LINKS: readonly PolicyKey[] = STORE_ENABLED ? ["terms", "legal"] : [];
 
 export const SOCIAL_LINKS = [
   { name: "Instagram", href: "https://www.instagram.com" },

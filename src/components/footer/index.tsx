@@ -5,10 +5,13 @@ import { NewsletterForm } from "@/components/newsletter";
 // import { FlutedGlassBackground } from "@/components/test/fractal-glass";
 // import { FluidSimulation } from "@/components/test/fluid-simulation";
 import { BayerDithering } from "@/components/test/bayer-dithering";
-import { LEGAL_LINKS, META, POLICY_LINKS, SOCIAL_LINKS, STORE_ENABLED } from "@/constants";
+import { LEGAL_LINKS, META, POLICIES, POLICY_LINKS, SOCIAL_LINKS, STORE_ENABLED } from "@/constants";
+import { getDictionary } from "@/i18n/dictionary";
 import styles from "./index.module.css";
 
 export function Footer() {
+  const { policies } = getDictionary();
+
   return (
     <footer id="footer" className={styles.footer}>
       {STORE_ENABLED && (
@@ -70,9 +73,9 @@ export function Footer() {
               </h4>
               <nav aria-labelledby="footer-legal">
                 <ul role="list">
-                  {LEGAL_LINKS.map(({ href, title }) => (
-                    <li key={href}>
-                      <Link href={href}>{title}</Link>
+                  {LEGAL_LINKS.map((key) => (
+                    <li key={key}>
+                      <Link href={POLICIES[key]}>{policies[key]}</Link>
                     </li>
                   ))}
                 </ul>
@@ -86,9 +89,9 @@ export function Footer() {
             <nav aria-labelledby="footer-policy">
               {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
               <ul role="list">
-                {POLICY_LINKS.map(({ href, title }) => (
-                  <li key={href}>
-                    <Link href={href}>{title}</Link>
+                {POLICY_LINKS.map((key) => (
+                  <li key={key}>
+                    <Link href={POLICIES[key]}>{policies[key]}</Link>
                   </li>
                 ))}
               </ul>

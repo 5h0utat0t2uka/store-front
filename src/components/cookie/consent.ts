@@ -7,7 +7,7 @@ import {
   type CookieChoice,
   encodeCookieChoice,
   readCookieChoice,
-} from "@/lib/shopify/storefront-cookies";
+} from "@/lib/cookie-consent";
 
 type Consent = { choiceLoaded: boolean; choice: CookieChoice | null; analytics: boolean; failed: boolean };
 

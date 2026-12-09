@@ -17,7 +17,7 @@ const SectionHeading = createSectionHeading(toc);
 export function ShippingPolicy() {
   return (
     <ContentBody>
-      <p>最終更新日: 2026年12月1日</p>
+      <time dateTime="2026-12-01">最終更新日: 2026年12月1日</time>
       <p>
         Store Front
         でお買い物いただきありがとうございます。このポリシーは、私たちがどのようにお客様の注文を発送するか、いくらかかるか、および購入後にお客様が何を期待できるかについて説明するものです。

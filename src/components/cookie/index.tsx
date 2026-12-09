@@ -4,33 +4,19 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { Checkbox } from "@/components/form/checkbox";
 import { POLICIES } from "@/constants";
-import { ALL_OPTIONAL, COOKIE_PURPOSES, type CookieChoice, ESSENTIAL_ONLY } from "@/lib/shopify/storefront-cookies";
+import type { Dictionary } from "@/i18n/dictionary";
+import { ALL_OPTIONAL, COOKIE_PURPOSES, type CookieChoice, ESSENTIAL_ONLY } from "@/lib/cookie-consent";
 import { observeChoices, saveChoice, useConsent } from "./consent";
 import styles from "./index.module.css";
 
 const settingsId = "storefront-cookie-settings";
-const purposes = {
-  analytics: {
-    label: "アナリティクス",
-    description: "閲覧したページや商品など、サイトの利用状況を分析して改善に役立てるためのCookieです。",
-  },
-  preferences: {
-    label: "パーソナライズ",
-    description: "表示に関する設定などを記憶し、コンテンツを最適化するためのCookieです。",
-  },
-  marketing: {
-    label: "マーケティング",
-    description: "広告の効果測定や、興味・関心に応じた広告表示のためのCookieです。",
-  },
-} as const;
+const descriptions = {
+  analytics: "閲覧したページや商品など、サイトの利用状況を分析して改善に役立てるためのCookieです。",
+  preferences: "表示に関する設定などを記憶し、コンテンツを最適化するためのCookieです。",
+  marketing: "広告の効果測定や、興味・関心に応じた広告表示のためのCookieです。",
+};
 
-export function CookieSettingsButton({
-  children = "Cookie設定",
-  className,
-}: {
-  children?: string;
-  className?: string;
-}) {
+export function CookieSettingsButton({ children, className }: { children: string; className?: string }) {
   return (
     <button
       type="button"
@@ -44,7 +30,9 @@ export function CookieSettingsButton({
   );
 }
 
-export function CookieConsent() {
+type Props = { cookie: Dictionary["cookie"]; cookiePolicyTitle: string };
+
+export function CookieConsent({ cookie, cookiePolicyTitle }: Props) {
   const { choiceLoaded, choice, failed } = useConsent();
   const heading = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -70,7 +58,7 @@ export function CookieConsent() {
           <p>
             必須のものを除き、同意を得られた場合に限りアクセス解析・コンテンツの最適化・マーケティングのためのCookieを利用します。
             <br />
-            詳細は<Link href={POLICIES.cookie.href}>{POLICIES.cookie.title}</Link>をご確認ください。
+            詳細は<Link href={POLICIES.cookie}>{cookiePolicyTitle}</Link>をご確認ください。
           </p>
           <div className={styles.actions}>
             <button type="button" onClick={() => saveChoice(ESSENTIAL_ONLY)}>
@@ -79,14 +67,14 @@ export function CookieConsent() {
             <button type="button" onClick={() => saveChoice(ALL_OPTIONAL)}>
               全て同意
             </button>
-            <CookieSettingsButton>設定</CookieSettingsButton>
+            <CookieSettingsButton>{cookie.settings}</CookieSettingsButton>
           </div>
         </section>
       )}
       {failed && choice !== null && (
         <section className={styles.consent} aria-labelledby={heading}>
           <h2 id={heading}>Cookieの利用について</h2>
-          <p role="status">Cookie設定を同期できませんでした、再試行をおこなってください。</p>
+          <p role="status">{cookie.settings}を同期できませんでした。再試行してください。</p>
           <div className={styles.actions}>
             <button
               type="button"
@@ -110,12 +98,12 @@ export function CookieConsent() {
         <form method="dialog" onSubmit={() => saveChoice(selection)}>
           <hgroup>
             <h2 id={`${settingsId}-title`} tabIndex={-1}>
-              Cookie設定
+              {cookie.settings}
             </h2>
             <p>
               同意に関する設定は
-              <Link href={POLICIES.cookie.href} onNavigate={() => dialog.current?.close()}>
-                {POLICIES.cookie.title}
+              <Link href={POLICIES.cookie} onNavigate={() => dialog.current?.close()}>
+                {cookiePolicyTitle}
               </Link>
               からいつでも変更できます。
             </p>
@@ -149,8 +137,8 @@ export function CookieConsent() {
                     setEdits((previous) => ({ ...previous, [purpose]: checked }));
                   }}
                 />
-                <label htmlFor={`${settingsId}-${purpose}`}>{purposes[purpose].label}</label>
-                <p id={`${settingsId}-${purpose}-description`}>{purposes[purpose].description}</p>
+                <label htmlFor={`${settingsId}-${purpose}`}>{cookie[purpose]}</label>
+                <p id={`${settingsId}-${purpose}-description`}>{descriptions[purpose]}</p>
               </div>
             ))}
           </div>

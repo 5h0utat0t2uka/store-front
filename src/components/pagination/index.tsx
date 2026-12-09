@@ -1,4 +1,5 @@
 import Link, { type LinkProps } from "next/link";
+import { getDictionary } from "@/i18n/dictionary";
 import styles from "./index.module.css";
 
 type PaginationProps<T extends string> = {
@@ -12,9 +13,10 @@ type PaginationProps<T extends string> = {
 export function Pagination<T extends string>({ label, previousHref, nextHref, page, prefetch }: PaginationProps<T>) {
   if (!previousHref && !nextHref) return null;
 
+  const { pagination } = getDictionary().common;
   const links = [
-    { rel: "prev", label: "前のページ", href: previousHref },
-    { rel: "next", label: "次のページ", href: nextHref },
+    { rel: "prev", label: pagination.prev, href: previousHref },
+    { rel: "next", label: pagination.next, href: nextHref },
   ];
 
   return (

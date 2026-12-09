@@ -4,12 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Pagination } from "@/components/pagination";
+import { getDictionary } from "@/i18n/dictionary";
 import { createPageMetadata } from "@/lib/metadata";
 import { FEATURE_LIST_SIZES } from "@/styles/image-sizes";
 import { features } from "./_data";
 import styles from "./page.module.css";
 
-type FeaturesProps = PageProps<"/features">;
+const pathname = "/features";
+const pageTitle = getDictionary().page[pathname].title;
+
+type FeaturesProps = PageProps<typeof pathname>;
 
 const PAGE_SIZE = 3;
 const PAGE_COUNT = Math.max(1, Math.ceil(features.length / PAGE_SIZE));
@@ -23,12 +27,12 @@ async function getPageNumber(searchParams: FeaturesProps["searchParams"]) {
 }
 
 function getPageUrl(page: number) {
-  return page === 1 ? "/features" : (`/features?page=${page}` as const);
+  return page === 1 ? pathname : (`${pathname}?page=${page}` as const);
 }
 
 export async function generateMetadata({ searchParams }: FeaturesProps, parent: ResolvingMetadata): Promise<Metadata> {
   const page = await getPageNumber(searchParams);
-  const title = page === 1 ? "Features" : `Features（${page}ページ目）`;
+  const title = page === 1 ? pageTitle : `${pageTitle}（${page}ページ目）`;
   return createPageMetadata({ title, url: getPageUrl(page) }, parent);
 }
 
@@ -68,7 +72,7 @@ async function FeatureResults({ searchParams }: Pick<FeaturesProps, "searchParam
 export default function FeaturesPage({ searchParams }: FeaturesProps) {
   return (
     <main className={styles.main}>
-      <h1>Features</h1>
+      <h1>{pageTitle}</h1>
       <Suspense fallback={<p role="status">特集を読み込んでいます…</p>}>
         <FeatureResults searchParams={searchParams} />
       </Suspense>
