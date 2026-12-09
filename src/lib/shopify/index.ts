@@ -298,7 +298,7 @@ export async function getHomeProducts(): Promise<ProductSummary[]> {
 const CATALOG_PAGE_SIZE = 8;
 
 async function getCatalogIndexBatch(query?: string, after?: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
 
   const result = await createCatalogClient().graphql(CATALOG_INDEX_QUERY, { variables: { query, after } });

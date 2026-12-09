@@ -29,9 +29,9 @@ minimumReleaseAge: 10080
 #   - react-dom
 #   - "@types/react"
 #   - "@types/react-dom"
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
 
 overrides:
   "@shopify/hydrogen@2026.10.3>cross-spawn": "7.1.2"
   "execa@8.0.1>cross-spawn": "7.1.2"
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
