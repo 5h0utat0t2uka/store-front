@@ -120,7 +120,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           }))}
         />
 
-        <div className={styles.details}>
+        {/*<div className={styles.details}>
           <h1>{product.title}</h1>
           <Suspense fallback={null}>
             <ProductPurchase product={product} searchParams={searchParams} />
@@ -143,6 +143,30 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
               </ul>
             </nav>
           )}
+        </div>*/}
+        <div className={styles.details}>
+          <h1>{product.title}</h1>
+          <Suspense fallback={<div className={styles.skelton}></div>}>
+            <ProductPurchase product={product} searchParams={searchParams} />
+            {product.descriptionHtml && (
+              <section aria-label="商品説明" className={styles.description}>
+                <ShopifyHtml html={product.descriptionHtml} />
+              </section>
+            )}
+            {product.tags.length > 0 && (
+              <nav aria-label="商品タグ" className={styles.tags}>
+                <ul className={styles.list} role="list">
+                  {product.tags.map((tag) => (
+                    <li key={tag} className={styles.item}>
+                      <Link href={{ pathname: "/products", query: { tag } }} prefetch={false}>
+                        {tag}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </Suspense>
         </div>
       </article>
 

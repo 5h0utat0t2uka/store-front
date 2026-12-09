@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
         description: /is not recognized as a valid pseudo-class/,
       },
       {
-        path: /\/src\/app\/\(store\)\/products\/_components\/product-gallery\.module\.css$/,
+        path: /(?:^|\/)src\/app\/\(store\)\/products\/_components\/product-gallery\.module\.css$/,
         description: /is not recognized as a valid pseudo-element/,
       },
       {

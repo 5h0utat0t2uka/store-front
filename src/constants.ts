@@ -23,20 +23,24 @@ export const POLICIES = {
 
 export const MENU_LINKS = [
   { title: "Home", href: "/" },
-  ...(STORE_ENABLED ? [{ title: "Products", href: "/products" } as const] : []),
+  // ...(STORE_ENABLED ? [{ title: "Products", href: "/products" } as const] : []),
+  { title: "Products", href: "/products" },
   { title: "Features", href: "/features" },
-  ...(STORE_ENABLED ? [{ title: "Categories", href: "/collections" } as const] : []),
+  // ...(STORE_ENABLED ? [{ title: "Categories", href: "/collections" } as const] : []),
+  { title: "Categories", href: "/collections" },
   { title: "Blog", href: null },
   { title: "About", href: "/about" },
   { title: "Contact", href: "/contact" },
 ] as const;
 
-export const POLICY_LINKS = [
-  POLICIES.cookie,
-  POLICIES.privacy,
-  ...(STORE_ENABLED ? [POLICIES.refund, POLICIES.shipping] : []),
-];
-export const LEGAL_LINKS = STORE_ENABLED ? [POLICIES.terms, POLICIES.legal] : [];
+export const POLICY_LINKS = [POLICIES.cookie, POLICIES.privacy, POLICIES.refund, POLICIES.shipping];
+export const LEGAL_LINKS = [POLICIES.terms, POLICIES.legal];
+// export const POLICY_LINKS = [
+//   POLICIES.cookie,
+//   POLICIES.privacy,
+//   ...(STORE_ENABLED ? [POLICIES.refund, POLICIES.shipping] : []),
+// ];
+// export const LEGAL_LINKS = STORE_ENABLED ? [POLICIES.terms, POLICIES.legal] : [];
 
 export const SOCIAL_LINKS = [
   { name: "Instagram", href: "https://www.instagram.com" },

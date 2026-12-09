@@ -1,3 +1,13 @@
+.skelton {
+  font-size: var(--font-lg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  inline-size: 8ch;
+  block-size: 1lh;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, currentColor 4%, transparent);
+}
+
 .main {
   overflow-wrap: anywhere;
 }
