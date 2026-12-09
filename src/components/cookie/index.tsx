@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { Checkbox } from "@/components/form/checkbox";
+import { POLICIES } from "@/constants";
 import { ALL_OPTIONAL, COOKIE_PURPOSES, type CookieChoice, ESSENTIAL_ONLY } from "@/lib/shopify/storefront-cookies";
 import { observeChoices, saveChoice, useConsent } from "./consent";
 import styles from "./index.module.css";
@@ -69,7 +70,7 @@ export function CookieConsent() {
           <p>
             必須のものを除き、同意を得られた場合に限りアクセス解析・コンテンツの最適化・マーケティングのためのCookieを利用します。
             <br />
-            詳細は<Link href="/policies/cookie">クッキーポリシー</Link>をご確認ください。
+            詳細は<Link href={POLICIES.cookie.href}>{POLICIES.cookie.title}</Link>をご確認ください。
           </p>
           <div className={styles.actions}>
             <button type="button" onClick={() => saveChoice(ESSENTIAL_ONLY)}>
@@ -113,8 +114,8 @@ export function CookieConsent() {
             </h2>
             <p>
               同意に関する設定は
-              <Link href="/policies/cookie" onNavigate={() => dialog.current?.close()}>
-                クッキーポリシー
+              <Link href={POLICIES.cookie.href} onNavigate={() => dialog.current?.close()}>
+                {POLICIES.cookie.title}
               </Link>
               からいつでも変更できます。
             </p>

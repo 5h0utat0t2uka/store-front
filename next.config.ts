@@ -19,15 +19,15 @@ const nextConfig: NextConfig = {
         description: /is not recognized as a valid pseudo-element/,
       },
       {
-        path: "**/src/app/products/_components/product-gallery.module.css",
-        description: /is not recognized as a valid pseudo-element/,
-      },
-      {
         path: "**/src/components/carousel/track.module.css",
         description: /is not recognized as a valid pseudo-class/,
       },
       {
-        path: "**/src/app/policies/_components/table-of-contents.module.css",
+        path: /\/src\/app\/\(store\)\/products\/_components\/product-gallery\.module\.css$/,
+        description: /is not recognized as a valid pseudo-element/,
+      },
+      {
+        path: "**/src/app/policies/_components/toc.module.css",
         description: /'target-current' is not recognized as a valid pseudo-class/,
       },
     ],

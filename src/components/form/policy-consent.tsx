@@ -1,22 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef } from "react";
-import { ContentBody } from "@/components/content";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { Checkbox } from "@/components/form/checkbox";
+import { POLICIES } from "@/constants";
 import { cx } from "@/utils/class";
 import styles from "./policy-consent.module.css";
 
 type Props = {
   className?: string;
-  policy: string | null;
+  children: ReactNode;
   formId?: string;
   defaultChecked?: boolean;
   error?: string;
 };
 
-export function PolicyConsent({ className, policy, formId, defaultChecked = false, error }: Props) {
+export function PolicyConsent({ className, children, formId, defaultChecked = false, error }: Props) {
   const dialogId = useId();
   const closeCommand = { commandfor: dialogId, command: "close" };
   const consentId = useId();
@@ -54,7 +54,7 @@ export function PolicyConsent({ className, policy, formId, defaultChecked = fals
         />
         <Link
           id={`${dialogId}-link`}
-          href="/policies/privacy-policy"
+          href={POLICIES.privacy.href}
           prefetch={false}
           aria-haspopup="dialog"
           aria-controls={dialogId}
@@ -68,7 +68,7 @@ export function PolicyConsent({ className, policy, formId, defaultChecked = fals
             policyDialog.scrollTop = policyScrollTop.current;
           }}
         >
-          プライバシーポリシー
+          {POLICIES.privacy.title}
         </Link>
         <label id={`${consentId}-label`} htmlFor={consentId}>
           に同意する
@@ -97,19 +97,10 @@ export function PolicyConsent({ className, policy, formId, defaultChecked = fals
               if (heading) heading.autofocus = true;
             }}
           >
-            プライバシーポリシー
+            {POLICIES.privacy.title}
           </h2>
           <div className={styles.body} role="region" aria-label="ポリシー本文">
-            {policy ? (
-              <ContentBody html={policy} />
-            ) : (
-              <p role="status">
-                本文を読み込めませんでした。
-                <Link href="/policies/privacy-policy" target="_blank" rel="noreferrer">
-                  別のタブで開く
-                </Link>
-              </p>
-            )}
+            {children}
           </div>
           <div className={styles.sticky}>
             <div className={styles.actions}>

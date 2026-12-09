@@ -8,17 +8,17 @@ export const I18N = defineShopifyI18n({
 
 function readConfig() {
   const storeDomain = process.env.PUBLIC_STORE_DOMAIN?.trim();
+  const privateStorefrontToken = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim();
   if (!storeDomain) {
     throw new Error("PUBLIC_STORE_DOMAIN required in environment variables.");
   }
-  const token = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim();
-  if (!token) {
+  if (!privateStorefrontToken) {
     throw new Error("SHOPIFY_STOREFRONT_PRIVATE_TOKEN required in environment variables.");
   }
   return {
     storeDomain,
     apiVersion: "2026-10",
-    privateStorefrontToken: token,
+    privateStorefrontToken,
     defaultTimeoutInMs: 15_000,
     // 非公開トークンを別のURLへ転送しない。
     fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, redirect: "error" }),

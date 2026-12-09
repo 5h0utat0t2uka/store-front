@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { handleShopifyRoutes } from "@shopify/hydrogen";
 import { type NextRequest, NextResponse, type ProxyConfig } from "next/server";
+import { META, STORE_ENABLED } from "@/constants";
 import { cartHandlers } from "@/lib/shopify/cart-handlers";
 import { createBuyerClient, createBuyerRequestContext } from "@/lib/shopify/client";
 import { searchHandlers } from "@/lib/shopify/search-handlers";
@@ -12,8 +13,6 @@ export const config: ProxyConfig = {
     "/((?!_next/static|_next/image|.*\\.(?:[wW][eE][bB][pP]|[aA]?[pP][nN][gG]|[jJ][pP][eE]?[gG]|[sS][vV][gG][zZ]?|[gG][iI][fF]|[aA][vV][iI][fF]|[iI][cC][oO]|[bB][mM][pP]|[tT][iI][fF][fF]?)$).*)",
   ],
 };
-
-const REALM = "Store Front";
 
 // 長さの違いも含めて比較時間から内容を推測されないよう、ハッシュ同士を比較する。
 function isEqual(a: string, b: string): boolean {
@@ -68,15 +67,18 @@ export function proxy(request: NextRequest) {
 
   const credentials = readCredentials(request);
   if (credentials && isEqual(credentials, `${username}:${password}`)) {
-    // /__shopify/ などが Shopify に転送するヘッダーから、このサイト専用の認証情報を除く。
+    // 後続の処理には、このサイトの Basic 認証情報を渡さない。
     request.headers.delete("authorization");
+    if (!STORE_ENABLED) {
+      return NextResponse.next({ request: { headers: request.headers } });
+    }
     return handleStorefront(request);
   }
 
   return new NextResponse("Authentication required.", {
     status: 401,
     headers: {
-      "WWW-Authenticate": `Basic realm="${REALM}", charset="UTF-8"`,
+      "WWW-Authenticate": `Basic realm="${META.name}", charset="UTF-8"`,
       "Cache-Control": "no-store",
     },
   });

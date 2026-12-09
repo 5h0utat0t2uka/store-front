@@ -134,7 +134,6 @@
       padding-inline: calc(var(--space) * 1.5);
       padding-inline: calc(var(--space) * 1);
       font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--font-basis) * 1rem);
-      color: var(--secondary);
     }
     .sticky {
       position: sticky;

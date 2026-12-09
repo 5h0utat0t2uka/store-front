@@ -1,6 +1,7 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/card/grid";
+import { STORE_ENABLED } from "@/constants";
 import { createPageMetadata } from "@/lib/metadata";
 import { getProductCardByHandle } from "@/lib/shopify";
 import Header from "../_components/header";
@@ -33,7 +34,7 @@ export default function Page() {
       <Header feature={feature} />
       <Suspense fallback={null}>
         <p>このページはNext.jsで自由に作成できる非CMS管理のLPで、商品データをShopifyから取得・掲載が可能です。</p>
-        <FeaturedProduct />
+        {STORE_ENABLED && <FeaturedProduct />}
       </Suspense>
       {/*{relatedFeatures.length > 0 && (
         <section className={styles.related}>

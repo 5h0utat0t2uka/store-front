@@ -3,9 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/card/grid";
+import { CarouselTrack } from "@/components/carousel/track";
+import { ShopifyImage } from "@/components/image/shopify";
+import { STORE_ENABLED } from "@/constants";
 import { getHomeProducts } from "@/lib/shopify";
+import { getHomeCarouselSlides } from "@/lib/shopify/carousel";
 import { getInformationEntries } from "@/lib/shopify/information";
-import { HomeCarousel } from "./_components/home-carousel";
 import { features } from "./features/_data";
 import styles from "./page.module.css";
 
@@ -15,12 +18,50 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+async function Carousel() {
+  const slides = await getHomeCarouselSlides();
+  if (slides.length === 0) return null;
+
+  return (
+    <section className={styles.carousel} aria-roledescription="carousel" aria-label="Highlights">
+      <CarouselTrack>
+        {slides.map(({ id, title, description, image, link, linkLabel }, index) => (
+          <li key={id} className={styles.item}>
+            <ShopifyImage
+              src={image.url}
+              alt={image.altText ?? ""}
+              fill
+              sizes={"calc(min(100vw, 85rem) * 0.86)"}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "auto"}
+              decoding={index === 0 ? "sync" : "auto"}
+            />
+            <div className={styles.caption}>
+              <h2 className={styles.heading}>{title}</h2>
+              {description && <p className={styles.description}>{description}</p>}
+              {typeof link === "string" ? (
+                <a className={styles.link} href={link} target="_blank" rel="noopener noreferrer">
+                  {linkLabel}
+                </a>
+              ) : (
+                <Link className={styles.link} href={link} prefetch={index === 0 ? true : "auto"}>
+                  {linkLabel}
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </CarouselTrack>
+    </section>
+  );
+}
+
 async function Information() {
   const entries = await getInformationEntries();
   if (!entries.length) return null;
 
   return (
-    <section data-section="information">
+    <section className={styles.information}>
       <h2>Information</h2>
       <div>
         <ul className={styles.list}>
@@ -45,20 +86,21 @@ async function Products() {
   if (products.length === 0) {
     return <p className={styles.message}>現在、掲載中の商品はありません。</p>;
   }
-
   return <ProductGrid products={products} prioritizeFirstRow={false} />;
 }
 
 export default function Home(_props: PageProps<"/">) {
   return (
     <>
-      <HomeCarousel />
+      {STORE_ENABLED && <Carousel />}
 
       <main className={styles.main}>
-        <Suspense fallback={null}>
-          <Information />
-        </Suspense>
-        <section data-section="features">
+        {STORE_ENABLED && (
+          <Suspense fallback={null}>
+            <Information />
+          </Suspense>
+        )}
+        <section className={styles.features}>
           <h2>Features</h2>
           <ul className={styles.cards}>
             {features.slice(0, 3).map(({ date, title, href, image }) => (
@@ -82,15 +124,17 @@ export default function Home(_props: PageProps<"/">) {
           </Link>
         </section>
 
-        <section data-section="products">
-          <h2>Products</h2>
-          <Suspense fallback={null}>
-            <Products />
-          </Suspense>
-          <Link href={"/products"} className={styles.link}>
-            View All
-          </Link>
-        </section>
+        {STORE_ENABLED && (
+          <section className={styles.products}>
+            <h2>Products</h2>
+            <Suspense fallback={null}>
+              <Products />
+            </Suspense>
+            <Link href="/products" className={styles.link}>
+              View All
+            </Link>
+          </section>
+        )}
       </main>
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { type ReactNode, useActionState, useEffect, useRef } from "react";
 import { PolicyConsent } from "@/components/form/policy-consent";
 import { limits } from "./fields";
 import { type ContactState, submitContact } from "./submit";
@@ -8,7 +8,7 @@ import styles from "./index.module.css";
 
 const initialState: ContactState = { status: "idle" };
 
-export function ContactForm({ privacyPolicy }: { privacyPolicy: string | null }) {
+export function ContactForm({ children }: { children: ReactNode }) {
   const [state, action, pending] = useActionState(submitContact, initialState, "/contact");
   const form = useRef<HTMLFormElement>(null);
   const requestId = useRef<HTMLInputElement>(null);
@@ -97,12 +97,9 @@ export function ContactForm({ privacyPolicy }: { privacyPolicy: string | null })
           </p>
         )}
       </div>
-      <PolicyConsent
-        className={styles.consent}
-        policy={privacyPolicy}
-        defaultChecked={state.values?.consent}
-        error={state.errors?.consent}
-      />
+      <PolicyConsent className={styles.consent} defaultChecked={state.values?.consent} error={state.errors?.consent}>
+        {children}
+      </PolicyConsent>
       <div className={styles.actions}>
         <button type="submit" disabled={pending}>
           {pending ? "送信中…" : "送信する"}

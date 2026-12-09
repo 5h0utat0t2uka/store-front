@@ -1,7 +1,10 @@
-import { getPrivacyPolicyBody } from "@/lib/shopify";
+import { PrivacyPolicy } from "@/app/policies/privacy-policy/content";
 import { ClientForm } from "./form";
 
-export async function NewsletterForm() {
-  const privacyPolicy = await getPrivacyPolicyBody();
-  return <ClientForm privacyPolicy={privacyPolicy} />;
+export function NewsletterForm() {
+  return (
+    <ClientForm>
+      <PrivacyPolicy />
+    </ClientForm>
+  );
 }
