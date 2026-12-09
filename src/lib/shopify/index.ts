@@ -144,7 +144,6 @@ const PRODUCT_QUERY = gql(
   query ProductDetails(
     $handle: String!
     $selectedOptions: [SelectedOptionInput!]!
-    $includeRelatedProducts: Boolean!
     $country: CountryCode
     $language: LanguageCode
   ) @inContext(country: $country, language: $language) {
@@ -154,18 +153,6 @@ const PRODUCT_QUERY = gql(
       title
       description
       descriptionHtml
-      relatedProducts: metafield(
-        namespace: "shopify--discovery--product_recommendation"
-        key: "related_products"
-      ) @include(if: $includeRelatedProducts) {
-        # list.product_reference の上限まで、選択された商品をまとめて取得する。
-        references(first: 128) {
-          nodes {
-            __typename
-            ...ProductCardFields
-          }
-        }
-      }
       tags
       vendor
       requiresSellingPlan
@@ -220,7 +207,30 @@ const PRODUCT_QUERY = gql(
     }
   }
 `,
-  [PRODUCT_VARIANT_FRAGMENT, PRODUCT_CARD_FRAGMENT],
+  [PRODUCT_VARIANT_FRAGMENT],
+);
+
+const RELATED_PRODUCTS_QUERY = gql(
+  `
+  query RelatedProducts($handle: String!, $country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    product(handle: $handle) {
+      relatedProducts: metafield(
+        namespace: "shopify--discovery--product_recommendation"
+        key: "related_products"
+      ) {
+        # list.product_reference の上限まで、選択された商品をまとめて取得する。
+        references(first: 128) {
+          nodes {
+            __typename
+            ...ProductCardFields
+          }
+        }
+      }
+    }
+  }
+`,
+  [PRODUCT_CARD_FRAGMENT],
 );
 
 // オンラインストアの「ページ」（管理画面のオンラインストア → ページ）。body は HTML で返る。
@@ -407,10 +417,7 @@ export async function getProductByHandle(
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
 
   const storefront = createCatalogClient();
-  const result = await storefront.graphql(PRODUCT_QUERY, {
-    // バリアントの再取得時は、ページに表示済みの関連商品を取り直さない。
-    variables: { handle, selectedOptions, includeRelatedProducts: selectedOptions.length === 0 },
-  });
+  const result = await storefront.graphql(PRODUCT_QUERY, { variables: { handle, selectedOptions } });
   if (result.errors?.length) {
     throw new Error(result.errors.map((error) => error.message).join("\n"));
   }
@@ -421,6 +428,20 @@ export async function getProductByHandle(
     throw new Error("Failed to fetch product from Shopify Storefront API: Invalid response format.");
   }
   return result.data.product;
+}
+
+export async function getRelatedProducts(handle: string): Promise<ProductSummary[]> {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+
+  const result = await createCatalogClient().graphql(RELATED_PRODUCTS_QUERY, { variables: { handle } });
+  if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join("\n"));
+  if (result.data?.product === undefined) {
+    throw new Error("Failed to fetch related products from Shopify Storefront API: Invalid response format.");
+  }
+
+  const nodes = result.data.product?.relatedProducts?.references?.nodes ?? [];
+  return nodes.filter((node) => node.__typename === "Product");
 }
 
 // ビルド時に生成するページの上限。超えた分は最初のアクセスで生成される。
