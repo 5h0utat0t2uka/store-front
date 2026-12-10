@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { Content, ContentBody } from "@/components/content";
 import { getDictionary } from "@/i18n/dictionary";
+import { getCanonicalUrl } from "@/lib/metadata";
 import styles from "./page.module.css";
 
 const pathname = "/about";
-const page = getDictionary().page[pathname];
 
-export const metadata: Metadata = {
-  title: page.title,
-  alternates: { canonical: pathname },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { page } = await getDictionary();
+  return { title: page[pathname].title, alternates: { canonical: await getCanonicalUrl(pathname) } };
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { page } = await getDictionary();
   return (
-    <Content title={page.title}>
+    <Content title={page[pathname].title}>
       <ContentBody>
         <p>
           このサイトは一般的なNext.jsアプリでVercelにデプロイされています。

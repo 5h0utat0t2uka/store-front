@@ -114,7 +114,10 @@
           text-decoration: underline;
           text-underline-offset: 0.2em;
         }
-        label {
+        > input {
+          place-self: center;
+        }
+        > label {
           display: flex;
           gap: 0.5em;
           align-items: baseline;

@@ -13,15 +13,13 @@ import { getListingLinks, readListingParams } from "@/lib/shopify/listing";
 import styles from "./page.module.css";
 
 const pathname = "/products";
-const dictionary = getDictionary();
-const pageTitle = dictionary.page[pathname].title;
 
 type ProductsProps = PageProps<`/[lang]${typeof pathname}`>;
 
 export async function generateMetadata({ searchParams }: ProductsProps, parent: ResolvingMetadata): Promise<Metadata> {
   if (!STORE_ENABLED) notFound();
   const { tag, after, before } = readListingParams(await searchParams);
-  const title = tag ? `「${tag}」` : pageTitle;
+  const title = tag ? `「${tag}」` : (await getDictionary()).page[pathname].title;
   const query = new URLSearchParams();
   if (tag) query.set("tag", tag);
   if (after) query.set("after", after);
@@ -32,6 +30,8 @@ export async function generateMetadata({ searchParams }: ProductsProps, parent: 
 }
 
 async function ProductResults({ searchParams }: Pick<ProductsProps, "searchParams">) {
+  const dictionary = await getDictionary();
+  const pageTitle = dictionary.page[pathname].title;
   const { tag, after, before } = readListingParams(await searchParams);
   const page = await getProductPage({ tag, after, before });
   const { firstHref, previousHref, nextHref } = getListingLinks({ pathname, page, tag, after, before });

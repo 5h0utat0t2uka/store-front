@@ -6,23 +6,22 @@ import styles from "./page.module.css";
 
 // export const ensureStatic = "navigation";
 
-const dictionary = getDictionary();
-const page = dictionary.page["/contact"];
+export async function generateMetadata(): Promise<Metadata> {
+  const { page } = await getDictionary();
+  return { title: page["/contact"].title, robots: { index: false, follow: false } };
+}
 
-export const metadata: Metadata = {
-  title: page.title,
-  robots: { index: false, follow: false },
-};
-
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { page, policies, common } = await getDictionary();
+  const { title, subtitle } = page["/contact"];
   return (
     <main className={styles.main}>
       <article>
         <hgroup>
-          <h1 id="contact-heading">{page.title}</h1>
-          <p>{page.subtitle}</p>
+          <h1 id="contact-heading">{title}</h1>
+          <p>{subtitle}</p>
         </hgroup>
-        <ContactForm privacyTitle={dictionary.policies.privacy} emailLabel={dictionary.common.form.email}>
+        <ContactForm privacyTitle={policies.privacy} form={common.form}>
           <PrivacyPolicy />
         </ContactForm>
       </article>

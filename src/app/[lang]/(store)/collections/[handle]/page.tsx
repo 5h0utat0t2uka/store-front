@@ -69,7 +69,7 @@ async function CampaignHero(props: CollectionProps) {
 }
 
 async function CollectionResults(props: CollectionProps) {
-  const { pagination } = getDictionary().common;
+  const { pagination } = (await getDictionary()).common;
   const { collection, pathname, after, before } = await readCollection(props);
   const isCampaign = collection.isCampaign?.value === "true";
   const heroImage = isCampaign ? collection.image : null;

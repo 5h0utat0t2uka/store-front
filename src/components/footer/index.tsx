@@ -9,8 +9,8 @@ import { getDictionary } from "@/i18n/dictionary";
 import Link from "@/i18n/link";
 import styles from "./index.module.css";
 
-export function Footer() {
-  const { policies } = getDictionary();
+export async function Footer() {
+  const { policies } = await getDictionary();
 
   return (
     <footer id="footer" className={styles.footer}>

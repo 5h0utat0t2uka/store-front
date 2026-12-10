@@ -10,10 +10,16 @@ type PaginationProps<T extends string> = {
   prefetch?: boolean;
 };
 
-export function Pagination<T extends string>({ label, previousHref, nextHref, page, prefetch }: PaginationProps<T>) {
+export async function Pagination<T extends string>({
+  label,
+  previousHref,
+  nextHref,
+  page,
+  prefetch,
+}: PaginationProps<T>) {
   if (!previousHref && !nextHref) return null;
 
-  const { pagination } = getDictionary().common;
+  const { pagination } = (await getDictionary()).common;
   const links = [
     { rel: "prev", label: pagination.prev, href: previousHref },
     { rel: "next", label: pagination.next, href: nextHref },

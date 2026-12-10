@@ -2,6 +2,7 @@
 
 import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 import { PolicyConsent } from "@/components/form/policy-consent";
+import type { Dictionary } from "@/i18n/dictionary";
 import { useLocale } from "@/i18n/link";
 import { getLocalizedHref } from "@/i18n/routing";
 import { limits } from "./fields";
@@ -10,9 +11,9 @@ import styles from "./index.module.css";
 
 const initialState: ContactState = { status: "idle" };
 
-type Props = { children: ReactNode; privacyTitle: string; emailLabel: string };
+type Props = { children: ReactNode; privacyTitle: string; form: Dictionary["common"]["form"] };
 
-export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
+export function ContactForm({ children, privacyTitle, form: labels }: Props) {
   const locale = useLocale();
   const [state, action, pending] = useActionState(submitContact, initialState, getLocalizedHref("/contact", locale));
   const [characterCount, setCharacterCount] = useState(() => (state.values?.body ?? "").replace(/\r\n?/g, "\n").length);
@@ -56,7 +57,7 @@ export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
         <input id="contact-website" type="text" name="website" autoComplete="off" tabIndex={-1} />
       </div>
       <div className={styles.field}>
-        <label htmlFor="contact-email">{emailLabel}</label>
+        <label htmlFor="contact-email">{labels.email}</label>
         <input
           id="contact-email"
           name="email"
@@ -128,7 +129,7 @@ export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
         title={privacyTitle}
         className={styles.consent}
         defaultChecked={state.values?.consent}
-        error={state.errors?.consent}
+        error={state.errors?.consent ? labels.consentRequired : undefined}
       >
         {children}
       </PolicyConsent>

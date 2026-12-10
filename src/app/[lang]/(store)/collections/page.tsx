@@ -10,13 +10,13 @@ import { getCollectionLinks } from "@/lib/shopify";
 import styles from "./page.module.css";
 
 const pathname = "/collections";
-const pageTitle = getDictionary().page[pathname].title;
 
-export function generateMetadata(
+export async function generateMetadata(
   _props: PageProps<`/[lang]${typeof pathname}`>,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  return createPageMetadata({ title: pageTitle, url: pathname }, parent);
+  const { page } = await getDictionary();
+  return createPageMetadata({ title: page[pathname].title, url: pathname }, parent);
 }
 
 async function CollectionLinks() {
@@ -50,11 +50,12 @@ function Skelton() {
   );
 }
 
-export default function CollectionsPage() {
+export default async function CollectionsPage() {
   if (!STORE_ENABLED) notFound();
+  const { page } = await getDictionary();
   return (
     <main className={styles.main}>
-      <h1>{pageTitle}</h1>
+      <h1>{page[pathname].title}</h1>
       <Suspense fallback={<Skelton />}>
         <CollectionLinks />
       </Suspense>

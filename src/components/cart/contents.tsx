@@ -3,9 +3,10 @@
 import { useId } from "react";
 import { ShopifyImage } from "@/components/image/shopify";
 import Link from "@/i18n/link";
-import { useCart, useCartForm, useSuspenseCart } from "@/lib/shopify/cart";
+import { useCart, useCartForm } from "@/lib/shopify/cart";
 import type { CartLine } from "@/lib/shopify/cart-handlers";
 import { formatPrice } from "@/lib/shopify/money";
+import { useCartData } from "./provider";
 import styles from "./contents.module.css";
 
 type Props = {
@@ -19,7 +20,7 @@ const DEFAULT_VARIANT_TITLE = "Default Title";
 
 // ヘッダーの popover とカートのページで共有する。
 export function CartContents({ onNavigate }: Props) {
-  const cart = useSuspenseCart((state) => state.data);
+  const cart = useCartData((data) => data);
   const pending = useCart((state) => state.pending);
   const revalidating = useCart((state) => state.revalidating);
   const errors = useCart((state) => state.errors);

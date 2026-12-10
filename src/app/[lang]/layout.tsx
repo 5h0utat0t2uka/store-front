@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
 import Script from "next/script";
 import { Suspense } from "react";
 import "gen-interface-jp/400.css";
@@ -16,8 +15,8 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/menu";
 import { META, STORE_ENABLED } from "@/constants";
-import { isLocale, LOCALES } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionary";
+import { LOCALES } from "@/i18n/config";
+import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { LocaleProvider } from "@/i18n/link";
 import { seedCart } from "@/lib/shopify/cart-server";
 
@@ -37,23 +36,25 @@ export const viewport: Viewport = {
 };
 
 const title = { template: `${META.name} ・ %s`, default: META.name };
-const { meta, menu, cookie, policies } = getDictionary();
 
-export const metadata: Metadata = {
-  metadataBase: new URL(`https://${META.domain}`),
-  title,
-  description: meta.description,
-  openGraph: { siteName: META.name, title, description: meta.description, images: [META.ogp] },
-  twitter: { card: META.card_type },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = await getDictionary();
+  return {
+    metadataBase: new URL(`https://${META.domain}`),
+    title,
+    description: meta.description,
+    openGraph: { siteName: META.name, title, description: meta.description, images: [META.ogp] },
+    twitter: { card: META.card_type },
+  };
+}
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
-export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
-  const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const lang = await getLocale();
+  const { menu, cookie, policies } = await getDictionary();
 
   const content = (
     <>

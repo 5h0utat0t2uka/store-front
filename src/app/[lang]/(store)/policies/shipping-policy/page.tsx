@@ -1,19 +1,18 @@
-import type { Metadata } from "next";
-import { POLICIES } from "@/constants";
 import { getDictionary } from "@/i18n/dictionary";
+import { createPolicyMetadata } from "@/lib/metadata";
 import { StorePolicy } from "../_components/store-policy";
 import { ShippingPolicy, toc } from "./content";
 
-const title = getDictionary().policies.shipping;
+const policy = "shipping";
 
-export const metadata: Metadata = {
-  title,
-  alternates: { canonical: POLICIES.shipping },
-};
+export function generateMetadata() {
+  return createPolicyMetadata(policy);
+}
 
-export default function ShippingPolicyPage() {
+export default async function ShippingPolicyPage() {
+  const { policies } = await getDictionary();
   return (
-    <StorePolicy title={title} toc={toc}>
+    <StorePolicy title={policies[policy]} toc={toc}>
       <ShippingPolicy />
     </StorePolicy>
   );

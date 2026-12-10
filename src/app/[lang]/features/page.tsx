@@ -11,7 +11,6 @@ import { features } from "./_data";
 import styles from "./page.module.css";
 
 const pathname = "/features";
-const pageTitle = getDictionary().page[pathname].title;
 
 type FeaturesProps = PageProps<`/[lang]${typeof pathname}`>;
 
@@ -31,6 +30,7 @@ function getPageUrl(page: number) {
 }
 
 export async function generateMetadata({ searchParams }: FeaturesProps, parent: ResolvingMetadata): Promise<Metadata> {
+  const pageTitle = (await getDictionary()).page[pathname].title;
   const page = await getPageNumber(searchParams);
   const title = page === 1 ? pageTitle : `${pageTitle}（${page}ページ目）`;
   return createPageMetadata({ title, url: getPageUrl(page) }, parent);
@@ -69,10 +69,11 @@ async function FeatureResults({ searchParams }: Pick<FeaturesProps, "searchParam
   );
 }
 
-export default function FeaturesPage({ searchParams }: FeaturesProps) {
+export default async function FeaturesPage({ searchParams }: FeaturesProps) {
+  const { page } = await getDictionary();
   return (
     <main className={styles.main}>
-      <h1>{pageTitle}</h1>
+      <h1>{page[pathname].title}</h1>
       <Suspense fallback={<p role="status">特集を読み込んでいます…</p>}>
         <FeatureResults searchParams={searchParams} />
       </Suspense>

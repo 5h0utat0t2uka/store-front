@@ -1,20 +1,19 @@
-import type { Metadata } from "next";
 import { Content } from "@/components/content";
-import { POLICIES } from "@/constants";
 import { getDictionary } from "@/i18n/dictionary";
+import { createPolicyMetadata } from "@/lib/metadata";
 import { TableOfContents } from "../_components/toc";
 import { CookiePolicy, toc } from "./content";
 
-const title = getDictionary().policies.cookie;
+const policy = "cookie";
 
-export const metadata: Metadata = {
-  title,
-  alternates: { canonical: POLICIES.cookie },
-};
+export function generateMetadata() {
+  return createPolicyMetadata(policy);
+}
 
-export default function CookiePolicyPage() {
+export default async function CookiePolicyPage() {
+  const { policies } = await getDictionary();
   return (
-    <Content title={title} navigation={<TableOfContents toc={toc} />}>
+    <Content title={policies[policy]} navigation={<TableOfContents toc={toc} />}>
       <CookiePolicy />
     </Content>
   );

@@ -15,8 +15,8 @@ export const toc = {
 
 const SectionHeading = createSectionHeading(toc);
 
-export function CookiePolicy() {
-  const { cookie } = getDictionary();
+export async function CookiePolicy() {
+  const { cookie } = await getDictionary();
   return (
     <ContentBody>
       <time dateTime="2026-12-01">最終更新日: 2026年12月1日</time>

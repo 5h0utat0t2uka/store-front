@@ -2,25 +2,24 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { STORE_ENABLED } from "@/constants";
-import { getDictionary } from "@/i18n/dictionary";
+import { getDictionary, type Dictionary } from "@/i18n/dictionary";
 import { seedCart } from "@/lib/shopify/cart-server";
 import { CartDetails } from "./cart-details";
 import styles from "./page.module.css";
 
-const page = getDictionary().page["/cart"];
+export async function generateMetadata(): Promise<Metadata> {
+  const { page } = await getDictionary();
+  return { title: page["/cart"].title, robots: { index: false, follow: false } };
+}
 
-export const metadata: Metadata = {
-  title: page.title,
-  robots: { index: false, follow: false },
-};
-
-async function LoadedCart() {
+async function LoadedCart({ page }: { page: Dictionary["page"]["/cart"] }) {
   const { errors } = await seedCart();
   return <CartDetails loadFailed={Boolean(errors?.length)} page={page} />;
 }
 
-export default function CartPage() {
+export default async function CartPage() {
   if (!STORE_ENABLED) notFound();
+  const page = (await getDictionary()).page["/cart"];
   return (
     <main className={styles.main}>
       <article>
@@ -35,7 +34,7 @@ export default function CartPage() {
             </>
           }
         >
-          <LoadedCart />
+          <LoadedCart page={page} />
         </Suspense>
       </article>
     </main>

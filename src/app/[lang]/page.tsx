@@ -7,6 +7,7 @@ import { ShopifyImage } from "@/components/image/shopify";
 import { STORE_ENABLED } from "@/constants";
 import { getDictionary } from "@/i18n/dictionary";
 import Link from "@/i18n/link";
+import { getCanonicalUrl } from "@/lib/metadata";
 import { getHomeProducts } from "@/lib/shopify";
 import { getHomeCarouselSlides } from "@/lib/shopify/carousel";
 import { getInformationEntries } from "@/lib/shopify/information";
@@ -14,13 +15,12 @@ import { features } from "./features/_data";
 import styles from "./page.module.css";
 
 const pathname = "/";
-const page = getDictionary().page[pathname];
 
-export const metadata: Metadata = {
-  title: page.title,
+export async function generateMetadata(): Promise<Metadata> {
+  const { page } = await getDictionary();
   // canonical はレイアウトに置くと未指定の子ページへ継承されるため、ページごとに指定する。
-  alternates: { canonical: pathname },
-};
+  return { title: page[pathname].title, alternates: { canonical: await getCanonicalUrl(pathname) } };
+}
 
 async function Carousel() {
   const slides = await getHomeCarouselSlides();

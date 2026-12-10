@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShopifyHtml } from "@/app/[lang]/(store)/_components/content";
 import { Content } from "@/components/content";
+import { getCanonicalUrl } from "@/lib/metadata";
 import { getPageByHandle, getPageHandles } from "@/lib/shopify";
 import { getStoreHandleOrNotFound, getStoreStaticParams } from "@/lib/shopify/handle";
 
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/pages/[han
   return {
     title: page.seo?.title?.trim() || page.title,
     description: page.seo?.description?.trim() || page.bodySummary.trim().slice(0, 160) || undefined,
-    alternates: { canonical: `/pages/${encodeURIComponent(page.handle)}` },
+    alternates: { canonical: await getCanonicalUrl(`/pages/${encodeURIComponent(page.handle)}`) },
   };
 }
 
