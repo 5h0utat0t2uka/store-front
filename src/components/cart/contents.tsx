@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useId } from "react";
 import { ShopifyImage } from "@/components/image/shopify";
+import Link from "@/i18n/link";
 import { useCart, useCartForm, useSuspenseCart } from "@/lib/shopify/cart";
 import type { CartLine } from "@/lib/shopify/cart-handlers";
 import { formatPrice } from "@/lib/shopify/money";

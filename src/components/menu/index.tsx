@@ -1,18 +1,32 @@
 "use client";
 
-import Link from "next/link";
-import { useId, useRef } from "react";
+import { type MouseEvent, useId, useRef, useState } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { LEGAL_LINKS, MENU_LINKS, POLICIES, POLICY_LINKS, SOCIAL_LINKS } from "@/constants";
+import { LOCALES } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
+import Link, { useLocale } from "@/i18n/link";
+import { getLocalizedHref } from "@/i18n/routing";
 import styles from "./index.module.css";
 
 type Props = Pick<Dictionary, "menu" | "policies">;
 
 export function Menu({ menu, policies }: Props) {
+  const currentLocale = useLocale();
+  const [currentHref, setCurrentHref] = useState("/");
   const dialogId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const close = () => dialogRef.current?.close();
+
+  function switchLocale(event: MouseEvent<HTMLAnchorElement>) {
+    // 新しいタブで開く操作などはブラウザに任せる。
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    close();
+    window.location.replace(event.currentTarget.href);
+  }
 
   return (
     <>
@@ -23,6 +37,10 @@ export function Menu({ menu, policies }: Props) {
         aria-haspopup="dialog"
         aria-controls={dialogId}
         {...{ commandfor: dialogId, command: "show-modal" }}
+        onClick={() => {
+          const { pathname, search, hash } = window.location;
+          setCurrentHref(pathname + search + hash);
+        }}
       >
         <svg role="img" aria-hidden="true" width={24} height={24} viewBox="0 0 24 24">
           <path
@@ -31,7 +49,7 @@ export function Menu({ menu, policies }: Props) {
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth={2}
-            d="M2.72 5.19h18.56M2.72 11.94h18.56M2.72 18.81h18.56"
+            d="M3.04 5.28h17.92M3.04 12h17.92M3.04 18.72h17.92"
           ></path>
         </svg>
         <span className={styles.label}>{menu.button}</span>
@@ -75,6 +93,22 @@ export function Menu({ menu, policies }: Props) {
               </li>
             ))}
           </ul>
+
+          {/* 言語変更時はドキュメントごと読み込み、beforeInteractive のスクリプトを初期化する。 */}
+          <ul className={styles.lang} aria-label={currentLocale === "ja" ? "言語" : "Language"}>
+            {LOCALES.map((locale) => (
+              <li key={locale} lang={locale}>
+                {locale === currentLocale ? (
+                  <span aria-current="true">{locale}</span>
+                ) : (
+                  <a href={getLocalizedHref(currentHref, locale)} hrefLang={locale} onClick={switchLocale}>
+                    {locale}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+
           <ul className={styles.social}>
             {SOCIAL_LINKS.map(({ name, href }) => (
               <li key={name}>

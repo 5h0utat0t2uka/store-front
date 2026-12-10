@@ -60,9 +60,9 @@ sops decrypt --input-type dotenv --output-type dotenv .enc.env | gh secret set -
 
 ## ポリシー
 
-サイトのプライバシーポリシーは `src/app/policies/privacy-policy/content.tsx` で編集します。詳細ページと問い合わせ・ニュースレターの同意モーダルが同じ本文を使います。
+サイトのプライバシーポリシーは `src/app/[lang]/policies/privacy-policy/content.tsx` で編集します。詳細ページと問い合わせ・ニュースレターの同意モーダルが同じ本文を使います。
 
-利用規約、特定商取引法に基づく表記、返品・返金ポリシー、配送ポリシー、連絡先情報の本文は `src/app/(store)/policies/<handle>/content.tsx` で編集します。この5ページは `STORE_ENABLED` が有効なときに公開されます。Shopify のチェックアウトにも適用する変更は、Shopify 管理画面にも反映してください。
+利用規約、特定商取引法に基づく表記、返品・返金ポリシー、配送ポリシー、連絡先情報の本文は `src/app/[lang]/(store)/policies/<handle>/content.tsx` で編集します。この5ページは `STORE_ENABLED` が有効なときに公開されます。Shopify のチェックアウトにも適用する変更は、Shopify 管理画面にも反映してください。
 
 ## キャッシュ
 | データ | キャッシュの単位 | `stale` | `revalidate` | `expire` |

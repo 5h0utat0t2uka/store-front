@@ -23,11 +23,11 @@ const nextConfig: NextConfig = {
         description: /is not recognized as a valid pseudo-class/,
       },
       {
-        path: /(?:^|\/)src\/app\/\(store\)\/products\/_components\/product-gallery\.module\.css$/,
+        path: /(?:^|\/)src\/app\/\[lang\]\/\(store\)\/products\/_components\/product-gallery\.module\.css$/,
         description: /is not recognized as a valid pseudo-element/,
       },
       {
-        path: "**/src/app/policies/_components/toc.module.css",
+        path: /(?:^|\/)src\/app\/\[lang\]\/policies\/_components\/toc\.module\.css$/,
         description: /'target-current' is not recognized as a valid pseudo-class/,
       },
     ],
