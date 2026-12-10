@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense, useId, useRef, useState } from "react";
 import { CartContents } from "@/components/cart/contents";
 import { CartView } from "@/components/cookie/tracking";
+import Link from "@/i18n/link";
 import { useCart } from "@/lib/shopify/cart";
 import styles from "./index.module.css";
 

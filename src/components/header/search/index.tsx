@@ -8,14 +8,21 @@ import {
   usePredictiveSearchForm,
 } from "@shopify/hydrogen/react";
 import type { Route } from "next";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { useConsent } from "@/components/cookie/consent";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { ShopifyImage } from "@/components/image/shopify";
+import Link, { useLocale } from "@/i18n/link";
+import { getLocalizedHref } from "@/i18n/routing";
 import { formatPrice } from "@/lib/shopify/money";
-import { getSearchUrl, MAX_SEARCH_TERM_LENGTH, routeTemplates, SEARCH_SUGGESTIONS_PATH } from "@/lib/shopify/search";
+import {
+  getSearchUrl,
+  MAX_SEARCH_TERM_LENGTH,
+  routeTemplates,
+  SEARCH_PATH,
+  SEARCH_SUGGESTIONS_PATH,
+} from "@/lib/shopify/search";
 import styles from "./index.module.css";
 
 // 入力の間引きと古い応答の破棄は Hydrogen のストアが処理する。
@@ -28,6 +35,7 @@ export function Search() {
 }
 
 function SearchDialog() {
+  const locale = useLocale();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [pointerFocus, setPointerFocus] = useState(false);
@@ -78,7 +86,7 @@ function SearchDialog() {
         onKeyDownCapture={() => setPointerFocus(false)}
         onClose={reset}
       >
-        {/* 送信先は GET /search?q=…。JavaScript が動いているときはページを読み込み直さずに移動する。 */}
+        {/* JavaScript が動いているときはページを読み込み直さず、現在の言語の検索結果に移動する。 */}
         {/* formProps() が返す onSubmit は既定では何もしないため、送信の処理は onSubmit で上書きする。 */}
         {/* ref を読む関数を描画中に formProps() へ渡すと、React Compiler がこのコンポーネントを最適化しない。 */}
         <form
@@ -86,11 +94,12 @@ function SearchDialog() {
           className={styles.form}
           data-pointer-focus={pointerFocus || undefined}
           {...formProps()}
+          action={getLocalizedHref(SEARCH_PATH, locale)}
           onSubmit={(event) => {
             event.preventDefault();
             const trimmed = readPredictiveSearchFormTerm(new FormData(event.currentTarget)).trim();
             if (!trimmed) return;
-            router.push(getSearchUrl(trimmed));
+            router.push(getLocalizedHref(getSearchUrl(trimmed), locale) as Route);
             close();
           }}
         >

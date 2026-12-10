@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { NewsletterForm } from "@/components/newsletter";
 // import { FlutedGlassBackground } from "@/components/test/fractal-glass";
@@ -7,6 +6,7 @@ import { NewsletterForm } from "@/components/newsletter";
 import { BayerDithering } from "@/components/test/bayer-dithering";
 import { LEGAL_LINKS, META, POLICIES, POLICY_LINKS, SOCIAL_LINKS, STORE_ENABLED } from "@/constants";
 import { getDictionary } from "@/i18n/dictionary";
+import Link from "@/i18n/link";
 import styles from "./index.module.css";
 
 export function Footer() {

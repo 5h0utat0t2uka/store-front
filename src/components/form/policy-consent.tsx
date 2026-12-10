@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { Checkbox } from "@/components/form/checkbox";
 import { POLICIES } from "@/constants";
+import Link from "@/i18n/link";
 import { cx } from "@/utils/class";
 import styles from "./policy-consent.module.css";
 

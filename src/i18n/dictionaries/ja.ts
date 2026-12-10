@@ -1,4 +1,3 @@
-import type { Route } from "next";
 import type { MenuKey, PolicyKey } from "@/constants";
 
 export default {
@@ -67,7 +66,7 @@ export default {
       title: "お問い合わせ",
       subtitle: "お問い合わせいただいた内容は、確認後3営業日以内に入力されたメールアドレス宛に返信します。",
     },
-  } satisfies Partial<Record<Route, Record<string, string>>>,
+  } satisfies Record<`/${string}`, Record<string, string>>,
   policies: {
     cookie: "クッキーポリシー",
     privacy: "プライバシーポリシー",

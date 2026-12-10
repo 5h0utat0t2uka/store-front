@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { handleShopifyRoutes } from "@shopify/hydrogen";
 import { type NextRequest, NextResponse, type ProxyConfig } from "next/server";
 import { META, STORE_ENABLED } from "@/constants";
+import { getPageRoute } from "@/i18n/routing";
 import { readCookieChoice } from "@/lib/cookie-consent";
 import { cartHandlers } from "@/lib/shopify/cart-handlers";
 import { createBuyerClient, createBuyerRequestContext } from "@/lib/shopify/client";
@@ -28,8 +29,17 @@ function readCredentials(request: NextRequest): string | null {
   return Buffer.from(encoded, "base64").toString("utf8");
 }
 
-// 認証を通過したリクエストのうち、/api/cart や /api/predictive-search など Hydrogen が担当する経路を先に処理する。
-// 該当しない場合は null が返るので、通常のページへ進める。
+function routePage(request: NextRequest, headers: Headers) {
+  const route = getPageRoute(request.nextUrl.pathname);
+  if (!route) return NextResponse.next({ request: { headers } });
+
+  const url = request.nextUrl.clone();
+  url.pathname = route.pathname;
+  if (route.type === "redirect") return NextResponse.redirect(url, 308);
+  return NextResponse.rewrite(url, { request: { headers } });
+}
+
+// Shopify の経路と購入者のリクエスト情報は、書き換え前の公開URLで解決する。
 function handleStorefront(request: NextRequest) {
   const cookie = request.headers.get("cookie");
   const choice = readCookieChoice(cookie);
@@ -48,9 +58,7 @@ function handleStorefront(request: NextRequest) {
   // Next.js 自身には元の Cookie を引き継ぐ。Shopify への転送時だけ絞り込む。
   const headers = requestContext.getForwardedRequestHeaders();
   if (cookie) headers.set("cookie", cookie);
-  const response = NextResponse.next({
-    request: { headers },
-  });
+  const response = routePage(request, headers);
   requestContext.applyResponseHeaders(response.headers);
   return response;
 }
@@ -71,7 +79,7 @@ export function proxy(request: NextRequest) {
     // 後続の処理には、このサイトの Basic 認証情報を渡さない。
     request.headers.delete("authorization");
     if (!STORE_ENABLED) {
-      return NextResponse.next({ request: { headers: request.headers } });
+      return routePage(request, request.headers);
     }
     return handleStorefront(request);
   }

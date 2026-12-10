@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { Checkbox } from "@/components/form/checkbox";
 import { POLICIES } from "@/constants";
 import type { Dictionary } from "@/i18n/dictionary";
+import Link from "@/i18n/link";
 import { ALL_OPTIONAL, COOKIE_PURPOSES, type CookieChoice, ESSENTIAL_ONLY } from "@/lib/cookie-consent";
 import { observeChoices, saveChoice, useConsent } from "./consent";
 import styles from "./index.module.css";

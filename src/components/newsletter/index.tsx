@@ -1,4 +1,4 @@
-import { PrivacyPolicy } from "@/app/policies/privacy-policy/content";
+import { PrivacyPolicy } from "@/app/[lang]/policies/privacy-policy/content";
 import { getDictionary } from "@/i18n/dictionary";
 import { ClientForm } from "./form";
 
