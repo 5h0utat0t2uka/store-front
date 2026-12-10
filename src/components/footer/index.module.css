@@ -10,10 +10,13 @@
     margin-block-end: calc(var(--space) * 4);
     clip-path: inset(0 round 0.75rem);
     inline-size: var(--content-inline);
-    /*max-inline-size: calc(100cqi - var(--space) - var(--space));*/
     max-inline-size: calc(100% - 2 * var(--gutter));
-    padding: calc(var(--space) * 2) calc(var(--space) * 1);
+    /*padding: calc(var(--space) * 2) calc(var(--space) * 1);*/
+    aspect-ratio: 1.5;
     background: light-dark(#e3e3e3, #191919);
+    @media (min-aspect-ratio: 0.8) {
+      aspect-ratio: 3;
+    }
     > img {
       position: absolute;
       inset: 0;
@@ -105,7 +108,7 @@
       > .social {
         ul {
           display: grid;
-          gap: 0.25em;
+          gap: 0.5em;
           list-style: none;
           > li {
             font-size: var(--font-sm);

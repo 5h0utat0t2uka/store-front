@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
-import "gen-interface-jp/400.css";
-import "gen-interface-jp/600.css";
+// import "gen-interface-jp/400.css";
+// import "gen-interface-jp/600.css";
 // import "gen-interface-jp/700.css";
 import "@/styles/reset.css";
 import "@/styles/globals.css";

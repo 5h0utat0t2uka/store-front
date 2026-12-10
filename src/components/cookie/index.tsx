@@ -56,7 +56,8 @@ export function CookieConsent({ cookie, cookiePolicyTitle }: Props) {
         <section className={styles.consent} aria-labelledby={heading}>
           <h2 id={heading}>Cookieの利用について</h2>
           <p>
-            必須のものを除き、同意を得られた場合に限りアクセス解析・コンテンツの最適化・マーケティングのためのCookieを利用します。
+            必須のものを除き、同意を得られた場合に限りCookieを利用します。
+            {/*必須のものを除き、同意を得られた場合に限りアクセス解析・コンテンツの最適化・マーケティングのためのCookieを利用します。*/}
             <br />
             詳細は<Link href={POLICIES.cookie}>{cookiePolicyTitle}</Link>をご確認ください。
           </p>
