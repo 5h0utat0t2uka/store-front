@@ -3,9 +3,9 @@
 import { type MouseEvent, useId, useRef, useState } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { LEGAL_LINKS, MENU_LINKS, POLICIES, POLICY_LINKS, SOCIAL_LINKS } from "@/constants";
+import Link, { useLocale } from "@/i18n";
 import { LOCALES } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
-import Link, { useLocale } from "@/i18n/link";
 import { getLocalizedHref } from "@/i18n/routing";
 import styles from "./index.module.css";
 
@@ -94,6 +94,16 @@ export function Menu({ menu, policies }: Props) {
             ))}
           </ul>
 
+          <ul className={styles.social}>
+            {SOCIAL_LINKS.map(({ name, href }) => (
+              <li key={name}>
+                <Link href={href} target="_blank" rel="noreferrer">
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
           {/* 言語変更時はドキュメントごと読み込み、beforeInteractive のスクリプトを初期化する。 */}
           <ul className={styles.lang} aria-label={currentLocale === "ja" ? "言語" : "Language"}>
             {LOCALES.map((locale) => (
@@ -105,16 +115,6 @@ export function Menu({ menu, policies }: Props) {
                     {locale}
                   </a>
                 )}
-              </li>
-            ))}
-          </ul>
-
-          <ul className={styles.social}>
-            {SOCIAL_LINKS.map(({ name, href }) => (
-              <li key={name}>
-                <Link href={href} target="_blank" rel="noreferrer">
-                  {name}
-                </Link>
               </li>
             ))}
           </ul>

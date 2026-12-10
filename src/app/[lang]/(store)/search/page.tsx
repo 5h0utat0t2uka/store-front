@@ -5,16 +5,12 @@ import { Suspense, useId } from "react";
 import { ProductGrid } from "@/components/card/grid";
 import { ResourceView } from "@/components/cookie/tracking";
 import { STORE_ENABLED } from "@/constants";
+import Link from "@/i18n";
 import { getDictionary } from "@/i18n/dictionary";
-import Link from "@/i18n/link";
 import { createPageMetadata } from "@/lib/metadata";
 import { getSearchUrl, MAX_SEARCH_TERM_LENGTH, SEARCH_PATH, type SearchCursor } from "@/lib/shopify/search";
 import { searchProducts } from "@/lib/shopify/search-server";
 import styles from "./page.module.css";
-
-const dictionary = getDictionary();
-const pageTitle = dictionary.page[SEARCH_PATH].title;
-const { pagination } = dictionary.common;
 
 type SearchProps = PageProps<`/[lang]${typeof SEARCH_PATH}`>;
 type SearchParams = SearchProps["searchParams"];
@@ -36,7 +32,7 @@ function readSearch(params: Awaited<SearchParams>): { term: string; cursor?: Sea
 export async function generateMetadata({ searchParams }: SearchProps, parent: ResolvingMetadata): Promise<Metadata> {
   if (!STORE_ENABLED) notFound();
   const { term, cursor } = readSearch(await searchParams);
-  const title = term ? `「${term}」の検索結果` : pageTitle;
+  const title = term ? `「${term}」の検索結果` : (await getDictionary()).page[SEARCH_PATH].title;
   const description = term ? `「${term}」に一致する商品を検索した結果です。` : undefined;
   const url = term ? getSearchUrl(term, cursor) : SEARCH_PATH;
   return createPageMetadata({ title, description, url }, parent);
@@ -72,6 +68,7 @@ function SearchForm({ term }: { term: string }) {
 }
 
 async function Results({ term, cursor }: { term: string; cursor?: SearchCursor }) {
+  const { pagination } = (await getDictionary()).common;
   const { products, totalCount, pageInfo } = await searchProducts(term, cursor);
   const view = <ResourceView kind="search" term={term} totalCount={totalCount} />;
   if (products.length === 0) {
@@ -135,11 +132,12 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
   );
 }
 
-export default function SearchPage({ searchParams }: SearchProps) {
+export default async function SearchPage({ searchParams }: SearchProps) {
   if (!STORE_ENABLED) notFound();
+  const { page } = await getDictionary();
   return (
     <main className={styles.main}>
-      <h1>{pageTitle}</h1>
+      <h1>{page[SEARCH_PATH].title}</h1>
       {/* キーワードが届くまでは、空の検索フォームを先に表示する。 */}
       <Suspense fallback={<SearchForm term="" />}>
         <Search searchParams={searchParams} />

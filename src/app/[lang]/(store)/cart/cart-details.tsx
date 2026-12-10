@@ -3,20 +3,30 @@
 import { CartContents } from "@/components/cart/contents";
 import { CartView } from "@/components/cookie/tracking";
 import type { Dictionary } from "@/i18n/dictionary";
-import { useSuspenseCart } from "@/lib/shopify/cart";
+import { useCart } from "@/lib/shopify/cart";
+import styles from "./page.module.css";
 
-type Props = { loadFailed: boolean; page: Dictionary["page"]["/cart"] };
+type Props = { page: Dictionary["page"]["/cart"] };
 
-export function CartDetails({ loadFailed, page }: Props) {
-  const isEmpty = useSuspenseCart((state) => state.data.totalQuantity === 0);
+export function CartDetails({ page }: Props) {
+  const loading = useCart((state) => state.loading);
+  const isEmpty = useCart((state) => state.data.totalQuantity === 0);
+  const hasError = useCart((state) => state.errors.network.length > 0 || state.errors.cart.userErrors.length > 0);
+  const showError = !loading && isEmpty && hasError;
+
   return (
     <>
       <hgroup>
         <h1>{page.title}</h1>
-        {loadFailed ? <p role="alert">{page.error}</p> : <p>{isEmpty ? page.empty : page.subtitle}</p>}
+        {showError ? (
+          <p role="alert">{page.error}</p>
+        ) : (
+          <p role="status">{loading ? page.loading : isEmpty ? page.empty : page.subtitle}</p>
+        )}
       </hgroup>
-      {!loadFailed && <CartView />}
-      {!isEmpty && <CartContents />}
+      {!showError && <CartView />}
+      {loading && isEmpty && <div className={styles.skelton} />}
+      {!isEmpty && <CartContents page={page} />}
     </>
   );
 }

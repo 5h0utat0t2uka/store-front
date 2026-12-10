@@ -1,7 +1,6 @@
 "use server";
 
 import { createHash, randomUUID } from "node:crypto";
-import { getDictionary } from "@/i18n/dictionary";
 import { isValidEmail } from "@/lib/email";
 import { type ContactFields, limits } from "./fields";
 
@@ -10,7 +9,7 @@ type ContactValues = ContactFields & { consent: boolean };
 export type ContactState = {
   status: "idle" | "invalid" | "error" | "accepted";
   values?: ContactValues;
-  errors?: Partial<Record<keyof ContactValues, string>>;
+  errors?: Partial<Record<keyof ContactFields, string>> & { consent?: true };
   requestId?: string;
 };
 
@@ -66,7 +65,7 @@ export async function submitContact(_previous: ContactState, formData: FormData)
     errors.subject = `件名は${limits.subject}文字以内の1行で入力してください。`;
   }
   if (!body || body.length > limits.body) errors.body = `本文は${limits.body}文字以内で入力してください。`;
-  if (!consent) errors.consent = getDictionary().common.form.consentRequired;
+  if (!consent) errors.consent = true;
   const values = {
     email: email.slice(0, limits.email),
     subject: subject.slice(0, limits.subject),

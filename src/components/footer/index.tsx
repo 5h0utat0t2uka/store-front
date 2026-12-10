@@ -5,12 +5,12 @@ import { NewsletterForm } from "@/components/newsletter";
 // import { FluidSimulation } from "@/components/test/fluid-simulation";
 import { BayerDithering } from "@/components/test/bayer-dithering";
 import { LEGAL_LINKS, META, POLICIES, POLICY_LINKS, SOCIAL_LINKS, STORE_ENABLED } from "@/constants";
+import Link from "@/i18n";
 import { getDictionary } from "@/i18n/dictionary";
-import Link from "@/i18n/link";
 import styles from "./index.module.css";
 
-export function Footer() {
-  const { policies } = getDictionary();
+export async function Footer() {
+  const { policies } = await getDictionary();
 
   return (
     <footer id="footer" className={styles.footer}>

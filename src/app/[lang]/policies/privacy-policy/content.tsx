@@ -1,8 +1,8 @@
 import { createSectionHeading } from "@/app/[lang]/policies/_components/toc";
 import { ContentBody } from "@/components/content";
 import { POLICIES } from "@/constants";
+import Link from "@/i18n";
 import { getDictionary } from "@/i18n/dictionary";
-import Link from "@/i18n/link";
 
 export const toc = {
   // サイト共通
@@ -29,7 +29,8 @@ export const toc = {
 const PageHeading = createSectionHeading(toc);
 const PlainHeading = createSectionHeading(toc, { withId: false });
 
-export function PrivacyPolicy({ withHeadingIds = false }: { withHeadingIds?: boolean }) {
+export async function PrivacyPolicy({ withHeadingIds = false }: { withHeadingIds?: boolean }) {
+  const { policies } = await getDictionary();
   const SectionHeading = withHeadingIds ? PageHeading : PlainHeading;
 
   return (
@@ -51,7 +52,7 @@ export function PrivacyPolicy({ withHeadingIds = false }: { withHeadingIds?: boo
       <SectionHeading heading="cookie-preferences" />
       <p>
         本サイトはクッキーの利用に関する選択を保存します。利用目的の詳細と設定の変更方法は、
-        <Link href={POLICIES.cookie}>{getDictionary().policies.cookie}</Link>
+        <Link href={POLICIES.cookie}>{policies.cookie}</Link>
         で確認できます。
       </p>
 

@@ -13,7 +13,7 @@ import { useId, useRef, useState } from "react";
 import { useConsent } from "@/components/cookie/consent";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { ShopifyImage } from "@/components/image/shopify";
-import Link, { useLocale } from "@/i18n/link";
+import Link, { useLocale } from "@/i18n";
 import { getLocalizedHref } from "@/i18n/routing";
 import { formatPrice } from "@/lib/shopify/money";
 import {

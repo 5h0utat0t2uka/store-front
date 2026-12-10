@@ -2,13 +2,15 @@
 
 import { useId } from "react";
 import { ShopifyImage } from "@/components/image/shopify";
-import Link from "@/i18n/link";
-import { useCart, useCartForm, useSuspenseCart } from "@/lib/shopify/cart";
+import Link from "@/i18n";
+import type { Dictionary } from "@/i18n/dictionary";
+import { useCart, useCartForm } from "@/lib/shopify/cart";
 import type { CartLine } from "@/lib/shopify/cart-handlers";
 import { formatPrice } from "@/lib/shopify/money";
 import styles from "./contents.module.css";
 
 type Props = {
+  page: Dictionary["page"]["/cart"];
   // パネル内のリンクでページを移動するときに呼ぶ。popover を閉じるために使う。
   onNavigate?: () => void;
 };
@@ -18,11 +20,8 @@ const MAX_QUANTITY = 99;
 const DEFAULT_VARIANT_TITLE = "Default Title";
 
 // ヘッダーの popover とカートのページで共有する。
-export function CartContents({ onNavigate }: Props) {
-  const cart = useSuspenseCart((state) => state.data);
-  const pending = useCart((state) => state.pending);
-  const revalidating = useCart((state) => state.revalidating);
-  const errors = useCart((state) => state.errors);
+export function CartContents({ page, onNavigate }: Props) {
+  const { data: cart, loading, pending, revalidating, errors } = useCart((state) => state);
   const lines = cart.lines.nodes;
 
   // 行に表示できないエラー（通信エラー、カート全体のエラー、既にない行のエラー）をまとめて表示する。
@@ -36,7 +35,7 @@ export function CartContents({ onNavigate }: Props) {
   ];
 
   // 行の変更が確定するまで、合計は直前の確定値を薄く表示する。
-  const isCostPending = Boolean(pending.cost || revalidating);
+  const isCostPending = Boolean(loading || pending.cost || revalidating);
 
   return (
     <div className={styles.contents}>
@@ -47,9 +46,8 @@ export function CartContents({ onNavigate }: Props) {
           ))}
         </div>
       )}
-      {/*{lines.length > 0 && ()}*/}
       {lines.length === 0 ? (
-        <p>カートに商品はありません。</p>
+        bannerMessages.length === 0 && <p role="status">{loading ? page.loading : page.empty}</p>
       ) : (
         <>
           {/* list-style: none による Safari のリスト認識の喪失を防ぐ。 */}
@@ -66,7 +64,7 @@ export function CartContents({ onNavigate }: Props) {
             <dd data-pending={isCostPending || undefined}>{formatPrice(cart.cost.subtotalAmount)}</dd>
           </dl>
 
-          {cart.checkoutUrl && (
+          {!loading && cart.checkoutUrl && (
             // Shopify のチェックアウトは別ドメインなので、通常のリンクで移動する。
             <a className={styles.checkout} href={cart.checkoutUrl}>
               購入手続き
@@ -78,7 +76,7 @@ export function CartContents({ onNavigate }: Props) {
   );
 }
 
-function Line({ line, onNavigate }: Props & { line: CartLine }) {
+function Line({ line, onNavigate }: { line: CartLine; onNavigate?: () => void }) {
   const { formProps, register } = useCartForm();
   const isPending = useCart((state) => state.pending.lines.has(line.id));
   const lineErrors = useCart((state) => state.errors.lines.get(line.id));

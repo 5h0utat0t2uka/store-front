@@ -12,7 +12,7 @@ import { useCartAnalytics } from "@shopify/hydrogen/react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useCart, useSuspenseCart } from "@/lib/shopify/cart";
+import { useCart } from "@/lib/shopify/cart";
 import { reportConsentError, setupConsent, useConsent } from "./consent";
 import { createPageVisits } from "./page-visits";
 
@@ -80,8 +80,10 @@ function CartChanges() {
 export function CartView({ popover = false }: { popover?: boolean }) {
   const { analytics } = useConsent();
   const visit = usePageVisit();
-  const cart = useSuspenseCart((state) => state.data);
-  const pending = useCart((state) => Boolean(state.revalidating || state.pending.cost || state.pending.note));
+  const cart = useCart((state) => state.data);
+  const pending = useCart((state) =>
+    Boolean(state.loading || state.revalidating || state.pending.cost || state.pending.note),
+  );
   const reportedPopover = useRef(false);
   useEffect(() => {
     if (!analytics) {
@@ -137,6 +139,7 @@ export function PageTracking() {
   const params = useSearchParams();
   const url = pageKey(pathname, params);
   const { analytics } = useConsent();
+  const cartLoading = useCart((state) => state.loading);
   useEffect(() => {
     if (!analytics) {
       pageVisits.setUrl(null);
@@ -147,7 +150,8 @@ export function PageTracking() {
       bus.publish(AnalyticsEvent.PAGE_VIEWED);
     }
   }, [analytics, url]);
-  return analytics ? <CartChanges /> : null;
+  // 初回取得した既存の商品を、新しく追加された商品として計測しない。
+  return analytics && !cartLoading ? <CartChanges /> : null;
 }
 
 type View =

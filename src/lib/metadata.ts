@@ -1,4 +1,7 @@
 import type { Metadata, ResolvingMetadata } from "next";
+import { POLICIES, type PolicyKey } from "@/constants";
+import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { getLocalizedHref } from "@/i18n/routing";
 
 type PageMetadata = {
   title: string;
@@ -7,11 +10,20 @@ type PageMetadata = {
   images?: NonNullable<Metadata["openGraph"]>["images"];
 };
 
+export async function getCanonicalUrl(path: string) {
+  return getLocalizedHref(path, await getLocale());
+}
+
+export async function createPolicyMetadata(key: PolicyKey): Promise<Metadata> {
+  const { policies } = await getDictionary();
+  return { title: policies[key], alternates: { canonical: await getCanonicalUrl(POLICIES[key]) } };
+}
+
 export async function createPageMetadata(
-  { title, description, url, images }: PageMetadata,
+  { title, description, url: path, images }: PageMetadata,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  const inherited = await parent;
+  const [inherited, url] = await Promise.all([parent, getCanonicalUrl(path)]);
   const pageDescription = description ?? inherited.description ?? undefined;
 
   return {
