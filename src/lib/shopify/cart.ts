@@ -3,6 +3,5 @@
 import { createCartComponents } from "@shopify/hydrogen/react";
 import type { cartHandlers } from "./cart-handlers";
 
-// カートの状態は Hydrogen のストアが持つ。追加・変更は即座に画面へ反映され、
-// サーバーの応答で確定するか、失敗した変更だけが取り消される。
-export const { CartProvider, useCart, useSuspenseCart, useCartForm } = createCartComponents<typeof cartHandlers>();
+// initialData を渡さず、ブラウザでのマウント時に Hydrogen が /api/cart を取得する。
+export const { CartProvider, useCart, useCartForm } = createCartComponents<typeof cartHandlers>();

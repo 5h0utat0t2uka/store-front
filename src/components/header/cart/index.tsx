@@ -1,19 +1,21 @@
 "use client";
 
-import { Suspense, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { CartContents } from "@/components/cart/contents";
 import { CartView } from "@/components/cookie/tracking";
-import Link from "@/i18n/link";
+import Link from "@/i18n";
+import type { Dictionary } from "@/i18n/dictionary";
 import { useCart } from "@/lib/shopify/cart";
 import styles from "./index.module.css";
 
-export function Cart() {
+export function Cart({ page }: { page: Dictionary["page"]["/cart"] }) {
   const popoverId = useId();
   const [open, setOpen] = useState(false);
   // const headingId = useId();
   const popoverRef = useRef<HTMLDivElement>(null);
   // 追加・変更の直後から、サーバーの確定を待たずに反映される。
   const quantity = useCart((state) => state.data.totalQuantity);
+  const loading = useCart((state) => state.loading);
 
   // 開閉・外側のクリック・Esc での閉じる動作は、popovertarget と popover 属性でブラウザが処理する。
   // ヘッダーはページを移動しても残るため、パネル内のリンクで移動するときは自分で閉じる。
@@ -23,7 +25,8 @@ export function Cart() {
     <>
       <button
         type="button"
-        aria-label={quantity > 0 ? `カート（${quantity}点）` : "カート"}
+        aria-busy={loading}
+        aria-label={loading ? "Loading Cart" : quantity > 0 ? `${quantity} items` : "Cart"}
         className={styles.cart}
         popoverTarget={popoverId}
       >
@@ -46,15 +49,11 @@ export function Cart() {
         popover="auto"
         onToggle={(event) => setOpen(event.newState === "open")}
         role="dialog"
-        // aria-labelledby={headingId}
         aria-label="カート"
         className={styles.popover}
       >
-        {/*<h2 id={headingId}>カート</h2>*/}
-        <Suspense fallback={null}>
-          {open && <CartView popover />}
-          <CartContents onNavigate={close} />
-        </Suspense>
+        {open && <CartView popover />}
+        <CartContents page={page} onNavigate={close} />
         <Link className={styles.link} href="/cart" onClick={close}>
           カートページを開く
         </Link>

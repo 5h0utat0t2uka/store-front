@@ -1,8 +1,8 @@
 import { createSectionHeading } from "@/app/[lang]/policies/_components/toc";
 import { ContentBody } from "@/components/content";
 import { POLICIES } from "@/constants";
+import Link from "@/i18n";
 import { getDictionary } from "@/i18n/dictionary";
-import Link from "@/i18n/link";
 
 export const toc = {
   // サイト共通

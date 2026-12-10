@@ -1,4 +1,4 @@
-import Link from "@/i18n/link";
+import Link from "@/i18n";
 import styles from "@/app/[lang]/not-found.module.css";
 
 export default function ProductNotFound() {

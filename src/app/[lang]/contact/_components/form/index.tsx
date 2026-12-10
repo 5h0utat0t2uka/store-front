@@ -2,8 +2,8 @@
 
 import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 import { PolicyConsent } from "@/components/form/policy-consent";
+import { useLocale } from "@/i18n";
 import type { Dictionary } from "@/i18n/dictionary";
-import { useLocale } from "@/i18n/link";
 import { getLocalizedHref } from "@/i18n/routing";
 import { limits } from "./fields";
 import { type ContactState, submitContact } from "./submit";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "@/i18n/link";
+import Link from "@/i18n";
 import styles from "./not-found.module.css";
 
 export const metadata: Metadata = {

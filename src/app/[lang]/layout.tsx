@@ -7,7 +7,6 @@ import "gen-interface-jp/600.css";
 import "@/styles/reset.css";
 import "@/styles/globals.css";
 
-import { CartRoot } from "@/components/cart/provider";
 import { CookieConsent } from "@/components/cookie";
 import { StorefrontScripts } from "@/components/cookie/scripts";
 import { PageTracking } from "@/components/cookie/tracking";
@@ -15,10 +14,10 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/menu";
 import { META, STORE_ENABLED } from "@/constants";
+import { LocaleProvider } from "@/i18n";
 import { LOCALES } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
-import { LocaleProvider } from "@/i18n/link";
-import { seedCart } from "@/lib/shopify/cart-server";
+import { CartProvider } from "@/lib/shopify/cart";
 
 // アプリ全体で、App Shell とリンクごとの先読みを静的な出力に限定する。
 // リクエストごとの内容は <Suspense> の内側に置き、遷移後にストリームで届ける。
@@ -85,12 +84,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             <CookieConsent cookie={cookie} cookiePolicyTitle={policies.cookie} />
             <Menu menu={menu} policies={policies} />
             {STORE_ENABLED ? (
-              <CartRoot cartData={seedCart()}>
+              <CartProvider>
                 <Suspense fallback={null}>
                   <PageTracking />
                 </Suspense>
                 {content}
-              </CartRoot>
+              </CartProvider>
             ) : (
               content
             )}

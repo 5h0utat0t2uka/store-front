@@ -5,7 +5,7 @@ import { Suspense } from "react";
 // import { UNASSIGNED_CATEGORY_LABEL } from "@/lib/shopify/product";
 import { ShopifyHtml } from "@/app/[lang]/(store)/_components/content";
 import { ProductGrid } from "@/components/card/grid";
-import Link from "@/i18n/link";
+import Link from "@/i18n";
 import { createPageMetadata } from "@/lib/metadata";
 import { getHomeProducts, getProductByHandle, getRelatedProducts, type ProductDetail } from "@/lib/shopify";
 import { getStoreHandleOrNotFound, getStoreStaticParams } from "@/lib/shopify/handle";
