@@ -8,6 +8,7 @@
   letter-spacing: -0.1ch;
   font-weight: 600;
   font-size: 1rem;
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
   svg {
     block-size: 1lh;
     inline-size: 1lh;

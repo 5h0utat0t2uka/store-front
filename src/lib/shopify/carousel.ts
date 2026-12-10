@@ -55,7 +55,7 @@ type CarouselSlide = {
 };
 
 export async function getHomeCarouselSlides(): Promise<CarouselSlide[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
 
   const storefront = createCatalogClient();

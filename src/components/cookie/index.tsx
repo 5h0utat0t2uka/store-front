@@ -96,7 +96,7 @@ export function CookieConsent({ cookie, cookiePolicyTitle }: Props) {
         onClose={() => setEdits({})}
       >
         <form method="dialog" onSubmit={() => saveChoice(selection)}>
-          <hgroup>
+          <header>
             <h2 id={`${settingsId}-title`} tabIndex={-1}>
               {cookie.settings}
             </h2>
@@ -107,7 +107,10 @@ export function CookieConsent({ cookie, cookiePolicyTitle }: Props) {
               </Link>
               からいつでも変更できます。
             </p>
-          </hgroup>
+            <p>
+              保存された設定内容は、関連するポリシーの内容に変更があった場合、あるいは1年間のいずれか短い期間有効です。
+            </p>
+          </header>
           <div className={styles.purposes}>
             <div className={styles.purpose}>
               <Checkbox
@@ -142,9 +145,9 @@ export function CookieConsent({ cookie, cookiePolicyTitle }: Props) {
               </div>
             ))}
           </div>
-          <p className={styles.note}>
+          {/*<p className={styles.note}>
             保存された設定内容は、関連するポリシーの内容に変更があった場合、あるいは1年間のいずれか短い期間有効です。
-          </p>
+          </p>*/}
           <div className={styles.sticky}>
             <div className={styles.actions}>
               <button type="button" {...{ commandfor: settingsId, command: "close" }}>
