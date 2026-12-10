@@ -7,6 +7,7 @@
   inline-size: min(100%, 85rem);
   margin-inline: auto;
   margin-block-end: calc(var(--space) * 6);
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
   .item {
     display: grid;
     aspect-ratio: 9 / 13;
@@ -191,6 +192,7 @@
           }
         }
         > .card {
+          container-type: inline-size;
           position: relative;
           display: flex;
           flex-direction: column;
@@ -218,13 +220,13 @@
             overflow-wrap: anywhere;
 
             > time {
-              font-size: var(--font-md);
+              font-size: min(4.2cqi, var(--font-md));
               font-variant-numeric: tabular-nums;
-              /*text-box: trim-both cap alphabetic;*/
               color: var(--secondary);
             }
             > .title {
-              font-size: var(--font-lg);
+              /*font-size: var(--font-lg);*/
+              font-size: min(6.5cqi, var(--font-lg));
               line-height: 1.4;
               > .link {
                 &:focus-visible {
@@ -239,7 +241,7 @@
                   &:hover,
                   &:focus-visible {
                     text-decoration: underline;
-                    text-underline-offset: 0.2em;
+                    /*text-underline-offset: 0.2em;*/
                   }
                 }
               }

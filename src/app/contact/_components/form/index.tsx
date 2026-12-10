@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useEffect, useRef } from "react";
+import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 import { PolicyConsent } from "@/components/form/policy-consent";
 import { limits } from "./fields";
 import { type ContactState, submitContact } from "./submit";
@@ -12,12 +12,26 @@ type Props = { children: ReactNode; privacyTitle: string; emailLabel: string };
 
 export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
   const [state, action, pending] = useActionState(submitContact, initialState, "/contact");
+  const [characterCount, setCharacterCount] = useState(() => (state.values?.body ?? "").replace(/\r\n?/g, "\n").length);
   const form = useRef<HTMLFormElement>(null);
   const requestId = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLTextAreaElement>(null);
+
   useEffect(() => {
-    if (state.status === "invalid") form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-    if (state.status === "accepted" && requestId.current) requestId.current.value = "";
+    if (body.current) {
+      setCharacterCount(body.current.textLength);
+    }
+    if (state.status === "invalid") {
+      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+    if (state.status === "accepted" && requestId.current) {
+      requestId.current.value = "";
+    }
   }, [state]);
+  // useEffect(() => {
+  //   if (state.status === "invalid") form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  //   if (state.status === "accepted" && requestId.current) requestId.current.value = "";
+  // }, [state]);
 
   return (
     <form
@@ -48,7 +62,6 @@ export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
           required
           readOnly={pending}
           maxLength={limits.email}
-          placeholder={`受信可能なメールアドレスを入力してください`}
           defaultValue={state.values?.email ?? ""}
           aria-invalid={state.errors?.email ? true : undefined}
           aria-describedby={state.errors?.email ? "contact-email-error" : undefined}
@@ -67,7 +80,6 @@ export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
           type="text"
           readOnly={pending}
           maxLength={limits.subject}
-          placeholder={`件名を${limits.subject}文字以内で入力してください`}
           defaultValue={state.values?.subject ?? ""}
           aria-invalid={state.errors?.subject ? true : undefined}
           aria-describedby={state.errors?.subject ? "contact-subject-error" : undefined}
@@ -81,22 +93,33 @@ export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
       <div className={styles.field}>
         <label htmlFor="contact-body">本文</label>
         <textarea
+          ref={body}
           id="contact-body"
           name="body"
           rows={7}
           required
           readOnly={pending}
           maxLength={limits.body}
-          placeholder={`問い合わせ内容を${limits.body}文字以内で入力してください`}
           defaultValue={state.values?.body ?? ""}
           aria-invalid={state.errors?.body ? true : undefined}
-          aria-describedby={state.errors?.body ? "contact-body-error" : undefined}
+          aria-describedby={state.errors?.body ? "contact-body-error contact-body-count" : "contact-body-count"}
+          onChange={(event) => setCharacterCount(event.currentTarget.textLength)}
         />
+        <p id="contact-body-count" className={styles.counter}>
+          <span className={characterCount > limits.body ? styles.error : undefined}>{characterCount}</span>
+          <span className={styles.limit}>{limits.body}</span>
+        </p>
         {state.errors?.body && (
           <p className={styles.fielderror} id="contact-body-error">
             {state.errors.body}
           </p>
         )}
+      </div>
+
+      <div className={styles.actions}>
+        <button type="submit" disabled={pending}>
+          {pending ? "送信中…" : "送信する"}
+        </button>
       </div>
       <PolicyConsent
         title={privacyTitle}
@@ -106,17 +129,13 @@ export function ContactForm({ children, privacyTitle, emailLabel }: Props) {
       >
         {children}
       </PolicyConsent>
-      <div className={styles.actions}>
-        <button type="submit" disabled={pending}>
-          {pending ? "送信中…" : "送信する"}
-        </button>
-        <div role="status" className={styles.status} data-status={state.status}>
-          {state.status === "accepted" && (
-            <p>お問い合わせを受け付けました。確認後3営業日以内に入力されたメールアドレス宛にご連絡します。</p>
-          )}
-          {state.status === "invalid" && <p>入力内容を確認してください。</p>}
-          {state.status === "error" && <p>受付を確認できませんでした。時間をおいてもう一度送信してください。</p>}
-        </div>
+
+      <div role="status" className={styles.status} data-status={state.status}>
+        {state.status === "accepted" && (
+          <p>お問い合わせを受け付けました。確認後3営業日以内に入力されたメールアドレス宛にご連絡します。</p>
+        )}
+        {state.status === "invalid" && <p>入力内容を確認してください。</p>}
+        {state.status === "error" && <p>受付を確認できませんでした。時間をおいてもう一度送信してください。</p>}
       </div>
     </form>
   );
