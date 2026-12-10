@@ -44,12 +44,12 @@
 }
 
 .dialog {
-  --dialog-backdrop-blur: 40px;
+  /*--dialog-backdrop-blur: 40px;*/
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
   margin: 0;
-  background: transparent;
+  background: var(--background);
   container-type: size;
 
   /* 閉じているときの display: none を上書きしないよう、開いているときだけ指定する。 */
@@ -127,7 +127,7 @@
       font-size: var(--font-sm);
       font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--font-basis) * 1rem);
     }
-    &:is(.social) {
+    /*&:is(.social) {
       gap: 1em;
       font-size: var(--font-sm);
       font-size: calc((14 + (16 - 14) * var(--fluid)) / var(--font-basis) * 1rem);
@@ -153,22 +153,34 @@
           }
         }
       }
-    }
+    }*/
     &:is(.lang) {
       flex-direction: row;
       place-content: start;
+      gap: 0;
       font-size: var(--font-md);
       @media (min-aspect-ratio: 0.8) {
         flex-direction: row;
         place-content: center;
       }
       li {
+        &:not(:last-child) {
+          &::after {
+            content: "・";
+            display: inline-block;
+            margin-inline: 0.5em;
+          }
+        }
         * {
-          text-transform: uppercase;
-          color: var(--secondary);
+          color: var(--primary);
         }
         a {
-          color: var(--primary);
+          color: var(--secondary);
+          @media (any-hover: hover) {
+            &:hover {
+              color: var(--primary);
+            }
+          }
         }
       }
     }

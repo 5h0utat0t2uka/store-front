@@ -2,7 +2,7 @@
 
 import type { Route } from "next";
 import NextLink, { type LinkProps as NextLinkProps } from "next/link";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, use, type ReactNode } from "react";
 import { DEFAULT_LOCALE, type Locale } from "./config";
 import { getLocalizedHref } from "./routing";
 
@@ -14,7 +14,7 @@ export function LocaleProvider({ lang, children }: { lang: Locale; children: Rea
 }
 
 export function useLocale() {
-  return useContext(LocaleContext);
+  return use(LocaleContext);
 }
 
 // 言語なしのパスも、Next.js が生成した /[lang]/... のルート型で検査する。

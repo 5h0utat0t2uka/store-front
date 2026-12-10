@@ -2,7 +2,7 @@
 
 import { type MouseEvent, useId, useRef, useState } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
-import { LEGAL_LINKS, MENU_LINKS, POLICIES, POLICY_LINKS, SOCIAL_LINKS } from "@/constants";
+import { LEGAL_LINKS, MENU_LINKS, POLICIES, POLICY_LINKS } from "@/constants";
 import Link, { useLocale } from "@/i18n";
 import { LOCALES } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
@@ -94,7 +94,7 @@ export function Menu({ menu, policies }: Props) {
             ))}
           </ul>
 
-          <ul className={styles.social}>
+          {/*<ul className={styles.social}>
             {SOCIAL_LINKS.map(({ name, href }) => (
               <li key={name}>
                 <Link href={href} target="_blank" rel="noreferrer">
@@ -102,21 +102,24 @@ export function Menu({ menu, policies }: Props) {
                 </Link>
               </li>
             ))}
-          </ul>
+          </ul>*/}
 
           {/* 言語変更時はドキュメントごと読み込み、beforeInteractive のスクリプトを初期化する。 */}
           <ul className={styles.lang} aria-label={currentLocale === "ja" ? "言語" : "Language"}>
-            {LOCALES.map((locale) => (
-              <li key={locale} lang={locale}>
-                {locale === currentLocale ? (
-                  <span aria-current="true">{locale}</span>
-                ) : (
-                  <a href={getLocalizedHref(currentHref, locale)} hrefLang={locale} onClick={switchLocale}>
-                    {locale}
-                  </a>
-                )}
-              </li>
-            ))}
+            {LOCALES.map((locale) => {
+              const label = locale === "ja" ? "日本語" : "English";
+              return (
+                <li key={locale} lang={locale}>
+                  {locale === currentLocale ? (
+                    <span aria-current="true">{label}</span>
+                  ) : (
+                    <a href={getLocalizedHref(currentHref, locale)} hrefLang={locale} onClick={switchLocale}>
+                      {label}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </nav>
       </LightDismissDialog>
