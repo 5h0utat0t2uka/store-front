@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "@/i18n";
+import Link from "@/i18n/client";
 
 type ItemLinkProps = {
   handle: string;

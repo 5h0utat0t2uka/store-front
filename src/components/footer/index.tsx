@@ -5,12 +5,13 @@ import { NewsletterForm } from "@/components/newsletter";
 // import { FluidSimulation } from "@/components/test/fluid-simulation";
 import { BayerDithering } from "@/components/test/bayer-dithering";
 import { LEGAL_LINKS, META, POLICIES, POLICY_LINKS, SOCIAL_LINKS, STORE_ENABLED } from "@/constants";
-import Link from "@/i18n";
-import { getDictionary } from "@/i18n/dictionary";
+import Link from "@/i18n/client";
+import { getLocale, getDictionary } from "@/i18n/server";
 import styles from "./index.module.css";
 
 export async function Footer() {
   const { policies } = await getDictionary();
+  const locale = await getLocale();
 
   return (
     <footer id="footer" className={styles.footer}>
@@ -26,7 +27,11 @@ export async function Footer() {
           <section>
             <hgroup>
               <h2>Subscribe to our newsletter</h2>
-              <p>新商品やセール・キャンペーン情報をお届けします。</p>
+              <p>
+                {locale === "ja"
+                  ? "新商品やセール・キャンペーン情報をお届けします。"
+                  : "Keep updated on new products, sales, and special campaigns."}
+              </p>
             </hgroup>
             <NewsletterForm />
           </section>

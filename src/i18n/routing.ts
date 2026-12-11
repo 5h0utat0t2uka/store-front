@@ -10,22 +10,26 @@ export function getLocaleFromPathname(pathname: string): Locale {
   return getLocalePrefix(pathname) ?? DEFAULT_LOCALE;
 }
 
-// 公開URLのうち、日本語のページだけを内部で /ja 配下に解決する。
-export function getPageRoute(pathname: string) {
+export function getPageRoute(pathname: string, preferredLocale?: string) {
+  const prefix = getLocalePrefix(pathname);
+  const pagePath = prefix ? pathname.slice(prefix.length + 1) || "/" : pathname;
   if (
-    /^\/(?:api|__shopify|_next|\.well-known|fonts|feature)(?:\/|$)/.test(pathname) ||
-    /^\/[^/]+\.[^/]+$/.test(pathname)
+    /^\/(?:api|__shopify|_next|\.well-known|fonts|feature)(?:\/|$)/.test(pagePath) ||
+    /^\/[^/]+\.[^/]+$/.test(pagePath)
   ) {
-    return null;
+    // /ja は従来どおり正規化する。API や静的ファイルには言語設定を適用しない。
+    if (prefix !== DEFAULT_LOCALE) return null;
+  } else if (isLocale(preferredLocale) && preferredLocale !== (prefix ?? DEFAULT_LOCALE)) {
+    const localized = getLocalizedHref(pathname, preferredLocale);
+    if (localized !== pathname) return { type: "redirect", status: 307, pathname: localized } as const;
   }
 
-  const prefix = getLocalePrefix(pathname);
   if (!prefix) {
     return { type: "rewrite", pathname: `/${DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}` } as const;
   }
   if (prefix === DEFAULT_LOCALE) {
     const canonical = getLocalizedHref(pathname, DEFAULT_LOCALE);
-    if (canonical !== pathname) return { type: "redirect", pathname: canonical } as const;
+    if (canonical !== pathname) return { type: "redirect", status: 308, pathname: canonical } as const;
   }
   return null;
 }

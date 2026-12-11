@@ -3,8 +3,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { Checkbox } from "@/components/form/checkbox";
 import { POLICIES } from "@/constants";
-import Link from "@/i18n";
-import type { Dictionary } from "@/i18n/dictionary";
+import Link from "@/i18n/client";
+import type { Dictionary } from "@/i18n/server";
 import { ALL_OPTIONAL, COOKIE_PURPOSES, type CookieChoice, ESSENTIAL_ONLY } from "@/lib/cookie-consent";
 import { observeChoices, saveChoice, useConsent } from "./consent";
 import styles from "./index.module.css";
@@ -12,7 +12,7 @@ import styles from "./index.module.css";
 const settingsId = "storefront-cookie-settings";
 const descriptions = {
   analytics: "閲覧したページや商品など、サイトの利用状況を分析して改善に役立てるためのCookieです。",
-  preferences: "表示に関する設定などを記憶し、コンテンツを最適化するためのCookieです。",
+  preferences: "選択した言語など、表示に関する設定などを記憶してコンテンツを最適化するためのCookieです。",
   marketing: "広告の効果測定や、興味・関心に応じた広告表示のためのCookieです。",
 };
 

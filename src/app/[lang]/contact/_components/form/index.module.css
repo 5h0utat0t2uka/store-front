@@ -23,7 +23,6 @@
     &:has(:required) {
       > label {
         &::before {
-          content: "必須";
           color: var(--red);
           background: color-mix(in oklab, var(--red) 10%, transparent);
         }
@@ -31,7 +30,7 @@
     }
     > label {
       &::before {
-        content: "任意";
+        content: attr(data-required);
         color: var(--secondary);
         background: color-mix(in oklab, var(--secondary) 10%, transparent);
         padding: 0.5rem;

@@ -15,9 +15,23 @@ test("日本語ページだけを内部で書き換え、明示された /ja は
   for (const path of ["/", "/about", "/english", "/features", "/products/a.b", "/pages/%E4%BE%8B"]) {
     const suffix = path === "/" ? "" : path;
     assert.deepEqual(getPageRoute(path), { type: "rewrite", pathname: `/ja${suffix}` });
-    assert.deepEqual(getPageRoute(`/ja${suffix}`), { type: "redirect", pathname: path });
+    assert.deepEqual(getPageRoute(`/ja${suffix}`), { type: "redirect", status: 308, pathname: path });
     assert.equal(getPageRoute(`/en${suffix}`), null);
   }
+});
+
+test("保存した言語と異なるページだけを、対応する公開URLに一時転送する", () => {
+  for (const path of ["/", "/about", "/cart", "/contact", "/products/a.b", "/policies/privacy-policy"]) {
+    const english = getLocalizedHref(path, "en");
+    assert.deepEqual(getPageRoute(path, "en"), { type: "redirect", status: 307, pathname: english });
+    assert.deepEqual(getPageRoute(english, "ja"), { type: "redirect", status: 307, pathname: path });
+    assert.equal(getPageRoute(english, "en"), null);
+    assert.deepEqual(getPageRoute(path, "ja"), getPageRoute(path));
+    assert.deepEqual(getPageRoute(path, "invalid"), getPageRoute(path));
+  }
+  assert.deepEqual(getPageRoute("/ja/about", "en"), { type: "redirect", status: 307, pathname: "/en/about" });
+  assert.deepEqual(getPageRoute("/ja/about", "ja"), getPageRoute("/ja/about"));
+  assert.equal(getPageRoute("/en//example.com", "ja"), null);
 });
 
 test("API・計測・Next.js内部パス・静的ファイルには言語を付けない", () => {
@@ -33,6 +47,8 @@ test("API・計測・Next.js内部パス・静的ファイルには言語を付�
     "/feature/f1.webp",
   ]) {
     assert.equal(getPageRoute(path), null);
+    assert.equal(getPageRoute(path, "en"), null);
+    assert.equal(getPageRoute(`/en${path}`, "ja"), null);
   }
 });
 

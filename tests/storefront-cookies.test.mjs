@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { saveChoice, savePreferredLocale } from "../src/components/cookie/consent.ts";
 import { CONSENT_VERSION } from "../src/constants.ts";
-import { COOKIE_CHOICE, encodeCookieChoice, ESSENTIAL_ONLY, readCookieChoice } from "../src/lib/cookie-consent.ts";
+import {
+  COOKIE_CHOICE,
+  encodeCookieChoice,
+  ESSENTIAL_ONLY,
+  LANG_COOKIE,
+  readCookieChoice,
+} from "../src/lib/cookie-consent.ts";
 import { getShopifyCookieHeader, restrictShopifyCookies } from "../src/lib/shopify/storefront-cookies.ts";
 
 test("バージョンのない選択は v1 の間だけ引き継ぐ", () => {
@@ -50,6 +57,7 @@ test("無効な版の回答が残っていても、Shopifyには必須Cookieだ�
 test("任意の3用途を独立して保存し、対応するShopify Cookieだけを双方向で通す", () => {
   const cookies = [
     "cart=id",
+    "lang=en",
     "_shopify_cmp=cmp",
     "_tracking_consent=legacy",
     "_shopify_analytics=a",
@@ -76,4 +84,41 @@ test("任意の3用途を独立して保存し、対応するShopify Cookieだ�
       }
     }
   }
+});
+
+test("言語は有効なパーソナライズ同意のある選択時に保存し、撤回時に削除する", (t) => {
+  let consentCookie = "";
+  const writes = [];
+  globalThis.document = {
+    get cookie() {
+      return consentCookie;
+    },
+    set cookie(value) {
+      if (value.startsWith(`${COOKIE_CHOICE}=`)) consentCookie = value.split(";", 1)[0];
+      else writes.push(value);
+    },
+  };
+  globalThis.location = new URL("https://example.test");
+  t.after(() => {
+    delete globalThis.document;
+    delete globalThis.location;
+  });
+
+  for (const record of ["", "v0:preferences", encodeCookieChoice(ESSENTIAL_ONLY)]) {
+    consentCookie = record && `${COOKIE_CHOICE}=${record}`;
+    savePreferredLocale("en");
+  }
+  assert.deepEqual(writes, []);
+
+  const analyticsOnly = { ...ESSENTIAL_ONLY, analytics: true };
+  saveChoice({ ...analyticsOnly, preferences: true });
+  savePreferredLocale("en");
+  savePreferredLocale("ja");
+  assert.deepEqual(
+    writes.map((value) => value.split(";", 1)[0]),
+    [`${LANG_COOKIE}=en`, `${LANG_COOKIE}=ja`],
+  );
+  saveChoice(analyticsOnly);
+  savePreferredLocale("en");
+  assert.match(writes.at(-1), /^lang=; Path=\/; Max-Age=0;/);
 });

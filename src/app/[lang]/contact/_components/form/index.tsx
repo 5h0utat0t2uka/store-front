@@ -2,8 +2,7 @@
 
 import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 import { PolicyConsent } from "@/components/form/policy-consent";
-import { useLocale } from "@/i18n";
-import type { Dictionary } from "@/i18n/dictionary";
+import { useLocale } from "@/i18n/client";
 import { getLocalizedHref } from "@/i18n/routing";
 import { limits } from "./fields";
 import { type ContactState, submitContact } from "./submit";
@@ -11,9 +10,14 @@ import styles from "./index.module.css";
 
 const initialState: ContactState = { status: "idle" };
 
-type Props = { children: ReactNode; privacyTitle: string; form: Dictionary["common"]["form"] };
+// type Props = { children: ReactNode; privacyTitle: string; form: Dictionary["common"]["form"] };
+type Props = { children: ReactNode };
 
-export function ContactForm({ children, privacyTitle, form: labels }: Props) {
+export function ContactForm({
+  children,
+  // privacyTitle,
+  // form: labels
+}: Props) {
   const locale = useLocale();
   const [state, action, pending] = useActionState(submitContact, initialState, getLocalizedHref("/contact", locale));
   const [characterCount, setCharacterCount] = useState(() => (state.values?.body ?? "").replace(/\r\n?/g, "\n").length);
@@ -41,7 +45,7 @@ export function ContactForm({ children, privacyTitle, form: labels }: Props) {
     <form
       ref={form}
       className={styles.form}
-      aria-labelledby="contact-heading"
+      // aria-labelledby="contact-heading"
       action={action}
       onSubmit={() => {
         if (requestId.current && !requestId.current.value && window.isSecureContext) {
@@ -57,7 +61,9 @@ export function ContactForm({ children, privacyTitle, form: labels }: Props) {
         <input id="contact-website" type="text" name="website" autoComplete="off" tabIndex={-1} />
       </div>
       <div className={styles.field}>
-        <label htmlFor="contact-email">{labels.email}</label>
+        <label htmlFor="contact-email" data-required={locale === "ja" ? "必須" : "Required"}>
+          {locale === "ja" ? "メールアドレス" : "Email"}
+        </label>
         <input
           id="contact-email"
           name="email"
@@ -67,17 +73,21 @@ export function ContactForm({ children, privacyTitle, form: labels }: Props) {
           readOnly={pending}
           maxLength={limits.email}
           defaultValue={state.values?.email ?? ""}
-          aria-invalid={state.errors?.email ? true : undefined}
+          aria-invalid={state.errors?.email}
           aria-describedby={state.errors?.email ? "contact-email-error" : undefined}
         />
         {state.errors?.email && (
           <p className={styles.fielderror} id="contact-email-error">
-            {state.errors.email}
+            {locale === "ja"
+              ? "返信先のメールアドレスを正しい形式で入力してください。"
+              : "Enter a valid reply-to email address."}
           </p>
         )}
       </div>
       <div className={styles.field}>
-        <label htmlFor="contact-subject">件名</label>
+        <label htmlFor="contact-subject" data-required={locale === "ja" ? "任意" : "Optional"}>
+          {locale === "ja" ? "件名" : "Subject"}
+        </label>
         <input
           id="contact-subject"
           name="subject"
@@ -85,17 +95,21 @@ export function ContactForm({ children, privacyTitle, form: labels }: Props) {
           readOnly={pending}
           maxLength={limits.subject}
           defaultValue={state.values?.subject ?? ""}
-          aria-invalid={state.errors?.subject ? true : undefined}
+          aria-invalid={state.errors?.subject}
           aria-describedby={state.errors?.subject ? "contact-subject-error" : undefined}
         />
         {state.errors?.subject && (
           <p className={styles.fielderror} id="contact-subject-error">
-            {state.errors.subject}
+            {locale === "ja"
+              ? `件名は${limits.subject}文字以内の1行で入力してください。`
+              : `Enter the subject on one line using ${limits.subject} characters or fewer.`}
           </p>
         )}
       </div>
       <div className={styles.field}>
-        <label htmlFor="contact-body">本文</label>
+        <label htmlFor="contact-body" data-required={locale === "ja" ? "必須" : "Required"}>
+          {locale === "ja" ? "本文" : "Body"}
+        </label>
         <textarea
           ref={body}
           id="contact-body"
@@ -105,7 +119,7 @@ export function ContactForm({ children, privacyTitle, form: labels }: Props) {
           readOnly={pending}
           maxLength={limits.body}
           defaultValue={state.values?.body ?? ""}
-          aria-invalid={state.errors?.body ? true : undefined}
+          aria-invalid={state.errors?.body}
           aria-describedby={state.errors?.body ? "contact-body-error contact-body-count" : "contact-body-count"}
           onChange={(event) => setCharacterCount(event.currentTarget.textLength)}
         />
@@ -115,31 +129,50 @@ export function ContactForm({ children, privacyTitle, form: labels }: Props) {
         </p>
         {state.errors?.body && (
           <p className={styles.fielderror} id="contact-body-error">
-            {state.errors.body}
+            {locale === "ja"
+              ? `本文は${limits.body}文字以内で入力してください。`
+              : `Enter a message of ${limits.body} characters or fewer.`}
           </p>
         )}
       </div>
 
       <div className={styles.actions}>
         <button type="submit" disabled={pending}>
-          {pending ? "送信中…" : "送信する"}
+          {locale === "ja" ? (pending ? "送信中 …" : "送信する") : pending ? "Sending" : "Send"}
         </button>
       </div>
       <PolicyConsent
-        title={privacyTitle}
         className={styles.consent}
         defaultChecked={state.values?.consent}
-        error={state.errors?.consent ? labels.consentRequired : undefined}
+        error={
+          state.errors?.consent
+            ? locale === "ja"
+              ? "プライバシーポリシーへの同意が必要です。"
+              : "Please agree to Privacy Policy."
+            : undefined
+        }
       >
         {children}
       </PolicyConsent>
 
       <div role="status" className={styles.status} data-status={state.status}>
         {state.status === "accepted" && (
-          <p>お問い合わせを受け付けました。確認後3営業日以内に入力されたメールアドレス宛にご連絡します。</p>
+          <p>
+            {locale === "ja"
+              ? "お問い合わせを受け付けました。確認後3営業日以内に入力されたメールアドレス宛にご連絡します。"
+              : "We have received your inquiry. We will contact you at the email address you provided within three business days."}
+          </p>
         )}
-        {state.status === "invalid" && <p>入力内容を確認してください。</p>}
-        {state.status === "error" && <p>受付を確認できませんでした。時間をおいてもう一度送信してください。</p>}
+        {state.status === "invalid" && (
+          <p>{locale === "ja" ? "入力内容を確認してください。" : "Please check the entered information."}</p>
+        )}
+        {state.status === "error" && (
+          <p>
+            {locale === "ja"
+              ? "受付を確認できませんでした。時間をおいてもう一度送信してください。"
+              : "Your submission could not be processed. Please wait a while and try sending it again."}
+          </p>
+        )}
       </div>
     </form>
   );

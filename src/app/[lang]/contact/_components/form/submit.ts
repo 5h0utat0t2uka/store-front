@@ -9,7 +9,7 @@ type ContactValues = ContactFields & { consent: boolean };
 export type ContactState = {
   status: "idle" | "invalid" | "error" | "accepted";
   values?: ContactValues;
-  errors?: Partial<Record<keyof ContactFields, string>> & { consent?: true };
+  errors?: Partial<Record<keyof ContactValues, true>>;
   requestId?: string;
 };
 
@@ -60,11 +60,9 @@ export async function submitContact(_previous: ContactState, formData: FormData)
   const body = readText(formData, "body").replace(/\r\n?/g, "\n");
   const consent = formData.get("consent") === "agreed";
   const errors: NonNullable<ContactState["errors"]> = {};
-  if (!isValidEmail(email)) errors.email = "返信先のメールアドレスを正しい形式で入力してください。";
-  if (subject.length > limits.subject || /[\r\n]/.test(subject)) {
-    errors.subject = `件名は${limits.subject}文字以内の1行で入力してください。`;
-  }
-  if (!body || body.length > limits.body) errors.body = `本文は${limits.body}文字以内で入力してください。`;
+  if (!isValidEmail(email)) errors.email = true;
+  if (subject.length > limits.subject || /[\r\n]/.test(subject)) errors.subject = true;
+  if (!body || body.length > limits.body) errors.body = true;
   if (!consent) errors.consent = true;
   const values = {
     email: email.slice(0, limits.email),

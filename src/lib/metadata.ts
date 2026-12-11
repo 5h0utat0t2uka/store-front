@@ -1,37 +1,31 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { POLICIES, type PolicyKey } from "@/constants";
-import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { getLocalizedHref } from "@/i18n/routing";
+import { getLocale } from "@/i18n/server";
 
 type PageMetadata = {
   title: string;
   description?: string;
   url: string;
   images?: NonNullable<Metadata["openGraph"]>["images"];
+  robots?: Metadata["robots"];
 };
 
-export async function getCanonicalUrl(path: string) {
-  return getLocalizedHref(path, await getLocale());
-}
-
-export async function createPolicyMetadata(key: PolicyKey): Promise<Metadata> {
-  const { policies } = await getDictionary();
-  return { title: policies[key], alternates: { canonical: await getCanonicalUrl(POLICIES[key]) } };
-}
-
 export async function createPageMetadata(
-  { title, description, url: path, images }: PageMetadata,
+  { title, description, url: path, images, ...options }: PageMetadata,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  const [inherited, url] = await Promise.all([parent, getCanonicalUrl(path)]);
+  const [inherited, locale] = await Promise.all([parent, getLocale()]);
+  const url = getLocalizedHref(path, locale);
   const pageDescription = description ?? inherited.description ?? undefined;
 
   return {
+    ...options,
     title,
     description: pageDescription,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
+      siteName: inherited.openGraph?.siteName,
       title,
       description: pageDescription,
       url,

@@ -10,6 +10,11 @@
 !.yarn/releases
 !.yarn/versions
 
+# Generated skill links; keep project-authored skill directories and pnpm's ignore file.
+/.agents/skills/*
+!/.agents/skills/*/
+!/.agents/skills/.gitignore
+
 # testing
 /coverage
 

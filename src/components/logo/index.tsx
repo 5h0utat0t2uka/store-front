@@ -1,5 +1,5 @@
 import { META } from "@/constants";
-import Link from "@/i18n";
+import Link from "@/i18n/client";
 import { cx } from "@/utils/class";
 import styles from "./index.module.css";
 

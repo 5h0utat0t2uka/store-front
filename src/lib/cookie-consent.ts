@@ -2,10 +2,11 @@ import { CONSENT_VERSION } from "../constants.ts";
 
 // 自サイトで保存するCookieの選択記録。
 export const COOKIE_CHOICE = "cookie_choice";
+export const LANG_COOKIE = "lang";
 export const COOKIE_PURPOSES = ["analytics", "preferences", "marketing"] as const;
-export type CookieChoice = Readonly<Record<(typeof COOKIE_PURPOSES)[number], boolean>>;
 export const ESSENTIAL_ONLY: CookieChoice = { analytics: false, preferences: false, marketing: false };
 export const ALL_OPTIONAL: CookieChoice = { analytics: true, preferences: true, marketing: true };
+export type CookieChoice = Readonly<Record<(typeof COOKIE_PURPOSES)[number], boolean>>;
 
 function encodePurposes(choice: CookieChoice) {
   return COOKIE_PURPOSES.filter((purpose) => choice[purpose]).join(".") || "essential-only";

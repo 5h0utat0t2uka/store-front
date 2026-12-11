@@ -3,7 +3,7 @@ import { createSectionHeading } from "@/app/[lang]/policies/_components/toc";
 import { ContentBody } from "@/components/content";
 import { CookieSettingsButton } from "@/components/cookie";
 import { META } from "@/constants";
-import { getDictionary } from "@/i18n/dictionary";
+import { getDictionary } from "@/i18n/server";
 import { COOKIE_PURPOSES } from "@/lib/cookie-consent";
 import styles from "./content.module.css";
 

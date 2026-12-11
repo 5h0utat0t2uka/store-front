@@ -1,13 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { Locale } from "@/i18n/config";
 import {
   COOKIE_CHOICE,
   COOKIE_PURPOSES,
   type CookieChoice,
   encodeCookieChoice,
+  LANG_COOKIE,
   readCookieChoice,
-} from "@/lib/cookie-consent";
+} from "../../lib/cookie-consent.ts";
 
 type Consent = { choiceLoaded: boolean; choice: CookieChoice | null; analytics: boolean; failed: boolean };
 
@@ -43,16 +45,21 @@ function sameChoice(a: CookieChoice | null, b: CookieChoice | null) {
   return COOKIE_PURPOSES.every((purpose) => a?.[purpose] === b?.[purpose]);
 }
 
-function persistChoice(choice: CookieChoice) {
+function writeCookie(name: typeof COOKIE_CHOICE | typeof LANG_COOKIE, value: string | null) {
   try {
     const secure = location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${COOKIE_CHOICE}=${encodeCookieChoice(choice)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    document.cookie = `${name}=${value ?? ""}; Path=/; Max-Age=${value === null ? 0 : 31536000}; SameSite=Lax${secure}`;
   } catch {
-    // 保存できなければ applyChoice で同期エラーとして扱う。
+    // Cookie が利用できなくても、ナビゲーションや同意の撤回を続ける。
   }
 }
 
+export function savePreferredLocale(locale: Locale) {
+  if (restoreChoice()?.preferences) writeCookie(LANG_COOKIE, locale);
+}
+
 function applyChoice(choice: CookieChoice | null) {
+  if (!choice?.preferences) writeCookie(LANG_COOKIE, null);
   // 他の用途だけを変更したときは、同じページの閲覧を二重に計測しない。
   const keepAnalytics = state.analytics && choice?.analytics === true && restoreChoice()?.analytics === true;
   const next: Consent = { choiceLoaded: true, choice, analytics: keepAnalytics, failed: unavailable };
@@ -105,7 +112,7 @@ function applyChoice(choice: CookieChoice | null) {
 // この値は利用者が選択したときだけ保存する。未選択を拒否として Shopify に記録しない。
 export function saveChoice(choice: CookieChoice) {
   choiceToWrite = choice;
-  persistChoice(choice);
+  writeCookie(COOKIE_CHOICE, encodeCookieChoice(choice));
   applyChoice(choice);
   channel?.postMessage("changed");
 }
@@ -151,7 +158,7 @@ export function setupConsent(): Promise<void> {
       marketing: choice.marketing && recorded.marketing !== "no",
     };
     if (sameChoice(choice, revised)) return;
-    persistChoice(revised);
+    writeCookie(COOKIE_CHOICE, encodeCookieChoice(revised));
     applyChoice(revised);
     channel?.postMessage("synced");
   });

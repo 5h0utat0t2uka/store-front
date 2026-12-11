@@ -87,8 +87,8 @@ html {
 body {
   color: var(--primary);
   background: var(--background);
-  /*font-family: "Gen Interface JP", sans-serif;*/
-  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+  font-family: "Gen Interface JP", sans-serif;
+  /*font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;*/
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -103,8 +103,8 @@ body {
   );
   --font-xs: calc((10 + (12 - 10) * var(--fluid)) / var(--font-basis) * 1rem);
   --font-sm: calc((13 + (14 - 13) * var(--fluid)) / var(--font-basis) * 1rem);
-  --font-md: calc((16 + (17 - 16) * var(--fluid)) / var(--font-basis) * 1rem);
-  /*--font-md: calc((16 + (18 - 16) * var(--fluid)) / var(--font-basis) * 1rem);*/
+  /*--font-md: calc((16 + (17 - 16) * var(--fluid)) / var(--font-basis) * 1rem);*/
+  --font-md: calc((16 + (18 - 16) * var(--fluid)) / var(--font-basis) * 1rem);
   --font-lg: calc((22 + (28 - 22) * var(--fluid)) / var(--font-basis) * 1rem);
   --font-xl: calc((34 + (44 - 34) * var(--fluid)) / var(--font-basis) * 1rem);
 
