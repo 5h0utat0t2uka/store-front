@@ -174,7 +174,7 @@
         * {
           color: var(--primary);
         }
-        a {
+        a:not([aria-current]) {
           color: var(--secondary);
           @media (any-hover: hover) {
             &:hover {

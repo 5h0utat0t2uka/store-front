@@ -3,8 +3,8 @@
 import { useId, useRef, useState } from "react";
 import { CartContents } from "@/components/cart/contents";
 import { CartView } from "@/components/cookie/tracking";
-import Link from "@/i18n";
-import type { Dictionary } from "@/i18n/dictionary";
+import Link from "@/i18n/client";
+import type { Dictionary } from "@/i18n/server";
 import { useCart } from "@/lib/shopify/cart";
 import styles from "./index.module.css";
 

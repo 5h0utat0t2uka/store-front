@@ -5,11 +5,6 @@ export default {
     description: "HydrogenとNext.jsで構築したShopifyのヘッドレスストアフロントです。",
   },
   menu: {
-    button: "Menu",
-    label: {
-      open: "メニューを開く",
-      close: "メニューを閉じる",
-    },
     navigation: {
       home: "Home",
       products: "Products",
@@ -26,10 +21,10 @@ export default {
     marketing: "マーケティング",
   },
   common: {
-    form: {
-      email: "メールアドレス",
-      consentRequired: "プライバシーポリシーへの同意が必要です。",
-    },
+    // form: {
+    //   email: "メールアドレス",
+    //   consentRequired: "プライバシーポリシーへの同意が必要です。",
+    // },
     pagination: {
       prev: "前のページ",
       next: "次のページ",
@@ -64,7 +59,7 @@ export default {
     },
     "/contact": {
       title: "お問い合わせ",
-      subtitle: "お問い合わせいただいた内容は、確認後3営業日以内に入力されたメールアドレス宛に返信します。",
+      // subtitle: "お問い合わせいただいた内容は、確認後3営業日以内に入力されたメールアドレス宛に返信します。",
     },
   } satisfies Record<`/${string}`, Record<string, string>>,
   policies: {

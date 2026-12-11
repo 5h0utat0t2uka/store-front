@@ -2,8 +2,8 @@
 
 import { useId } from "react";
 import { ShopifyImage } from "@/components/image/shopify";
-import Link from "@/i18n";
-import type { Dictionary } from "@/i18n/dictionary";
+import Link from "@/i18n/client";
+import type { Dictionary } from "@/i18n/server";
 import { useCart, useCartForm } from "@/lib/shopify/cart";
 import type { CartLine } from "@/lib/shopify/cart-handlers";
 import { formatPrice } from "@/lib/shopify/money";

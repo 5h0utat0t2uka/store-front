@@ -5,11 +5,6 @@ export default {
     description: "This is a headless Shopify storefront built with Hydrogen and Next.js.",
   },
   menu: {
-    button: "Menu",
-    label: {
-      open: "Open menu",
-      close: "Close menu",
-    },
     navigation: {
       home: "Home",
       products: "Products",
@@ -26,10 +21,10 @@ export default {
     marketing: "Marketing",
   },
   common: {
-    form: {
-      email: "Email",
-      consentRequired: "Please agree to the Privacy Policy.",
-    },
+    // form: {
+    //   email: "Email",
+    //   consentRequired: "Please agree to the Privacy Policy.",
+    // },
     pagination: {
       prev: "Previous Page",
       next: "Next Page",
@@ -64,7 +59,7 @@ export default {
     },
     "/contact": {
       title: "Contact",
-      subtitle: "We will respond to your inquiry within 3 business days after confirming the content of your inquiry.",
+      // subtitle: "We will respond to your inquiry within 3 business days after confirming the content of your inquiry.",
     },
   },
   policies: {

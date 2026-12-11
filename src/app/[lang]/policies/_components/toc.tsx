@@ -1,3 +1,4 @@
+import { getLocale } from "@/i18n/server";
 import styles from "./toc.module.css";
 
 export type Toc<Id extends string = string> = Readonly<Record<Id, string>>;
@@ -12,11 +13,13 @@ export function createSectionHeading<Id extends string>(toc: Toc<Id>, { withId =
   };
 }
 
-export function TableOfContents({ toc }: { toc: Toc }) {
+export async function TableOfContents({ toc }: { toc: Toc }) {
+  const locale = await getLocale();
+  const label = locale === "ja" ? "目次" : "Table of contents";
   return (
-    <nav className={styles.nav} aria-label="目次">
+    <nav className={styles.nav} aria-label={label}>
       <details open>
-        <summary>目次</summary>
+        <summary>{label}</summary>
         <ul role="list">
           {Object.entries(toc).map(([id, text]) => (
             <li key={id}>

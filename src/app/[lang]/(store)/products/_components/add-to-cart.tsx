@@ -6,7 +6,7 @@ import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useSyncExternalStore, useTransition } from "react";
 import { ResourceView } from "@/components/cookie/tracking";
-import Link, { useLocale } from "@/i18n";
+import Link, { useLocale } from "@/i18n/client";
 import { getLocalizedHref } from "@/i18n/routing";
 import type { ProductDetail } from "@/lib/shopify";
 import { formatPrice, formatPriceRange } from "@/lib/shopify/money";

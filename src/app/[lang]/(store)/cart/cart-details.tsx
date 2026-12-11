@@ -2,7 +2,7 @@
 
 import { CartContents } from "@/components/cart/contents";
 import { CartView } from "@/components/cookie/tracking";
-import type { Dictionary } from "@/i18n/dictionary";
+import type { Dictionary } from "@/i18n/server";
 import { useCart } from "@/lib/shopify/cart";
 import styles from "./page.module.css";
 

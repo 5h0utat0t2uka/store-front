@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/card/grid";
 import { CarouselTrack } from "@/components/carousel/track";
 import { ShopifyImage } from "@/components/image/shopify";
 import { STORE_ENABLED } from "@/constants";
-import Link from "@/i18n";
-import { getDictionary } from "@/i18n/dictionary";
-import { getCanonicalUrl } from "@/lib/metadata";
+import Link from "@/i18n/client";
+import { getDictionary } from "@/i18n/server";
+import { createPageMetadata } from "@/lib/metadata";
 import { getHomeProducts } from "@/lib/shopify";
 import { getHomeCarouselSlides } from "@/lib/shopify/carousel";
 import { getInformationEntries } from "@/lib/shopify/information";
@@ -16,10 +16,9 @@ import styles from "./page.module.css";
 
 const pathname = "/";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(_props: PageProps<"/[lang]">, parent: ResolvingMetadata): Promise<Metadata> {
   const { page } = await getDictionary();
-  // canonical はレイアウトに置くと未指定の子ページへ継承されるため、ページごとに指定する。
-  return { title: page[pathname].title, alternates: { canonical: await getCanonicalUrl(pathname) } };
+  return createPageMetadata({ title: page[pathname].title, url: pathname }, parent);
 }
 
 async function Carousel() {

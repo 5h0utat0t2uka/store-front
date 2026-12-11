@@ -1,6 +1,6 @@
 import { Logo } from "@/components/logo";
 import { STORE_ENABLED } from "@/constants";
-import { getDictionary } from "@/i18n/dictionary";
+import { getDictionary } from "@/i18n/server";
 import { Cart } from "./cart";
 import { Search } from "./search";
 import styles from "./index.module.css";

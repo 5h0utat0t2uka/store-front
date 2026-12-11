@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { ShopifyHtml } from "@/app/[lang]/(store)/_components/content";
 import { Content } from "@/components/content";
-import { getCanonicalUrl } from "@/lib/metadata";
+import { createPageMetadata } from "@/lib/metadata";
 import { getPageByHandle, getPageHandles } from "@/lib/shopify";
 import { getStoreHandleOrNotFound, getStoreStaticParams } from "@/lib/shopify/handle";
 
@@ -20,14 +20,14 @@ async function getPage(params: PageProps<"/[lang]/pages/[handle]">["params"]) {
   return page;
 }
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/pages/[handle]">): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: PageProps<"/[lang]/pages/[handle]">,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const page = await getPage(params);
-
-  return {
-    title: page.seo?.title?.trim() || page.title,
-    description: page.seo?.description?.trim() || page.bodySummary.trim().slice(0, 160) || undefined,
-    alternates: { canonical: await getCanonicalUrl(`/pages/${encodeURIComponent(page.handle)}`) },
-  };
+  const title = page.seo?.title?.trim() || page.title;
+  const description = page.seo?.description?.trim() || page.bodySummary.trim().slice(0, 160) || undefined;
+  return createPageMetadata({ title, description, url: `/pages/${encodeURIComponent(page.handle)}` }, parent);
 }
 
 export default async function ContentPage({ params }: PageProps<"/[lang]/pages/[handle]">) {

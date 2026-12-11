@@ -3,7 +3,7 @@ import { handleShopifyRoutes } from "@shopify/hydrogen";
 import { type NextRequest, NextResponse, type ProxyConfig } from "next/server";
 import { META, STORE_ENABLED } from "@/constants";
 import { getPageRoute } from "@/i18n/routing";
-import { readCookieChoice } from "@/lib/cookie-consent";
+import { LANG_COOKIE, readCookieChoice } from "@/lib/cookie-consent";
 import { cartHandlers } from "@/lib/shopify/cart-handlers";
 import { createBuyerClient, createBuyerRequestContext } from "@/lib/shopify/client";
 import { searchHandlers } from "@/lib/shopify/search-handlers";
@@ -29,13 +29,19 @@ function readCredentials(request: NextRequest): string | null {
   return Buffer.from(encoded, "base64").toString("utf8");
 }
 
-function routePage(request: NextRequest, headers: Headers) {
-  const route = getPageRoute(request.nextUrl.pathname);
+function routePage(request: NextRequest, headers: Headers, choice = readCookieChoice(request.headers.get("cookie"))) {
+  const isNavigation = request.method === "GET" || request.method === "HEAD";
+  const preferredLocale = isNavigation && choice?.preferences ? request.cookies.get(LANG_COOKIE)?.value : undefined;
+  const route = getPageRoute(request.nextUrl.pathname, preferredLocale);
   if (!route) return NextResponse.next({ request: { headers } });
 
   const url = request.nextUrl.clone();
   url.pathname = route.pathname;
-  if (route.type === "redirect") return NextResponse.redirect(url, 308);
+  if (route.type === "redirect") {
+    const response = NextResponse.redirect(url, route.status);
+    if (route.status === 307) response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
   return NextResponse.rewrite(url, { request: { headers } });
 }
 
@@ -58,7 +64,7 @@ function handleStorefront(request: NextRequest) {
   // Next.js 自身には元の Cookie を引き継ぐ。Shopify への転送時だけ絞り込む。
   const headers = requestContext.getForwardedRequestHeaders();
   if (cookie) headers.set("cookie", cookie);
-  const response = routePage(request, headers);
+  const response = routePage(request, headers, choice);
   requestContext.applyResponseHeaders(response.headers);
   return response;
 }

@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
-// import "gen-interface-jp/400.css";
-// import "gen-interface-jp/600.css";
+import "gen-interface-jp/400.css";
+import "gen-interface-jp/600.css";
 // import "gen-interface-jp/700.css";
 import "@/styles/reset.css";
 import "@/styles/globals.css";
@@ -14,9 +14,9 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/menu";
 import { META, STORE_ENABLED } from "@/constants";
-import { LocaleProvider } from "@/i18n";
+import { LocaleProvider } from "@/i18n/client";
 import { LOCALES } from "@/i18n/config";
-import { getDictionary, getLocale } from "@/i18n/dictionary";
+import { getDictionary, getLocale } from "@/i18n/server";
 import { CartProvider } from "@/lib/shopify/cart";
 
 // アプリ全体で、App Shell とリンクごとの先読みを静的な出力に限定する。

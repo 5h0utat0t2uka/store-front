@@ -1,5 +1,5 @@
-import Link, { type LinkProps } from "@/i18n";
-import { getDictionary } from "@/i18n/dictionary";
+import Link, { type LinkProps } from "@/i18n/client";
+import { getDictionary } from "@/i18n/server";
 import styles from "./index.module.css";
 
 type PaginationProps<T extends string> = {

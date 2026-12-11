@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { Content, ContentBody } from "@/components/content";
-import { getDictionary } from "@/i18n/dictionary";
-import { getCanonicalUrl } from "@/lib/metadata";
+import { getDictionary } from "@/i18n/server";
+import { createPageMetadata } from "@/lib/metadata";
 import styles from "./page.module.css";
 
 const pathname = "/about";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(
+  _props: PageProps<`/[lang]${typeof pathname}`>,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const { page } = await getDictionary();
-  return { title: page[pathname].title, alternates: { canonical: await getCanonicalUrl(pathname) } };
+  return createPageMetadata({ title: page[pathname].title, url: pathname }, parent);
 }
 
 export default async function AboutPage() {
