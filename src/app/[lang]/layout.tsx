@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
-import "gen-interface-jp/400.css";
-import "gen-interface-jp/600.css";
+// import "gen-interface-jp/400.css";
+// import "gen-interface-jp/600.css";
 // import "gen-interface-jp/700.css";
+import { CookieConsent } from "@/components/cookie";
 import "@/styles/reset.css";
 import "@/styles/globals.css";
 
-import { CookieConsent } from "@/components/cookie";
 import { StorefrontScripts } from "@/components/cookie/scripts";
 import { PageTracking } from "@/components/cookie/tracking";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/menu";
 import { META, STORE_ENABLED } from "@/constants";
+import { genInterface } from "@/fonts/fonts";
 import { LocaleProvider } from "@/i18n/client";
 import { LOCALES } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -63,7 +64,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   );
 
   return (
-    <html lang={lang}>
+    <html lang={lang} className={genInterface.variable}>
       <head>
         {STORE_ENABLED && (
           <>
