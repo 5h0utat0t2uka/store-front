@@ -35,7 +35,7 @@
     "temporal-polyfill-lite": "^1.0.2"
   },
   "devDependencies": {
-    "@shopify/cli": "5.1.0",
+    "@shopify/cli": "5.2.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
