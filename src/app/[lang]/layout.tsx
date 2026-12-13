@@ -14,7 +14,7 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/menu";
 import { META, STORE_ENABLED } from "@/constants";
-import { genInterface } from "@/fonts/fonts";
+import { genInterface } from "@/fonts";
 import { LocaleProvider } from "@/i18n/client";
 import { LOCALES } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
