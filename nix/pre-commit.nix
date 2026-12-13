@@ -16,6 +16,7 @@ let
       check-added-large-files = {
         enable = true;
         args = [ "--maxkb=500" ];
+        excludes = [ "^src/fonts/" ];
       };
       nixfmt = {
         enable = true;

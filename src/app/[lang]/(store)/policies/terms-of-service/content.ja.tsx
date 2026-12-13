@@ -150,9 +150,7 @@ export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
         Shopify
         に送信され、共有されます。当社、Shopify、および当社のパートナーがお客様の個人情報をどのように利用するかについての詳細は、当社の
         <Link href={POLICIES.privacy}>{ja.policies.privacy}</Link>および
-        <a href="https://www.shopify.com/legal/privacy/app-users">
-          Shopify のプライバシーポリシー
-        </a>
+        <a href="https://www.shopify.com/legal/privacy/app-users">Shopify のプライバシーポリシー</a>
         をご確認ください。
       </p>
 

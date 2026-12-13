@@ -3,8 +3,8 @@ import { CookieSettingsButton } from "@/components/cookie";
 import { META } from "@/constants";
 import ja from "@/i18n/dictionaries/ja";
 import { COOKIE_PURPOSES } from "@/lib/cookie-consent";
-import styles from "./content.module.css";
 import { BrowserLinks, ProviderLinks } from "./links";
+import styles from "./content.module.css";
 
 export const toc = {
   "cookie-types": "クッキーの種類",

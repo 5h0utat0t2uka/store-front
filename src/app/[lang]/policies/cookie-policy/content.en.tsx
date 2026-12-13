@@ -4,8 +4,8 @@ import { META } from "@/constants";
 import en from "@/i18n/dictionaries/en";
 import { COOKIE_PURPOSES } from "@/lib/cookie-consent";
 import type { toc as japaneseToc } from "./content.ja";
-import styles from "./content.module.css";
 import { BrowserLinks, ProviderLinks } from "./links";
+import styles from "./content.module.css";
 
 export const toc = {
   "cookie-types": "Types of cookies",
