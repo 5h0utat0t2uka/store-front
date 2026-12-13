@@ -46,7 +46,7 @@
       (var(--min-font-size) + (var(--max-font-size) - var(--min-font-size)) * var(--progress)) / 16 * 1rem
     );
   }*/
-
+  --font-gen-interface: "Gen Interface JP Variable";
   --font-basis: 16;
   --fluid-size: 100svi;
 
@@ -87,9 +87,11 @@ html {
 body {
   color: var(--primary);
   background: var(--background);
-  font-family: var(--font-gen-interface), sans-serif;
+  /*font-family: var(--font-gen-interface), sans-serif;*/
   /*font-family: "Gen Interface JP", sans-serif;*/
   /*font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;*/
+  font-family: var(--font-gen-interface), sans-serif;
+  font-weight: 400;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
