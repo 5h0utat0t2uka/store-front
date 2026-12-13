@@ -115,7 +115,7 @@
   * In English, a single word on the last line is called a "widow" or "orphan" and is considered something to avoid as it makes the text harder to read.
   * Therefore, when lang="en", this prevents the last line from ending with a single word.
   */
-  text-wrap: pretty;
+  /*text-wrap: pretty;*/
 }
 
 :where(address:lang(ja)) {

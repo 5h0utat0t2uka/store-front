@@ -1,0 +1,4 @@
+Copyright 2026 The Gen Interface JP Project Authors (https://github.com/yamatoiizuka/gen-interface-jp)
+Gen Interface JP Variable is an independent modification of Gen Interface JP
+by Yamato Iizuka (https://github.com/yamatoiizuka/gen-interface-jp).
+Distributed under the SIL Open Font License 1.1. See the accompanying OFL files.

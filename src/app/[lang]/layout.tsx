@@ -5,6 +5,7 @@ import { Suspense } from "react";
 // import "gen-interface-jp/600.css";
 // import "gen-interface-jp/700.css";
 import { CookieConsent } from "@/components/cookie";
+import "@/fonts/gen-interface-jp-variable/variable.css";
 import "@/styles/reset.css";
 import "@/styles/globals.css";
 
@@ -14,7 +15,7 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Menu } from "@/components/menu";
 import { META, STORE_ENABLED } from "@/constants";
-import { genInterface } from "@/fonts";
+// import { genInterface } from "@/fonts";
 import { LocaleProvider } from "@/i18n/client";
 import { LOCALES } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -64,7 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   );
 
   return (
-    <html lang={lang} className={genInterface.variable}>
+    <html lang={lang}>
       <head>
         {STORE_ENABLED && (
           <>
