@@ -1,10 +1,10 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { ShopifyHtml } from "@/app/[lang]/(store)/_components/content";
-import { Content } from "@/components/content";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPageByHandle, getPageHandles } from "@/lib/shopify";
 import { getStoreHandleOrNotFound, getStoreStaticParams } from "@/lib/shopify/handle";
+import styles from "./page.module.css";
 
 // Shopify のオンラインストアの「ページ」を、標準と同じ /pages/:handle で表示する。
 // 公開中のページをビルド時に生成する。あとから追加したページは、最初のアクセスでは
@@ -33,8 +33,13 @@ export async function generateMetadata(
 export default async function ContentPage({ params }: PageProps<"/[lang]/pages/[handle]">) {
   const page = await getPage(params);
   return (
-    <Content title={page.title}>
-      <ShopifyHtml html={page.body} />
-    </Content>
+    <main className={styles.main}>
+      <article>
+        <header>
+          <h1>{page.title}</h1>
+        </header>
+        <ShopifyHtml html={page.body} />
+      </article>
+    </main>
   );
 }

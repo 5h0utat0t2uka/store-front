@@ -1,12 +1,13 @@
 import Link, { type LinkProps } from "@/i18n/client";
 import { getDictionary } from "@/i18n/server";
+import type { PageNumbers } from "@/lib/pagination";
 import styles from "./index.module.css";
 
 type PaginationProps<T extends string> = {
   label: string;
   previousHref?: LinkProps<T>["href"];
   nextHref?: LinkProps<T>["href"];
-  page?: { current: number; total: number };
+  page: PageNumbers;
   prefetch?: boolean;
 };
 
@@ -36,11 +37,9 @@ export async function Pagination<T extends string>({
           ),
         )}
       </div>
-      {page && (
-        <span className={styles.count} aria-current="page">
-          {page.current} / {page.total}
-        </span>
-      )}
+      <span className={styles.count} aria-current="page">
+        {page.current} / {page.total}
+      </span>
     </nav>
   );
 }

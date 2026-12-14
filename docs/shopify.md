@@ -60,23 +60,32 @@ sops decrypt --input-type dotenv --output-type dotenv .enc.env | gh secret set -
 
 ## ポリシー
 
-サイトのプライバシーポリシーは `src/app/[lang]/policies/privacy-policy/content.tsx` で編集します。詳細ページと問い合わせ・ニュースレターの同意モーダルが同じ本文を使います。
+サイトのプライバシーポリシーは `src/app/[lang]/policies/privacy-policy/` の `content.ja.tsx` と `content.en.tsx` で編集します。詳細ページと問い合わせ・ニュースレターの同意モーダルが同じ本文を使います。
 
-利用規約、特定商取引法に基づく表記、返品・返金ポリシー、配送ポリシー、連絡先情報の本文は `src/app/[lang]/(store)/policies/<handle>/content.tsx` で編集します。この5ページは `STORE_ENABLED` が有効なときに公開されます。Shopify のチェックアウトにも適用する変更は、Shopify 管理画面にも反映してください。
+EC用のポリシーは `src/app/[lang]/policies/(store)/<handle>/` にあります。利用規約、特定商取引法に基づく表記、返品・返金ポリシー、配送ポリシーの本文は `content.ja.tsx` と `content.en.tsx`、連絡先情報は `content.tsx` で編集します。この5ページは `STORE_ENABLED` が有効なときに公開されます。Shopify のチェックアウトにも適用する変更は、Shopify 管理画面にも反映してください。
 
 ## キャッシュ
 | データ | キャッシュの単位 | `stale` | `revalidate` | `expire` |
 |---|---|---:|---:|---:|
 | トップの商品4件 | `getHomeProducts()` の結果 | 1分 | 1分 | 5分 |
-| `/products` の商品一覧・総ページ数 | `getProductPage()` のタグ・カーソル・ページサイズ別。元になる商品IDとカーソルの索引も、検索条件・カーソル別にキャッシュ | 1分 | 1分 | 5分 |
+| `/products` の商品ID一覧 | `getCatalogIndex(tag)` でタグ別に表示順の全IDをリモートキャッシュ | 1分 | 1分 | 5分 |
+| `/products` と `/collections/[handle]` の商品カード | `getProductCards(ids)` に渡す商品IDの並びごとにキャッシュ | 1分 | 1分 | 5分 |
 | 特集ページに掲載する商品カード | `getProductCardByHandle()` の商品ハンドル別 | 1分 | 1分 | 5分 |
 | 商品詳細・価格・販売可否・バリアント・関連商品 | `getProductByHandle()` の商品ハンドル・選択肢別。関連商品は選択肢指定のない取得に含む | 1分 | 1分 | 5分 |
-| `/collections/[handle]` の詳細・掲載商品 | `getCollectionPage()` のコレクションハンドル・カーソル別 | 1分 | 1分 | 5分 |
+| `/collections/[handle]` の詳細・商品ID一覧 | `getCollectionIndex(handle)` でハンドル別に詳細と表示順の全IDをリモートキャッシュ | 1分 | 1分 | 5分 |
 | `/collections` の一覧・静的生成用ハンドル | `getCollectionListPage()` のカーソル別。両用途が同じ取得結果を利用 | 5分 | 5分 | 1時間 |
 | 計測用のショップ情報 | `getShopAnalyticsInfo()` で取得するショップ ID と現在のマーケットの通貨 | 5分 | 5分 | 1時間 |
 | トップのカルーセル | `getHomeCarouselSlides()` が `custom.home_carousel_slides` から組み立てたスライド一覧 | 5分 | 5分 | 1時間 |
 | トップのお知らせ | `getInformationEntries()` が日付を整形し、新しい順に並べた一覧 | 5分 | 5分 | 1時間 |
 | Shopifyの固定ページ | `getPageByHandle()` はハンドル別。静的生成用の `getPageHandles()` は別のキャッシュ | 5分 | 5分 | 1時間 |
+
+## ページ送り
+
+`/features`、`/products`、`/collections/[handle]`、`/search` は `src/lib/pagination.ts` でページ番号を検証し、前後のページへのリンクと正規URLを生成します。1ページ目では `page` を省略します。2ページ目は `/products?tag=Outer&page=2`、`/collections/outer?page=2`、`/search?q=Outer&page=2` のようになります。旧URLの `after` と `before` は無視します。
+
+- 商品一覧とコレクションは1ページ8件です。Shopify の表示順で商品IDを最大250件ずつ取得し、全IDから総ページ数を計算します。商品カードは表示するページの分だけ取得します。
+- 検索結果は1ページ3件です。購入者ごとのリクエストで検索し、結果は共有キャッシュに保存しません。2ページ目以降は指定位置までカーソルを進めてから商品カードを取得します。総ページ数は Shopify の [`totalCount`（最大1,000件）](https://shopify.dev/docs/api/storefront/latest/connections/SearchResultItemConnection) を使って計算します。
+
 <!--
 ## Next.js での商品表示
 

@@ -2,7 +2,7 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { POLICIES } from "@/constants";
 import { getDictionary } from "@/i18n/server";
 import { createPageMetadata } from "@/lib/metadata";
-import { ShippingPolicy } from "./content";
+import { getPolicyContent, Policy } from "../../_components/policy";
 
 const policy = "shipping";
 
@@ -15,6 +15,12 @@ export async function generateMetadata(
 }
 
 export default async function ShippingPolicyPage() {
-  const { policies } = await getDictionary();
-  return <ShippingPolicy title={policies[policy]} />;
+  const [{ policies }, content] = await Promise.all([
+    getDictionary(),
+    getPolicyContent({
+      ja: () => import("./content.ja"),
+      en: () => import("./content.en"),
+    }),
+  ]);
+  return <Policy title={policies[policy]} {...content} />;
 }

@@ -27,7 +27,7 @@
   align-items: center;
   text-transform: uppercase;
   text-box: trim-both cap alphabetic;
-  /*font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;*/
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
   font-size: 0.84rem;
   color: var(--primary);
   color: light-dark(black, white);

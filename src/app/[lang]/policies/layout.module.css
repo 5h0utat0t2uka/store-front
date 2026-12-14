@@ -1,0 +1,32 @@
+.main {
+  padding-block: var(--space);
+  line-height: 1.8;
+
+  > article {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc(var(--space) * 2);
+    align-items: start;
+    > header > h1 {
+      margin-block-start: 0;
+      font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
+      text-box: trim-both;
+      line-height: 1.5;
+      text-wrap: stable;
+    }
+  }
+
+  @media (min-aspect-ratio: 0.8) {
+    > article {
+      grid-template-columns: 20rem minmax(0, 1fr);
+      > header {
+        position: sticky;
+        --sticky-top: calc(var(--header-block) + var(--space) * 1.5);
+        inset-block-start: var(--sticky-top);
+        max-block-size: calc(100dvb - var(--sticky-top) - var(--space));
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+    }
+  }
+}

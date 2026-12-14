@@ -1,9 +1,9 @@
+import { IMAGE_SIZES } from "@/constants";
 import type { ProductSummary } from "@/lib/shopify";
-import { PRODUCT_CARD_SIZES } from "@/styles/image-sizes";
 import { type CardHeading, ItemCard } from "./item";
 import styles from "./grid.module.css";
 
-// 最大幅72remのグリッドで先頭行を埋める枚数。
+// 商品グリッドの最大列数に合わせて先頭行を優先する。
 const EAGER_PRODUCT_IMAGE_COUNT = 4;
 
 type ProductGridProps = {
@@ -21,7 +21,7 @@ export function ProductGrid({ products, heading = "h3", prioritizeFirstRow = tru
           <ItemCard
             product={product}
             heading={heading}
-            sizes={PRODUCT_CARD_SIZES}
+            sizes={IMAGE_SIZES.productCard}
             loading={prioritizeFirstRow && index < EAGER_PRODUCT_IMAGE_COUNT ? "eager" : "lazy"}
           />
         </li>

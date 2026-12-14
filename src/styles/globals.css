@@ -46,7 +46,8 @@
       (var(--min-font-size) + (var(--max-font-size) - var(--min-font-size)) * var(--progress)) / 16 * 1rem
     );
   }*/
-  --font-gen-interface: "Gen Interface JP Variable";
+  /*--font-gen-interface: "Gen Interface JP Variable";*/
+  --font-gen-interface: "Gen Interface JP";
   --font-basis: 16;
   --fluid-size: 100svi;
 

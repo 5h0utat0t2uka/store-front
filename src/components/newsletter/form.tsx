@@ -4,6 +4,7 @@ import { type ReactNode, useActionState, useId } from "react";
 import { PolicyConsent } from "@/components/form/policy-consent";
 // import type { Dictionary } from "@/i18n/server";
 import { useLocale } from "@/i18n/client";
+import { EMAIL_MAX_LENGTH } from "@/lib/email";
 import { type NewsletterState, subscribeToNewsletter } from "./subscribe";
 import styles from "./form.module.css";
 
@@ -54,7 +55,7 @@ export function ClientForm({ children }: Props) {
           }
           autoComplete="email"
           required
-          maxLength={254}
+          maxLength={EMAIL_MAX_LENGTH}
           defaultValue={state.email ?? ""}
           aria-describedby={statusId}
         />

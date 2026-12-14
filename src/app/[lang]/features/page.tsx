@@ -3,10 +3,11 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Pagination } from "@/components/pagination";
+import { IMAGE_SIZES } from "@/constants";
 import Link from "@/i18n/client";
-import { getDictionary } from "@/i18n/server";
+import { getDictionary, getLocale } from "@/i18n/server";
 import { createPageMetadata } from "@/lib/metadata";
-import { FEATURE_LIST_SIZES } from "@/styles/image-sizes";
+import { getPageLinks, getPageUrl, getPagination, readPageNumber } from "@/lib/pagination";
 import { features } from "./_data";
 import styles from "./page.module.css";
 
@@ -15,37 +16,31 @@ const pathname = "/features";
 type FeaturesProps = PageProps<`/[lang]${typeof pathname}`>;
 
 const PAGE_SIZE = 3;
-const PAGE_COUNT = Math.max(1, Math.ceil(features.length / PAGE_SIZE));
 
-async function getPageNumber(searchParams: FeaturesProps["searchParams"]) {
-  const { page = "1" } = await searchParams;
-  if (typeof page !== "string" || !/^[1-9]\d*$/.test(page)) notFound();
-  const number = Number(page);
-  if (number > PAGE_COUNT) notFound();
-  return number;
-}
-
-function getPageUrl(page: number) {
-  return page === 1 ? pathname : (`${pathname}?page=${page}` as const);
+async function readPage(searchParams: FeaturesProps["searchParams"]) {
+  const current = readPageNumber((await searchParams).page);
+  const page = current && getPagination(current, features.length, PAGE_SIZE);
+  if (!page) notFound();
+  return page;
 }
 
 export async function generateMetadata({ searchParams }: FeaturesProps, parent: ResolvingMetadata): Promise<Metadata> {
-  const pageTitle = (await getDictionary()).page[pathname].title;
-  const page = await getPageNumber(searchParams);
-  const title = page === 1 ? pageTitle : `${pageTitle}（${page}ページ目）`;
-  return createPageMetadata({ title, url: getPageUrl(page) }, parent);
+  const title = (await getDictionary()).page[pathname].title;
+  const { current } = await readPage(searchParams);
+  return createPageMetadata({ title, page: current, url: getPageUrl(pathname, current) }, parent);
 }
 
 async function FeatureResults({ searchParams }: Pick<FeaturesProps, "searchParams">) {
-  const page = await getPageNumber(searchParams);
-  const start = (page - 1) * PAGE_SIZE;
+  const page = await readPage(searchParams);
+  const isJapanese = (await getLocale()) === "ja";
+  const start = (page.current - 1) * PAGE_SIZE;
   return (
     <>
       <ul className={styles.entries}>
-        {features.slice(start, start + PAGE_SIZE).map(({ date, title, href, image }, index) => (
+        {features.slice(start, start + PAGE_SIZE).map(({ date, title, href, image }) => (
           <li key={href} className={styles.entry}>
             <div className={styles.frame}>
-              <Image {...image} alt="" sizes={FEATURE_LIST_SIZES} loading={index < PAGE_SIZE ? "eager" : "lazy"} />
+              <Image {...image} alt="" sizes={IMAGE_SIZES.featureList} loading="eager" />
             </div>
             <div className={styles.meta}>
               <time dateTime={date}>{date}</time>
@@ -59,10 +54,8 @@ async function FeatureResults({ searchParams }: Pick<FeaturesProps, "searchParam
         ))}
       </ul>
       <Pagination
-        label="特集一覧のページ送り"
-        previousHref={page > 1 ? getPageUrl(page - 1) : undefined}
-        nextHref={page < PAGE_COUNT ? getPageUrl(page + 1) : undefined}
-        page={{ current: page, total: PAGE_COUNT }}
+        label={isJapanese ? "特集一覧のページ送り" : "Feature pagination"}
+        {...getPageLinks(pathname, page)}
         prefetch
       />
     </>
