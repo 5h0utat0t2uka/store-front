@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { MAIN_WIDTH } from "@/styles/image-sizes";
+import { IMAGE_SIZES } from "@/constants";
 import type { Feature } from "../../_data";
 import styles from "./index.module.css";
 
@@ -12,7 +12,7 @@ export default function Header({ feature }: Props) {
     <header className={styles.header}>
       <h1>{feature.title}</h1>
       <time dateTime={feature.date}>{feature.date}</time>
-      <Image {...feature.image} alt="" sizes={MAIN_WIDTH} loading="eager" />
+      <Image {...feature.image} alt="" sizes={IMAGE_SIZES.main} loading="eager" />
     </header>
   );
 }

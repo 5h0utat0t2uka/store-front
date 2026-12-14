@@ -1,9 +1,9 @@
 import Image from "next/image";
+import { BayerDithering } from "@/components/bayer-dithering";
+// import { FluidSimulation } from "@/components/experimental/fluid-simulation";
+// import { FlutedGlassBackground } from "@/components/experimental/fractal-glass";
 import { Logo } from "@/components/logo";
 import { NewsletterForm } from "@/components/newsletter";
-// import { FlutedGlassBackground } from "@/components/test/fractal-glass";
-// import { FluidSimulation } from "@/components/test/fluid-simulation";
-import { BayerDithering } from "@/components/test/bayer-dithering";
 import { LEGAL_LINKS, META, POLICIES, POLICY_LINKS, SOCIAL_LINKS, STORE_ENABLED } from "@/constants";
 import Link from "@/i18n/client";
 import { getLocale, getDictionary } from "@/i18n/server";

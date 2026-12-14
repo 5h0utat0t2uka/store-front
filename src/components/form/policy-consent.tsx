@@ -20,13 +20,15 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
   const dialogId = useId();
   const closeCommand = { commandfor: dialogId, command: "close" };
   const consentId = useId();
+  const linkId = `${dialogId}-link`;
+  const labelId = `${consentId}-label`;
   const consent = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const pageScrollY = useRef(0);
   const policyScrollTop = useRef(0);
 
-  const locale = useLocale();
-  const title = locale === "ja" ? "プライバシーポリシー" : "Privacy Policy";
+  const isJapanese = useLocale() === "ja";
+  const title = isJapanese ? "プライバシーポリシー" : "Privacy Policy";
 
   useEffect(() => {
     const policyDialog = dialog.current;
@@ -39,6 +41,27 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
     return () => policyDialog.removeEventListener("beforetoggle", rememberScroll);
   }, []);
 
+  const policyLink = (
+    <Link
+      id={linkId}
+      href={POLICIES.privacy}
+      prefetch={false}
+      aria-haspopup="dialog"
+      aria-controls={dialogId}
+      onNavigate={(event) => {
+        const policyDialog = dialog.current;
+        if (!policyDialog) return;
+        event.preventDefault();
+        if (policyDialog.open) return;
+        pageScrollY.current = window.scrollY;
+        policyDialog.showModal();
+        policyDialog.scrollTop = policyScrollTop.current;
+      }}
+    >
+      {title}
+    </Link>
+  );
+
   return (
     <>
       <div className={cx(styles.consent, className)}>
@@ -50,60 +73,16 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
           value="agreed"
           defaultChecked={defaultChecked}
           className={styles.checkbox}
-          aria-labelledby={`${dialogId}-link ${consentId}-label`}
+          aria-labelledby={isJapanese ? `${linkId} ${labelId}` : `${labelId} ${linkId}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${consentId}-error` : undefined}
           required
         />
-        {locale === "ja" ? (
-          <>
-            <Link
-              id={`${dialogId}-link`}
-              href={POLICIES.privacy}
-              prefetch={false}
-              aria-haspopup="dialog"
-              aria-controls={dialogId}
-              onNavigate={(event) => {
-                const policyDialog = dialog.current;
-                if (!policyDialog) return;
-                event.preventDefault();
-                if (policyDialog.open) return;
-                pageScrollY.current = window.scrollY;
-                policyDialog.showModal();
-                policyDialog.scrollTop = policyScrollTop.current;
-              }}
-            >
-              {title}
-            </Link>
-            <label id={`${consentId}-label`} htmlFor={consentId}>
-              に同意する
-            </label>
-          </>
-        ) : (
-          <>
-            <label id={`${consentId}-label`} htmlFor={consentId}>
-              Agree to
-            </label>
-            <Link
-              id={`${dialogId}-link`}
-              href={POLICIES.privacy}
-              prefetch={false}
-              aria-haspopup="dialog"
-              aria-controls={dialogId}
-              onNavigate={(event) => {
-                const policyDialog = dialog.current;
-                if (!policyDialog) return;
-                event.preventDefault();
-                if (policyDialog.open) return;
-                pageScrollY.current = window.scrollY;
-                policyDialog.showModal();
-                policyDialog.scrollTop = policyScrollTop.current;
-              }}
-            >
-              {title}
-            </Link>
-          </>
-        )}
+        {isJapanese && policyLink}
+        <label id={labelId} htmlFor={consentId}>
+          {isJapanese ? "に同意する" : "Agree to"}
+        </label>
+        {!isJapanese && policyLink}
       </div>
       {error && <p id={`${consentId}-error`}>{error}</p>}
 
@@ -136,7 +115,7 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
           <div className={styles.sticky}>
             <div className={styles.actions}>
               <button type="button" {...closeCommand}>
-                {locale === "ja" ? "閉じる" : "Close"}
+                {isJapanese ? "閉じる" : "Close"}
               </button>
               <button
                 type="button"
@@ -145,7 +124,7 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
                   if (consent.current) consent.current.checked = true;
                 }}
               >
-                {locale === "ja" ? "同意する" : "Agree"}
+                {isJapanese ? "同意する" : "Agree"}
               </button>
             </div>
           </div>

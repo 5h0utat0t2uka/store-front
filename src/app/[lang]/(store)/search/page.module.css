@@ -67,14 +67,6 @@
   line-height: 1.8;
 }
 
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space);
+.main > nav {
   margin-block-start: var(--space);
-}
-
-.pagination a,
-.message a {
-  text-decoration: underline;
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { gql, type SelectedOption, type StorefrontApi } from "@shopify/hydrogen";
 import { cacheLife } from "next/cache";
+import { getPagination } from "@/lib/pagination";
 import { createCatalogClient } from "./client";
 import { PRODUCT_CARD_FRAGMENT, PRODUCT_VARIANT_FRAGMENT } from "./product";
 
@@ -12,22 +13,12 @@ const SHOP_ANALYTICS_QUERY = gql(`
   }
 `);
 
-const PRODUCT_PAGE_FRAGMENT = gql(
-  `
-  fragment ProductPageFields on ProductConnection {
-    pageInfo {
-      startCursor
-      endCursor
-      hasPreviousPage
-      hasNextPage
-    }
-    nodes {
-      ...ProductCardFields
-    }
+const PRODUCT_IDS_FRAGMENT = gql(`
+  fragment ProductIds on ProductConnection {
+    nodes { id }
+    pageInfo { hasNextPage endCursor }
   }
-`,
-  [PRODUCT_CARD_FRAGMENT],
-);
+`);
 
 const HOME_PRODUCTS_QUERY = gql(
   `
@@ -41,15 +32,17 @@ const HOME_PRODUCTS_QUERY = gql(
   [PRODUCT_CARD_FRAGMENT],
 );
 
-const CATALOG_INDEX_QUERY = gql(`
+const CATALOG_INDEX_QUERY = gql(
+  `
   query CatalogIndex($after: String, $query: String, $country: CountryCode, $language: LanguageCode)
   @inContext(country: $country, language: $language) {
     products(first: 250, after: $after, query: $query) {
-      edges { cursor node { id } }
-      pageInfo { hasNextPage endCursor }
+      ...ProductIds
     }
   }
-`);
+`,
+  [PRODUCT_IDS_FRAGMENT],
+);
 
 const PRODUCT_CARDS_BY_ID_QUERY = gql(
   `
@@ -78,15 +71,8 @@ const PRODUCT_CARD_QUERY = gql(
 
 const COLLECTION_QUERY = gql(
   `
-  query CollectionPage(
-    $handle: String!
-    $first: Int
-    $after: String
-    $last: Int
-    $before: String
-    $country: CountryCode
-    $language: LanguageCode
-  ) @inContext(country: $country, language: $language) {
+  query CollectionIndex($handle: String!, $country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
     collection(handle: $handle) {
       id
       handle
@@ -106,13 +92,27 @@ const COLLECTION_QUERY = gql(
         title
         description
       }
-      products(first: $first, after: $after, last: $last, before: $before) {
-        ...ProductPageFields
+      products(first: 250) {
+        ...ProductIds
       }
     }
   }
 `,
-  [PRODUCT_PAGE_FRAGMENT],
+  [PRODUCT_IDS_FRAGMENT],
+);
+
+const COLLECTION_PRODUCT_IDS_QUERY = gql(
+  `
+  query CollectionProductIds($handle: String!, $after: String!, $country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    collection(handle: $handle) {
+      products(first: 250, after: $after) {
+        ...ProductIds
+      }
+    }
+  }
+`,
+  [PRODUCT_IDS_FRAGMENT],
 );
 
 const COLLECTION_LIST_QUERY = gql(`
@@ -304,94 +304,93 @@ export async function getHomeProducts(): Promise<ProductSummary[]> {
   return nodes;
 }
 
-// const CATALOG_PAGE_SIZE = 24;
 const CATALOG_PAGE_SIZE = 8;
 
-async function getCatalogIndexBatch(query?: string, after?: string) {
+// ProductConnection は総件数を返さないため、タグごとに表示順のまま商品IDをまとめる。
+async function getCatalogIndex(tag?: string) {
   "use cache: remote";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
 
-  const result = await createCatalogClient().graphql(CATALOG_INDEX_QUERY, { variables: { query, after } });
-  if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join("\n"));
-  const products = result.data?.products;
-  if (!products) throw new Error("Missing catalog index in Shopify response.");
-  return products;
+  const storefront = createCatalogClient();
+  // タグ全体を1つの検索値として渡す。空白、引用符、* などを検索演算子として扱わせない。
+  const query = tag ? `tag:"${tag.replace(/[\\":()*]/g, "\\$&")}"` : undefined;
+  const ids: string[] = [];
+  let after: string | undefined;
+  for (;;) {
+    const result = await storefront.graphql(CATALOG_INDEX_QUERY, { variables: { query, after } });
+    if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join("\n"));
+    const products = result.data?.products;
+    if (!products) throw new Error("Missing catalog index in Shopify response.");
+    for (const product of products.nodes) ids.push(product.id);
+
+    const { hasNextPage, endCursor } = products.pageInfo;
+    if (!hasNextPage) return ids;
+    if (!endCursor || endCursor === after) throw new Error("Shopify did not advance the catalog cursor.");
+    after = endCursor;
+  }
 }
 
-export async function getProductPage({
-  tag,
-  after,
-  before,
-  pageSize = CATALOG_PAGE_SIZE,
-}: {
-  tag?: string;
-  after?: string;
-  before?: string;
-  pageSize?: number;
-}) {
+async function getProductCards(ids: string[]): Promise<ProductSummary[]> {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
 
-  // タグ全体を1つの検索値として渡す。空白、引用符、* などを検索演算子として扱わせない。
-  const query = tag ? `tag:"${tag.replace(/[\\":()*]/g, "\\$&")}"` : undefined;
-  // ProductConnection は総件数を返さない。カードの並びとページ数を同じ索引から決める。
-  let batch = await getCatalogIndexBatch(query);
-  const entries = [...batch.edges];
-  while (batch.pageInfo.hasNextPage) {
-    const cursor = batch.pageInfo.endCursor;
-    if (!cursor) throw new Error("Missing catalog continuation cursor.");
-    batch = await getCatalogIndexBatch(query, cursor);
-    if (batch.pageInfo.endCursor === cursor) throw new Error("Shopify did not advance the catalog cursor.");
-    entries.push(...batch.edges);
-  }
-
-  const cursor = before ?? after;
-  const boundary = cursor ? entries.findIndex((entry) => entry.cursor === cursor) : 0;
-  // 件数が変わった古いリンクでも、移動先の商品を含むページの先頭から表示する。
-  const target = boundary + (before ? -1 : after ? 1 : 0);
-  const hasPage = boundary >= 0 && target >= 0 && target < entries.length;
-  const start = Math.floor(target / pageSize) * pageSize;
-  const visible = hasPage ? entries.slice(start, start + pageSize) : [];
-  const nodes: ProductSummary[] = [];
-  if (visible.length) {
-    const ids = visible.map(({ node }) => node.id);
-    const result = await createCatalogClient().graphql(PRODUCT_CARDS_BY_ID_QUERY, { variables: { ids } });
-    if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join("\n"));
-    if (!result.data?.nodes) throw new Error("Missing product cards in Shopify response.");
-    for (const node of result.data.nodes) {
-      if (node?.__typename === "Product") nodes.push(node);
-    }
-  }
-  return {
-    nodes,
-    pageInfo: {
-      startCursor: visible.at(0)?.cursor ?? null,
-      endCursor: visible.at(-1)?.cursor ?? null,
-      hasPreviousPage: hasPage && start > 0,
-      hasNextPage: hasPage && start + visible.length < entries.length,
-    },
-    pagination: hasPage ? { current: start / pageSize + 1, total: Math.ceil(entries.length / pageSize) } : undefined,
-  };
+  const result = await createCatalogClient().graphql(PRODUCT_CARDS_BY_ID_QUERY, { variables: { ids } });
+  if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join("\n"));
+  if (!result.data?.nodes) throw new Error("Missing product cards in Shopify response.");
+  return result.data.nodes.filter((node) => node?.__typename === "Product");
 }
 
-export async function getCollectionPage(handle: string, after?: string, before?: string) {
-  "use cache";
+async function getCatalogPage(ids: string[], page: number) {
+  const pagination = getPagination(page, ids.length, CATALOG_PAGE_SIZE);
+  if (!pagination) return null;
+
+  const start = (page - 1) * CATALOG_PAGE_SIZE;
+  const visible = ids.slice(start, start + CATALOG_PAGE_SIZE);
+  const nodes = visible.length ? await getProductCards(visible) : [];
+  return { nodes, pagination };
+}
+
+export async function getProductPage({ tag, page }: { tag?: string; page: number }) {
+  return getCatalogPage(await getCatalogIndex(tag), page);
+}
+
+async function getCollectionIndex(handle: string) {
+  "use cache: remote";
   cacheLife({ stale: 60, revalidate: 60, expire: 300 });
 
   const storefront = createCatalogClient();
-  const result = await storefront.graphql(COLLECTION_QUERY, {
-    variables: {
-      handle,
-      ...(before ? { last: CATALOG_PAGE_SIZE, before } : { first: CATALOG_PAGE_SIZE, after }),
-    },
-  });
+  const result = await storefront.graphql(COLLECTION_QUERY, { variables: { handle } });
   if (result.errors?.length) {
     throw new Error(result.errors.map((error) => error.message).join("\n"));
   }
   if (result.data?.collection === undefined) {
     throw new Error("Failed to fetch collection from Shopify Storefront API: Invalid response format.");
   }
-  return result.data.collection;
+  if (!result.data.collection) return null;
+
+  // コレクションの並び順を保ち、2回目以降は商品IDとカーソルだけを取得する。
+  const { products, ...collection } = result.data.collection;
+  const ids = products.nodes.map((product) => product.id);
+  let pageInfo = products.pageInfo;
+  while (pageInfo.hasNextPage) {
+    const after: string | null = pageInfo.endCursor;
+    if (!after) throw new Error("Missing collection cursor in Shopify response.");
+    const batch = await storefront.graphql(COLLECTION_PRODUCT_IDS_QUERY, { variables: { handle, after } });
+    if (batch.errors?.length) throw new Error(batch.errors.map((error) => error.message).join("\n"));
+    const next = batch.data?.collection?.products;
+    if (!next) throw new Error("Missing collection products in Shopify response.");
+    if (next.pageInfo.endCursor === after) throw new Error("Shopify did not advance the collection cursor.");
+    for (const product of next.nodes) ids.push(product.id);
+    pageInfo = next.pageInfo;
+  }
+  return { collection, ids };
+}
+
+export async function getCollectionPage(handle: string, page: number) {
+  const index = await getCollectionIndex(handle);
+  if (!index) return null;
+  const products = await getCatalogPage(index.ids, page);
+  return products ? { collection: index.collection, ...products } : null;
 }
 
 export async function getProductCardByHandle(handle: string): Promise<ProductSummary | null> {

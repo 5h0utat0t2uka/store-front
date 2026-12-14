@@ -54,10 +54,6 @@
   > h2 {
     font-size: calc((28 + (36 - 28) * var(--fluid)) / var(--font-basis) * 1rem);
   }
-  > a {
-    justify-self: start;
-    text-decoration: underline;
-  }
 }
 
 .collectionImage {

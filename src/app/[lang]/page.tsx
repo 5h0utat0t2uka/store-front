@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ProductGrid } from "@/components/card/grid";
 import { CarouselTrack } from "@/components/carousel/track";
 import { ShopifyImage } from "@/components/image/shopify";
-import { STORE_ENABLED } from "@/constants";
+import { IMAGE_SIZES, STORE_ENABLED } from "@/constants";
 import Link from "@/i18n/client";
 import { getDictionary } from "@/i18n/server";
 import { createPageMetadata } from "@/lib/metadata";
@@ -34,7 +34,7 @@ async function Carousel() {
               src={image.url}
               alt={image.altText ?? ""}
               fill
-              sizes={"calc(min(100vw, 85rem) * 0.86)"}
+              sizes={index === 0 ? IMAGE_SIZES.homeCarousel : "auto"}
               loading={index === 0 ? "eager" : "lazy"}
               fetchPriority={index === 0 ? "high" : "auto"}
               decoding={index === 0 ? "sync" : "auto"}

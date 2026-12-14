@@ -14,6 +14,17 @@ export const META = {
   card_type: "summary",
 } as const;
 
+// ブラウザが srcset から画像を選ぶための表示幅の目安。
+const MAIN_IMAGE_WIDTH = "min(94vw, 1044px)";
+export const IMAGE_SIZES = {
+  main: MAIN_IMAGE_WIDTH,
+  homeCarousel: "min(100vw, 85rem)",
+  featureList: "(min-width: 61rem) min(30vw, 330px), (min-width: 41rem) 46vw, 92vw",
+  productCard: "(min-width: 64.75rem) 240px, (min-width: 49rem) 30vw, 44vw",
+  productHero: `(min-aspect-ratio: 0.8) min(55vw, 610px), ${MAIN_IMAGE_WIDTH}`,
+  collectionHero: "min(92vw, 85rem - 8vw)",
+} as const;
+
 export const POLICIES = {
   // サイト共通
   cookie: "/policies/cookie-policy",

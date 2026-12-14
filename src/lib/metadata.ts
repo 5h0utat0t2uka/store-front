@@ -4,6 +4,7 @@ import { getLocale } from "@/i18n/server";
 
 type PageMetadata = {
   title: string;
+  page?: number;
   description?: string;
   url: string;
   images?: NonNullable<Metadata["openGraph"]>["images"];
@@ -11,10 +12,11 @@ type PageMetadata = {
 };
 
 export async function createPageMetadata(
-  { title, description, url: path, images, ...options }: PageMetadata,
+  { title, page = 1, description, url: path, images, ...options }: PageMetadata,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
   const [inherited, locale] = await Promise.all([parent, getLocale()]);
+  if (page > 1) title += locale === "ja" ? `（${page}ページ目）` : ` – Page ${page}`;
   const url = getLocalizedHref(path, locale);
   const pageDescription = description ?? inherited.description ?? undefined;
 

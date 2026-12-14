@@ -2,8 +2,8 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { POLICIES } from "@/constants";
 import { getDictionary } from "@/i18n/server";
 import { createPageMetadata } from "@/lib/metadata";
-import { StorePolicy } from "../_components/store-policy";
-import { ContactInformation } from "./content";
+import { Policy } from "../../_components/policy";
+import * as content from "./content";
 
 const policy = "contact";
 
@@ -17,9 +17,5 @@ export async function generateMetadata(
 
 export default async function ContactInformationPage() {
   const { policies } = await getDictionary();
-  return (
-    <StorePolicy title={policies[policy]}>
-      <ContactInformation />
-    </StorePolicy>
-  );
+  return <Policy title={policies[policy]} {...content} />;
 }

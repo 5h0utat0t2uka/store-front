@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { CarouselTrack } from "@/components/carousel/track";
 import { LightDismissDialog } from "@/components/dialog/light-dismiss";
 import { ShopifyImage } from "@/components/image/shopify";
-import { PRODUCT_HERO_SIZES } from "@/styles/image-sizes";
+import { IMAGE_SIZES } from "@/constants";
 import styles from "./product-gallery.module.css";
 
 type GalleryImage = { src: string; alt: string };
@@ -29,7 +29,7 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
               src={image.src}
               alt={image.alt ?? `${title}`}
               fill
-              sizes={isMain ? PRODUCT_HERO_SIZES : "auto"}
+              sizes={isMain ? IMAGE_SIZES.productHero : "auto"}
               loading={isMain ? "eager" : "lazy"}
               fetchPriority={isMain ? "high" : "auto"}
             />
