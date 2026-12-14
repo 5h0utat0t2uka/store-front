@@ -45,7 +45,7 @@ export function PolicyConsent({ className, children, formId, defaultChecked = fa
     <Link
       id={linkId}
       href={POLICIES.privacy}
-      prefetch={false}
+      prefetch={true}
       aria-haspopup="dialog"
       aria-controls={dialogId}
       onNavigate={(event) => {
