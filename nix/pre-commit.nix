@@ -33,6 +33,9 @@ let
         enable = true;
         package = pkgs.oxfmt;
         after = [ "oxlint" ];
+        excludes = [
+          "^src/fonts/"
+        ];
         types_or = [
           "javascript"
           "jsx"

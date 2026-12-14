@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
 import { CookieConsent } from "@/components/cookie";
-import "gen-interface-jp/400.css";
-import "gen-interface-jp/600.css";
-// import "@/fonts/gen-interface-jp-variable/variable.css";
+// import "gen-interface-jp/400.css";
+// import "gen-interface-jp/600.css";
+import "@/fonts/gen-interface-jp-variable/variable.css";
 import "@/styles/reset.css";
 import "@/styles/globals.css";
 
