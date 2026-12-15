@@ -1,8 +1,9 @@
 "use client";
 
-import "gen-interface-jp/400.css";
-import "gen-interface-jp/600.css";
-import "gen-interface-jp/700.css";
+// import "gen-interface-jp/400.css";
+// import "gen-interface-jp/600.css";
+// import "gen-interface-jp/700.css";
+import "@/fonts/gen-interface-jp-variable/variable.css";
 import "@/styles/globals.css";
 import ErrorPage from "./[lang]/error";
 

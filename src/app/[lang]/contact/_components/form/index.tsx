@@ -62,7 +62,7 @@ export function ContactForm({
       </div>
       <div className={styles.field}>
         <label htmlFor="contact-email" data-required={locale === "ja" ? "必須" : "Required"}>
-          {locale === "ja" ? "メールアドレス" : "Email"}
+          {locale === "ja" ? "メールアドレス" : "Email address"}
         </label>
         <input
           id="contact-email"
@@ -108,7 +108,7 @@ export function ContactForm({
       </div>
       <div className={styles.field}>
         <label htmlFor="contact-body" data-required={locale === "ja" ? "必須" : "Required"}>
-          {locale === "ja" ? "本文" : "Body"}
+          {locale === "ja" ? "本文" : "Message"}
         </label>
         <textarea
           ref={body}
