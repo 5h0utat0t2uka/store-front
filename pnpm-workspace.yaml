@@ -22,12 +22,10 @@ trustPolicy: no-downgrade
 trustPolicyExcludePrune: true
 
 minimumReleaseAge: 10080
-# minimumReleaseAgeExclude:
-#   - boolean@3.2.0
-#   - react
-#   - react-dom
-#   - "@types/react"
-#   - "@types/react-dom"
+minimumReleaseAgeExclude:
+  - next@16.5.2
+  - "@next/env@16.5.2"
+  - "@next/swc-*@16.5.2"
 
 overrides:
   "cross-spawn@>=7.0.0 <7.1.1": "7.1.2"
