@@ -5,7 +5,6 @@
   inline-size: 8ch;
   block-size: 1lh;
   border-radius: 0.375rem;
-  /*background: color-mix(in oklab, currentColor 4%, transparent);*/
   p {
     color: var(--secondary);
   }
@@ -18,9 +17,9 @@
 .product {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 2rem;
+  gap: calc(var(--space) * 1.5);
   @media (min-aspect-ratio: 0.8) {
+    align-items: start;
     grid-template-columns: 58% auto;
   }
   /*@container (inline-size >= 48rem) {
