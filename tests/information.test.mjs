@@ -17,15 +17,12 @@ const item = {
     ja: '<p><a href="/contact">お問い合わせ</a></p>',
     en: '<p><a href="/contact?from=news#form">Contact us</a></p>',
   },
-  start: "1969-12-31T15:00:00.000Z",
 };
-const now = Date.parse("2026-12-16T00:00:00+09:00");
 
-test("掲載期間外を除いて取得順を保ち、本文がないお知らせも日本時間の日付で表示する", () => {
+test("microCMS の取得順を保ち、本文がないお知らせも日本時間の日付で表示する", () => {
   const older = { ...item, id: "maintenance", date: "2026-10-23T15:00:00.000Z", body: { fieldId: "body" } };
-  const future = { ...item, id: "future", start: "2027-01-01T00:00:00Z" };
   const oldest = { ...item, id: "opening", date: "2026-09-10T15:00:00.000Z" };
-  const entries = selectInformationEntries([older, future, item, oldest], "ja", now);
+  const entries = selectInformationEntries([older, item, oldest], "ja");
   assert.deepEqual(
     entries.map((entry) => entry.displayDate),
     ["2026-10-24", "2026-11-23", "2026-09-11"],
@@ -37,33 +34,32 @@ test("掲載期間外を除いて取得順を保ち、本文がないお知ら�
   assert.ok(entries.every((entry) => !("body" in entry)));
 });
 
-test("一覧と詳細で開始を含み終了を含まない公開期間を適用し、不正な日時は掲載しない", () => {
-  const limited = { ...item, start: new Date(now).toISOString(), end: new Date(now + 1000).toISOString() };
-  for (const time of [now - 1, now + 1000]) {
-    assert.deepEqual(selectInformationEntries([limited], "en", time), []);
-    assert.equal(selectInformationEntry(limited, "en", time), null);
-  }
-  assert.ok(selectInformationEntry(limited, "en", now).body);
-  assert.ok(selectInformationEntry(item, "en", now + 1000).body);
-  for (const field of ["start", "end", "date"]) {
-    assert.equal(selectInformationEntry({ ...item, [field]: "invalid" }, "ja", now), null);
-  }
+test("表示日が未来でも公開済みのお知らせを表示し、不正な日付は一覧と詳細から除く", () => {
+  const future = { ...item, date: "2099-12-31T15:00:00.000Z" };
+  const invalid = { ...item, date: "invalid" };
+  const entries = selectInformationEntries([invalid, future], "ja");
+  assert.deepEqual(
+    entries.map((entry) => entry.displayDate),
+    ["2100-01-01"],
+  );
+  assert.equal(selectInformationEntry(future, "ja").date, future.date);
+  assert.equal(selectInformationEntry(invalid, "ja"), null);
 });
 
 test("表示言語の本文が未入力、空段落、改行だけの場合は詳細へのリンクを作らない", () => {
   for (const body of [null, { fieldId: "body" }, { ja: null }, { ja: "　" }, { ja: "<p>&nbsp;<br></p>" }]) {
     const entry = { ...item, body };
-    assert.equal(selectInformationEntries([entry], "ja", now)[0].hasBody, false);
-    assert.equal(selectInformationEntry(entry, "ja", now).body, null);
+    assert.equal(selectInformationEntries([entry], "ja")[0].hasBody, false);
+    assert.equal(selectInformationEntry(entry, "ja").body, null);
   }
   const englishOnly = { ...item, body: { fieldId: "body", en: item.body.en } };
-  assert.equal(selectInformationEntry(englishOnly, "ja", now).body, null);
-  assert.ok(selectInformationEntry(englishOnly, "en", now).body);
+  assert.equal(selectInformationEntry(englishOnly, "ja").body, null);
+  assert.ok(selectInformationEntry(englishOnly, "en").body);
 });
 
 test("日英で本文とサイト内リンクを切り替え、クエリ・アンカーを維持する", () => {
-  const ja = selectInformationEntry(item, "ja", now);
-  const en = selectInformationEntry(item, "en", now);
+  const ja = selectInformationEntry(item, "ja");
+  const en = selectInformationEntry(item, "en");
   assert.equal(ja.title, item.title.ja);
   assert.equal(en.title, item.title.en);
   assert.equal(en.description, item.description.en);

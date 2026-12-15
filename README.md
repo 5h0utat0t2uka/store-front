@@ -47,7 +47,13 @@ flowchart TD
 
 ## microCMS
 
-Shopifyへの依存を減らすため、バナーとインフォメーションはmicroCMSで管理します
+Shopifyへの依存を減らすため、バナーとインフォメーションは microCMS の[スケジュール機能](https://document.microcms.io/manual/edit-content)で管理します。
+
+
+### キャッシュ
+
+予約によるコンテンツの公開開始・公開終了、公開中の並び替えなどの操作に応じて `/api/revalidate` に POST リクエストが送信されキャッシュのrevalidateが行われます。
+
 
 ### 型生成
 

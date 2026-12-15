@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { BayerDithering } from "@/components/bayer-dithering";
+import { BayerDithering } from "@/components/experimental/bayer-dithering";
 // import { FluidSimulation } from "@/components/experimental/fluid-simulation";
 // import { FlutedGlassBackground } from "@/components/experimental/fractal-glass";
 import { Logo } from "@/components/logo";

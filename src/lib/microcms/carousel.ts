@@ -1,11 +1,9 @@
 import type { Locale } from "@/i18n/config";
-import { isPublished, parseContentLink } from "./content.ts";
+import { parseContentLink } from "./content.ts";
 import type { Carousel } from "./types";
 
-export function selectCarouselSlides(contents: Carousel[], locale: Locale, now: number) {
+export function selectCarouselSlides(contents: Carousel[], locale: Locale) {
   return contents.flatMap((item) => {
-    if (!isPublished(item, now)) return [];
-
     const title = item.title[locale].trim();
     const description = item.description[locale].trim();
     const label = item.label.trim();

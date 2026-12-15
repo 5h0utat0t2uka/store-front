@@ -84,8 +84,6 @@ type __MicroCMSTypegenInformationRead<Options extends __MicroCMSTypegenReadOptio
   title: __MicroCMSTypegenInformationCustomFieldTitleRead<Options>;
   description: __MicroCMSTypegenInformationCustomFieldDescriptionRead<Options>;
   body: __MicroCMSTypegenInformationCustomFieldBodyRead<Options> | null;
-  start: string;
-  end?: string;
 };
 
 export type Information = __MicroCMSTypegenInformationRead<{}>;
@@ -96,8 +94,6 @@ type __MicroCMSTypegenInformationCreate = {
   title: __MicroCMSTypegenInformationCustomFieldTitleCreate;
   description: __MicroCMSTypegenInformationCustomFieldDescriptionCreate;
   body?: __MicroCMSTypegenInformationCustomFieldBodyCreate;
-  start: string;
-  end?: string;
 };
 
 type __MicroCMSTypegenInformationUpdate = {
@@ -106,8 +102,6 @@ type __MicroCMSTypegenInformationUpdate = {
   title?: __MicroCMSTypegenInformationCustomFieldTitleUpdate;
   description?: __MicroCMSTypegenInformationCustomFieldDescriptionUpdate;
   body?: __MicroCMSTypegenInformationCustomFieldBodyUpdate | Record<string, never>;
-  start?: string;
-  end?: string;
 };
 
 type __MicroCMSTypegenCarouselCustomFieldTitleRead<Options extends __MicroCMSTypegenReadOptions = {}> = {
@@ -161,8 +155,6 @@ type __MicroCMSTypegenCarouselRead<Options extends __MicroCMSTypegenReadOptions 
   description: __MicroCMSTypegenCarouselCustomFieldDescriptionRead<Options>;
   link: string;
   label: string;
-  start: string;
-  end?: string;
 };
 
 export type Carousel = __MicroCMSTypegenCarouselRead<{}>;
@@ -174,8 +166,6 @@ type __MicroCMSTypegenCarouselCreate = {
   description: __MicroCMSTypegenCarouselCustomFieldDescriptionCreate;
   link: string;
   label: string;
-  start: string;
-  end?: string;
 };
 
 type __MicroCMSTypegenCarouselUpdate = {
@@ -185,11 +175,9 @@ type __MicroCMSTypegenCarouselUpdate = {
   description?: __MicroCMSTypegenCarouselCustomFieldDescriptionUpdate;
   link?: string;
   label?: string;
-  start?: string;
-  end?: string;
 };
 
 export type MainServiceSchema = {
-  "information": { kind: "list"; content: Information; depths: { 0: __MicroCMSTypegenInformationRead<{ depth: 0 }>; 1: __MicroCMSTypegenInformationRead<{ depth: 1 }>; 2: __MicroCMSTypegenInformationRead<{ depth: 2 }>; 3: __MicroCMSTypegenInformationRead<{ depth: 3 }> }; fieldPaths: "id" | "createdAt" | "updatedAt" | "publishedAt" | "revisedAt" | "date" | "title" | "description" | "body" | "start" | "end"; create: __MicroCMSTypegenExpand<__MicroCMSTypegenInformationCreate>; update: __MicroCMSTypegenExpand<__MicroCMSTypegenInformationUpdate> };
-  "carousel": { kind: "list"; content: Carousel; depths: { 0: __MicroCMSTypegenCarouselRead<{ depth: 0 }>; 1: __MicroCMSTypegenCarouselRead<{ depth: 1 }>; 2: __MicroCMSTypegenCarouselRead<{ depth: 2 }>; 3: __MicroCMSTypegenCarouselRead<{ depth: 3 }> }; fieldPaths: "id" | "createdAt" | "updatedAt" | "publishedAt" | "revisedAt" | "banner" | "title" | "description" | "link" | "label" | "start" | "end"; create: __MicroCMSTypegenExpand<__MicroCMSTypegenCarouselCreate>; update: __MicroCMSTypegenExpand<__MicroCMSTypegenCarouselUpdate> };
+  "information": { kind: "list"; content: Information; depths: { 0: __MicroCMSTypegenInformationRead<{ depth: 0 }>; 1: __MicroCMSTypegenInformationRead<{ depth: 1 }>; 2: __MicroCMSTypegenInformationRead<{ depth: 2 }>; 3: __MicroCMSTypegenInformationRead<{ depth: 3 }> }; fieldPaths: "id" | "createdAt" | "updatedAt" | "publishedAt" | "revisedAt" | "date" | "title" | "description" | "body"; create: __MicroCMSTypegenExpand<__MicroCMSTypegenInformationCreate>; update: __MicroCMSTypegenExpand<__MicroCMSTypegenInformationUpdate> };
+  "carousel": { kind: "list"; content: Carousel; depths: { 0: __MicroCMSTypegenCarouselRead<{ depth: 0 }>; 1: __MicroCMSTypegenCarouselRead<{ depth: 1 }>; 2: __MicroCMSTypegenCarouselRead<{ depth: 2 }>; 3: __MicroCMSTypegenCarouselRead<{ depth: 3 }> }; fieldPaths: "id" | "createdAt" | "updatedAt" | "publishedAt" | "revisedAt" | "banner" | "title" | "description" | "link" | "label"; create: __MicroCMSTypegenExpand<__MicroCMSTypegenCarouselCreate>; update: __MicroCMSTypegenExpand<__MicroCMSTypegenCarouselUpdate> };
 };

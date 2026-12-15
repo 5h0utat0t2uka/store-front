@@ -244,7 +244,7 @@ export type ProductDetail = NonNullable<StorefrontApi.ResultOf<typeof PRODUCT_QU
 // ルートレイアウトの計測スクリプトが参照するショップ情報は App Shell に含める。
 export async function getShopAnalyticsInfo() {
   "use cache";
-  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
+  cacheLife("hours");
 
   const storefront = createCatalogClient();
   const result = await storefront.graphql(SHOP_ANALYTICS_QUERY);
@@ -262,7 +262,7 @@ export async function getShopAnalyticsInfo() {
 
 export async function getHomeProducts(): Promise<ProductSummary[]> {
   "use cache";
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
 
   const result = await createCatalogClient().graphql(HOME_PRODUCTS_QUERY);
   if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join("\n"));

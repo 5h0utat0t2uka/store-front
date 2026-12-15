@@ -1,5 +1,4 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { io } from "next/cache";
 import Image from "next/image";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/card/grid";
@@ -24,13 +23,11 @@ export async function generateMetadata(_props: PageProps<"/[lang]">, parent: Res
 
 async function Carousel() {
   const locale = await getLocale();
-  // 一覧だけをキャッシュし、公開期間はリクエストごとにサーバーで判定する。
-  await io();
   const contents = await getCarouselContents().catch((error: unknown) => {
     console.error("Failed to load the microCMS carousel.", error instanceof Error ? error.message : error);
     return [];
   });
-  const slides = selectCarouselSlides(contents, locale, Date.now());
+  const slides = selectCarouselSlides(contents, locale);
   if (slides.length === 0) return null;
 
   return (
@@ -39,6 +36,7 @@ async function Carousel() {
       aria-roledescription={locale === "ja" ? "カルーセル" : "carousel"}
       aria-label={locale === "ja" ? "ピックアップ" : "Highlights"}
     >
+      {/*<div className={styles.skelton}></div>*/}
       <CarouselTrack>
         {slides.map(({ id, title, description, banner, link, label }, index) => (
           <li key={id} className={styles.item}>
@@ -73,12 +71,11 @@ async function Carousel() {
 
 async function Information() {
   const locale = await getLocale();
-  await io();
   const contents = await getInformationContents().catch((error: unknown) => {
     console.error("Failed to load microCMS information.", error instanceof Error ? error.message : error);
     return [];
   });
-  const entries = selectInformationEntries(contents, locale, Date.now());
+  const entries = selectInformationEntries(contents, locale);
   if (!entries.length) return null;
 
   return (
@@ -113,14 +110,9 @@ async function Products() {
 export default function Home(_props: PageProps<"/[lang]">) {
   return (
     <>
-      <Suspense fallback={<div className={styles.carousel} aria-hidden="true" />}>
-        <Carousel />
-      </Suspense>
-
+      <Carousel />
       <main className={styles.main}>
-        <Suspense fallback={null}>
-          <Information />
-        </Suspense>
+        <Information />
         <section className={styles.features}>
           <h2>Features</h2>
           <ul className={styles.cards}>

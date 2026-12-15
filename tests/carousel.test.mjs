@@ -10,24 +10,11 @@ const slide = {
   description: { fieldId: "description", ja: "フリース", en: "Fleece" },
   link: "/collections/winter?tag=Fleece#items",
   label: "Discover",
-  start: "2026-12-15T15:00:00.000Z",
 };
-const start = Date.parse("2026-12-16T00:00:00+09:00");
-
-test("開始日時を含み、終了日時を含まない。終了未設定なら掲載を続ける", () => {
-  const limited = { ...slide, end: "2026-12-16T15:00:00.000Z" };
-  const end = Date.parse(limited.end);
-  assert.equal(selectCarouselSlides([limited], "ja", start - 1).length, 0);
-  assert.equal(selectCarouselSlides([limited], "ja", start).length, 1);
-  assert.equal(selectCarouselSlides([limited], "ja", end - 1).length, 1);
-  assert.equal(selectCarouselSlides([limited], "ja", end).length, 0);
-  assert.equal(selectCarouselSlides([slide], "ja", end).length, 1);
-  assert.equal(selectCarouselSlides([{ ...slide, end: null }], "ja", end).length, 1);
-});
 
 test("日英の見出し・説明を選び、共通のラベルとリンクの検索条件・アンカーを維持する", () => {
-  const [ja] = selectCarouselSlides([slide], "ja", start);
-  const [en] = selectCarouselSlides([slide], "en", start);
+  const [ja] = selectCarouselSlides([slide], "ja");
+  const [en] = selectCarouselSlides([slide], "en");
   assert.equal(ja.title, "冬の新作");
   assert.equal(ja.description, "フリース");
   assert.equal(en.title, "Winter");
@@ -48,7 +35,7 @@ test("選択した言語の見出し・説明とリンク・ラベルの前後�
     link: " /collections/winter ",
     label: " Discover ",
   };
-  const [item] = selectCarouselSlides([padded], "ja", start);
+  const [item] = selectCarouselSlides([padded], "ja");
   assert.equal(item.title, "冬の新作");
   assert.equal(item.description, "フリース");
   assert.equal(item.link.pathname, "/collections/winter");
@@ -58,16 +45,15 @@ test("選択した言語の見出し・説明とリンク・ラベルの前後�
 test("説明文が空文字または空白だけの言語ではスライドを掲載しない", () => {
   const noJapanese = { ...slide, description: { ...slide.description, ja: "" } };
   const noEnglish = { ...slide, description: { ...slide.description, en: "　 " } };
-  assert.deepEqual(selectCarouselSlides([noJapanese], "ja", start), []);
-  assert.deepEqual(selectCarouselSlides([noEnglish], "en", start), []);
-  assert.equal(selectCarouselSlides([noJapanese], "en", start)[0].description, "Fleece");
-  assert.equal(selectCarouselSlides([noEnglish], "ja", start)[0].description, "フリース");
+  assert.deepEqual(selectCarouselSlides([noJapanese], "ja"), []);
+  assert.deepEqual(selectCarouselSlides([noEnglish], "en"), []);
+  assert.equal(selectCarouselSlides([noJapanese], "en")[0].description, "Fleece");
+  assert.equal(selectCarouselSlides([noEnglish], "ja")[0].description, "フリース");
 });
 
-test("掲載対象だけを管理画面の順序で返し、外部HTTPSリンクはそのまま使う", () => {
-  const external = { ...slide, id: "news", link: "https://example.com/news", start: "1969-12-31T15:00:00.000Z" };
-  const future = { ...slide, id: "future", start: "2027-01-01T00:00:00Z" };
-  const slides = selectCarouselSlides([external, future, slide], "en", start);
+test("microCMS の取得順を保ち、外部HTTPSリンクはそのまま使う", () => {
+  const external = { ...slide, id: "news", link: "https://example.com/news" };
+  const slides = selectCarouselSlides([external, slide], "en");
   assert.deepEqual(
     slides.map(({ id }) => id),
     ["news", "winter"],
@@ -75,11 +61,8 @@ test("掲載対象だけを管理画面の順序で返し、外部HTTPSリンク
   assert.equal(slides[0].link, external.link);
 });
 
-test("公開期間が不正、見出しやラベルが空白、リンクが無効な場合は掲載しない", () => {
+test("見出しやラベルが空白、リンクが無効な場合は掲載しない", () => {
   for (const invalid of [
-    { start: "invalid" },
-    { end: "invalid" },
-    { end: "2025-01-01T00:00:00Z" },
     { title: { ...slide.title, ja: "　" } },
     { label: " " },
     { link: " " },
@@ -88,6 +71,6 @@ test("公開期間が不正、見出しやラベルが空白、リンクが無�
     { link: "//example.com" },
     { link: "/\\example.com" },
   ]) {
-    assert.deepEqual(selectCarouselSlides([{ ...slide, ...invalid }], "ja", start), []);
+    assert.deepEqual(selectCarouselSlides([{ ...slide, ...invalid }], "ja"), []);
   }
 });
