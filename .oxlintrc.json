@@ -1,4 +1,5 @@
 {
+  "ignorePatterns": ["src/lib/microcms/types.ts"],
   "plugins": ["oxc", "typescript", "unicorn", "react", "nextjs", "jsx-a11y"],
   "categories": {
     "correctness": "error"

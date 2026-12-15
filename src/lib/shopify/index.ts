@@ -233,42 +233,9 @@ const RELATED_PRODUCTS_QUERY = gql(
   [PRODUCT_CARD_FRAGMENT],
 );
 
-// オンラインストアの「ページ」（管理画面のオンラインストア → ページ）。body は HTML で返る。
-const PAGE_QUERY = gql(`
-  query PageDetails(
-    $handle: String!
-    $country: CountryCode
-    $language: LanguageCode
-  ) @inContext(country: $country, language: $language) {
-    page(handle: $handle) {
-      id
-      handle
-      title
-      body
-      bodySummary
-      seo {
-        title
-        description
-      }
-    }
-  }
-`);
-
-const PAGE_HANDLES_QUERY = gql(`
-  query PageHandles($first: Int!) {
-    pages(first: $first) {
-      nodes {
-        handle
-      }
-    }
-  }
-`);
-
 export type ProductSummary = StorefrontApi.ResultOf<typeof HOME_PRODUCTS_QUERY>["products"]["nodes"][number];
 
 export type ProductDetail = NonNullable<StorefrontApi.ResultOf<typeof PRODUCT_QUERY>["product"]>;
-
-export type ContentPage = NonNullable<StorefrontApi.ResultOf<typeof PAGE_QUERY>["page"]>;
 
 // 各関数の結果はビルド時の静的生成に含まれ、cacheLife の revalidate の間隔で再検証される。
 // expire を 5 分未満、stale を 30 秒未満、revalidate を 0 にすると静的生成から外れ、
@@ -443,15 +410,15 @@ export async function getRelatedProducts(handle: string): Promise<ProductSummary
   return nodes.filter((node) => node.__typename === "Product");
 }
 
-// ビルド時に生成するページの上限。超えた分は最初のアクセスで生成される。
-const STATIC_PAGE_COUNT = 50;
+// コレクション一覧の取得件数。先頭の1ページ分をビルド時に静的生成する。
+const COLLECTION_PAGE_SIZE = 50;
 
 async function getCollectionListPage(after?: string) {
   "use cache";
   cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
 
   const storefront = createCatalogClient();
-  const result = await storefront.graphql(COLLECTION_LIST_QUERY, { variables: { first: STATIC_PAGE_COUNT, after } });
+  const result = await storefront.graphql(COLLECTION_LIST_QUERY, { variables: { first: COLLECTION_PAGE_SIZE, after } });
   if (result.errors?.length) {
     throw new Error(result.errors.map((error) => error.message).join("\n"));
   }
@@ -478,43 +445,4 @@ export async function getCollectionLinks() {
     links.push(...page.nodes);
   }
   return links.filter(({ isCampaign }) => isCampaign?.value !== "true");
-}
-
-export async function getPageHandles(): Promise<{ handle: string }[]> {
-  "use cache";
-  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
-
-  const storefront = createCatalogClient();
-  const result = await storefront.graphql(PAGE_HANDLES_QUERY, {
-    variables: { first: STATIC_PAGE_COUNT },
-  });
-  if (result.errors?.length) {
-    throw new Error(result.errors.map((error) => error.message).join("\n"));
-  }
-
-  const pages = result.data?.pages?.nodes;
-  if (!Array.isArray(pages)) {
-    throw new Error("Failed to fetch pages from Shopify Storefront API: Invalid response format.");
-  }
-  return pages;
-}
-
-export async function getPageByHandle(handle: string): Promise<ContentPage | null> {
-  "use cache";
-  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
-
-  const storefront = createCatalogClient();
-  const result = await storefront.graphql(PAGE_QUERY, {
-    variables: { handle },
-  });
-  if (result.errors?.length) {
-    throw new Error(result.errors.map((error) => error.message).join("\n"));
-  }
-
-  // 正常な null（ページなし）だけを呼び出し側で notFound() に変換する。
-  // 通信障害や不正なレスポンスをページなしとしてキャッシュしない。
-  if (!result.data || result.data.page === undefined) {
-    throw new Error("Failed to fetch page from Shopify Storefront API: Invalid response format.");
-  }
-  return result.data.page;
 }

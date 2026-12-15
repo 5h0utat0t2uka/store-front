@@ -36,7 +36,7 @@ flowchart TD
 
     browser -->|HTTPS| app
     app -->|商品取得・カート操作| shopify
-    app -->|ブログ記事などの取得| microcms
+    app -->|バナーとインフォメーションを取得| microcms
     app -->|問い合わせ内容を送信| resend
 
     dns -.->|サイトのドメイン| hosting
@@ -44,3 +44,18 @@ flowchart TD
     classDef default stroke:#8b949e
     linkStyle default font-size:12px
 ```
+
+## microCMS
+
+Shopifyへの依存を減らすため、バナーとインフォメーションはmicroCMSで管理します
+
+### 型生成
+
+API スキーマを変更したら、`pnpm generate:microcms` で [microcms-typegen](https://github.com/microcmsio/microcms-ts-typegen) を実行し、生成された `src/lib/microcms/types.ts` をコミットします。対象の API は `microcms-typegen.config.ts` の `endpoints` で指定します。
+
+型生成には `.enc.env` の `MICROCMS_SERVICE_DOMAIN` と `MICROCMS_API_KEY` を使います。型生成を実行する環境では、キーにマネジメント API の[「API情報の取得」権限](https://document.microcms.io/management-api/get-api-info)が必要です。ビルドやサイトの表示にはこの権限は不要です。
+
+## Resend
+
+Shopifyへの依存を減らすため、問い合わせフォームの送信はResendを使います。  
+メルマガの購読に関しては、Shopifyの「顧客アカウント作成」機能を使うため、Resendは使いません。

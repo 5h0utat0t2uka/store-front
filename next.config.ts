@@ -7,9 +7,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   poweredByHeader: false,
-  // images: {
-  //   localPatterns: [{ pathname: "/feature/*.webp", search: "" }],
-  // },
+  images: {
+    remotePatterns: [new URL("https://images.microcms-assets.io/assets/a8bb479d8b8a45f7ac757f105dad24c4/**")],
+    maximumRedirects: 0,
+  },
   turbopack: {
     // ::scroll-button(*), ::scroll-marker:target-current などをパーサーがまだ認識しないため暫定的に追加
     // 対応したら外す

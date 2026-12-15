@@ -25,14 +25,16 @@
     "start": "sops exec-env --same-process .enc.env 'next start'",
     "test": "node --test tests/*.test.mjs",
     "typecheck": "next typegen && tsc --noEmit && pnpm run check:graphql",
+    "generate:microcms": "sops exec-env --same-process .enc.env 'microcms-typegen generate'",
     "check:graphql": "hydrogen gql check --fail-on-warn"
   },
   "dependencies": {
     "@shopify/hydrogen": "2026.10.4",
-    "gen-interface-jp": "0.8.1",
+    "microcms-js-sdk": "^3.6.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sanitize-html": "^2.18.2",
     "temporal-polyfill-lite": "^1.0.2"
   },
   "devDependencies": {
@@ -40,7 +42,9 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
     "babel-plugin-react-compiler": "1.0.0",
+    "microcms-typegen": "^1.0.0",
     "typescript": "6.0.3"
   }
 }
