@@ -192,8 +192,8 @@ importers:
         specifier: 2026.10.4
         version: 2026.10.4(graphql@17.1.0)(react@19.3.1)(typescript@6.0.3)
       gen-interface-jp:
-        specifier: 0.8.0
-        version: 0.8.0
+        specifier: 0.8.1
+        version: 0.8.1
       next:
         specifier: 16.5.1
         version: 16.5.1(@types/node@26.6.11)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -208,8 +208,8 @@ importers:
         version: 1.0.2
     devDependencies:
       '@shopify/cli':
-        specifier: 5.2.1
-        version: 5.2.1
+        specifier: 5.2.2
+        version: 5.2.2
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -785,8 +785,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@shopify/cli@5.2.1':
-    resolution: {integrity: sha512-c7+mJnVtFvwL+DOKKWC5zQtWs2pQOXavj8qRm7CrB959ufijtHLD6OpLhBmozINFRW36vAuW7cFpcfeWlrdjYQ==}
+  '@shopify/cli@5.2.2':
+    resolution: {integrity: sha512-KUN6m/NRm1T0RVfyeEd8hqgyy9ABh5uLyH0nDbiMfqn0NfGooTVHNsKOiaO/hcFW2YXLud8sGtBMpe4rKXP7Dg==}
     engines: {node: '>=22.12.0'}
     os: [darwin, linux, win32]
     hasBin: true
@@ -888,8 +888,8 @@ packages:
     resolution: {integrity: sha512-VyhnebXciFV2DESc+p6B+y0LjSm0krU4OgJN44qFAhBY0TJ+1V61tYD2+wHusZ6F9n5K+vl8k0sTy7PEfV4qpg==}
     engines: {node: '>=16.17'}
 
-  gen-interface-jp@0.8.0:
-    resolution: {integrity: sha512-7rIytSAfuugVjYithrQseT0zqeUIkJd0LY3Ugdfbk/FxzMSeagcskeZlof5uWJ5liW3Zhn7pdLHq2OIvAftx+A==}
+  gen-interface-jp@0.8.1:
+    resolution: {integrity: sha512-G9Xo3b5tjEXnhdhsH/Yjp4YmqKLwM2Znt+NDuDGedGK3UuQ4cFDJaLOxpN275n5TgPBcvdzUuVy0zpC64/UCTg==}
 
   get-stream@8.0.1:
     resolution: {integrity: sha512-VaUJspBffn/LMCJVoMvSAdmscJyS1auj5Zulnn5UoYcY531UWmdwhRWkcGKnGU93m5HSXP9LP2usOryrBtQowA==}
@@ -1462,7 +1462,7 @@ snapshots:
   '@next/swc-win32-x64-msvc@16.5.1':
     optional: true
 
-  '@shopify/cli@5.2.1':
+  '@shopify/cli@5.2.2':
     dependencies:
       '@ast-grep/napi': 0.43.0
       clipboardy: 4.0.0
@@ -1587,7 +1587,7 @@ snapshots:
       signal-exit: 4.1.0
       strip-final-newline: 3.0.0
 
-  gen-interface-jp@0.8.0: {}
+  gen-interface-jp@0.8.1: {}
 
   get-stream@8.0.1: {}
 
