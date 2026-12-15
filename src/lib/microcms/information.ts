@@ -1,6 +1,5 @@
 import "temporal-polyfill-lite/global";
 import type { Locale } from "@/i18n/config";
-import { isPublished } from "./content.ts";
 import type { Information } from "./types";
 
 // リッチエディタの空段落や改行は未入力扱い。画像だけの本文は残す。
@@ -8,8 +7,7 @@ export function hasInformationBody(html: string) {
   return Boolean(html.replace(/<(?!img\b)[^<>]*>|&nbsp;/gi, "").trim());
 }
 
-export function selectInformationEntry(item: Information, locale: Locale, now: number) {
-  if (!isPublished(item, now)) return null;
+export function selectInformationEntry(item: Information, locale: Locale) {
   const title = item.title[locale].trim();
   const description = item.description[locale].trim();
   if (!title || !description || !Number.isFinite(Date.parse(item.date))) return null;
@@ -19,9 +17,9 @@ export function selectInformationEntry(item: Information, locale: Locale, now: n
   return { id: item.id, date: item.date, title, description, body };
 }
 
-export function selectInformationEntries(contents: Information[], locale: Locale, now: number) {
+export function selectInformationEntries(contents: Information[], locale: Locale) {
   return contents.flatMap((item) => {
-    const entry = selectInformationEntry(item, locale, now);
+    const entry = selectInformationEntry(item, locale);
     if (!entry) return [];
     const { body, ...summary } = entry;
     const displayDate = Temporal.Instant.fromEpochMilliseconds(Date.parse(entry.date))

@@ -8,6 +8,27 @@
   margin-inline: auto;
   margin-block-end: calc(var(--space) * 6);
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+  /*> .skelton {
+    display: grid;
+    inline-size: calc(100% - 2 * var(--slide-peek));
+    justify-self: center;
+    aspect-ratio: 9 / 13;
+    clip-path: inset(0 round 0.75rem);
+    background: color-mix(in oklab, currentColor 4%, transparent);
+    @media (min-aspect-ratio: 0.8) {
+      aspect-ratio: 8 / 5;
+    }
+    &::before {
+      content: "";
+      mask-image: var(--icon-loading);
+      aspect-ratio: 1;
+      background-color: currentColor;
+      place-self: center;
+      block-size: 3rem;
+      display: grid;
+    }
+  }*/
+
   &:empty::before {
     content: "";
     inline-size: calc(100% - 2 * var(--slide-peek));

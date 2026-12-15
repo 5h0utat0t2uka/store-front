@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "microcms-js-sdk";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
+import { cacheTags } from "./cache";
 import type { MainServiceSchema } from "./types";
 
 function createMicroCMSClient() {
@@ -28,7 +29,8 @@ async function getAllPages<T>(load: (offset: number) => Promise<{ contents: T[];
 
 export async function getCarouselContents() {
   "use cache: remote";
-  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
+  cacheLife("hours");
+  cacheTag(cacheTags.carousel);
 
   const client = createMicroCMSClient();
   return getAllPages((offset) => client.getList({ endpoint: "carousel", ...pageOptions(offset) }));
@@ -36,7 +38,8 @@ export async function getCarouselContents() {
 
 export async function getInformationContents() {
   "use cache: remote";
-  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
+  cacheLife("hours");
+  cacheTag(cacheTags.information);
 
   const client = createMicroCMSClient();
   return getAllPages((offset) => client.getList({ endpoint: "information", ...pageOptions(offset) }));

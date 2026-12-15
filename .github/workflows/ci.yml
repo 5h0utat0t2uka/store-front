@@ -67,8 +67,10 @@ jobs:
 
       - name: Build
         # CI uses runner environment variables instead of local SOPS credentials.
-        # The build prerenders catalog pages, so it fetches from the Shopify store.
+        # The build prerenders the Shopify catalog, carousel, and information pages.
         env:
           PUBLIC_STORE_DOMAIN: ${{ secrets.PUBLIC_STORE_DOMAIN }}
           SHOPIFY_STOREFRONT_PRIVATE_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_PRIVATE_TOKEN }}
+          MICROCMS_SERVICE_DOMAIN: ${{ secrets.MICROCMS_SERVICE_DOMAIN }}
+          MICROCMS_API_KEY: ${{ secrets.MICROCMS_API_KEY }}
         run: pnpm exec next build

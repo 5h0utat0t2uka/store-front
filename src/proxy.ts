@@ -70,6 +70,11 @@ function handleStorefront(request: NextRequest) {
 }
 
 export function proxy(request: NextRequest) {
+  // microCMS からの通知は Route Handler で署名を検証する。
+  if (request.method === "POST" && request.nextUrl.pathname === "/api/revalidate") {
+    return NextResponse.next();
+  }
+
   const username = process.env.CREDENTIAL_USERNAME;
   const password = process.env.CREDENTIAL_PASSWORD;
   if (!username || !password) {
