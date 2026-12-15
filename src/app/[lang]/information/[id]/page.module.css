@@ -1,12 +1,14 @@
 .main {
   padding-block: var(--space);
   line-height: 1.8;
+  overflow-wrap: anywhere;
 
   > article {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--space) * 2);
     align-items: start;
+
     > header > h1 {
       margin-block-start: 0;
       font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
@@ -28,5 +30,29 @@
         scrollbar-width: none;
       }
     }
+  }
+}
+
+.body {
+  > * + * {
+    margin-block-start: 1.25em;
+  }
+
+  > h2:not(:first-child) {
+    margin-block-start: 2em;
+  }
+
+  ol {
+    list-style-type: decimal;
+    padding-inline-start: 1.5em;
+  }
+
+  img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  pre {
+    overflow-x: auto;
   }
 }

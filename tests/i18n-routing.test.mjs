@@ -12,7 +12,7 @@ test("対応する言語コードだけを受け付ける", () => {
 });
 
 test("日本語ページだけを内部で書き換え、明示された /ja は公開URLへ戻す", () => {
-  for (const path of ["/", "/about", "/english", "/features", "/products/a.b", "/pages/%E4%BE%8B"]) {
+  for (const path of ["/", "/about", "/english", "/features", "/products/a.b", "/collections/%E4%BE%8B"]) {
     const suffix = path === "/" ? "" : path;
     assert.deepEqual(getPageRoute(path), { type: "rewrite", pathname: `/ja${suffix}` });
     assert.deepEqual(getPageRoute(`/ja${suffix}`), { type: "redirect", status: 308, pathname: path });

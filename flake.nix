@@ -5,6 +5,10 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
     git-hooks.url = "github:cachix/git-hooks.nix";
+    microcms-skills = {
+      url = "github:microcmsio/skills";
+      flake = false;
+    };
   };
 
   outputs =
@@ -12,6 +16,7 @@
       nixpkgs,
       flake-utils,
       git-hooks,
+      microcms-skills,
       ...
     }:
     flake-utils.lib.eachDefaultSystem (
@@ -23,6 +28,11 @@
         runtimes = import ./nix/runtimes.nix {
           inherit pkgs system;
         };
+        projectSkills = [
+          "${microcms-skills}/skills/microcms-docs"
+          "${microcms-skills}/skills/microcms-guide"
+          "${microcms-skills}/skills/microcms-nextjs"
+        ];
         preCommit = import ./nix/pre-commit.nix {
           inherit
             pkgs
@@ -54,6 +64,19 @@
           ++ preCommit.enabledPackages;
           shellHook = ''
             ${preCommit.shellHook}
+            (
+              set -e
+              root="$(git rev-parse --show-toplevel)"
+              mkdir -p "$root/.agents/skills"
+              for skill in ${pkgs.lib.escapeShellArgs projectSkills}; do
+                link="$root/.agents/skills/$(basename "$skill")"
+                if [ -e "$link" ] && [ ! -L "$link" ]; then
+                  echo "Skipping existing skill: $link" >&2
+                  continue
+                fi
+                ln -sfn "$skill" "$link"
+              done
+            )
             echo "node: $(node -v)"
             echo "pnpm: $(pnpm -v)"
           '';

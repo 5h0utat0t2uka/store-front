@@ -74,19 +74,9 @@
   text-wrap: pretty;
 }
 
-:where(h1) {
-  /*
-  * Adjusts user agent (UA) styles for `h1` elements within sectioning content.
-  * This addresses DevTools warnings that appear when `h1` elements nested within sectioning content lack `font-size` and `margin` properties.
-  * @see https://html.spec.whatwg.org/#sections-and-headings
-  */
-  margin-block: 0.67em;
-  font-size: 2em;
-}
-
-:where(h2, h3, h4, h5, h6) {
+:where(h1, h2, h3, h4, h5, h6) {
   /* The `margin-block` specified in the User Agent (UA) stylesheet is often unnecessary, so it is reset. */
-  margin-block: unset;
+  margin: unset;
 }
 
 :where(search) {

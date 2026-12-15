@@ -53,6 +53,22 @@
         "type": "github"
       }
     },
+    "microcms-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793863986,
+        "narHash": "sha256-kpSsxdn87JsdbnB3fwLaHmYDOz+e0gJNoqkU2hX3MKY=",
+        "owner": "microcmsio",
+        "repo": "skills",
+        "rev": "d084ccb42140f1beea7b16dba01127921362b3c4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "microcmsio",
+        "repo": "skills",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1787631388,
@@ -89,6 +105,7 @@
       "inputs": {
         "flake-utils": "flake-utils",
         "git-hooks": "git-hooks",
+        "microcms-skills": "microcms-skills",
         "nixpkgs": "nixpkgs_2"
       }
     },

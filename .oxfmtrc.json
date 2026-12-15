@@ -1,4 +1,5 @@
 {
+  "ignorePatterns": ["src/lib/microcms/types.ts"],
   "printWidth": 120,
   "sortImports": {
     "newlinesBetween": false

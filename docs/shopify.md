@@ -75,9 +75,6 @@ EC用のポリシーは `src/app/[lang]/policies/(store)/<handle>/` にありま
 | `/collections/[handle]` の詳細・商品ID一覧 | `getCollectionIndex(handle)` でハンドル別に詳細と表示順の全IDをリモートキャッシュ | 1分 | 1分 | 5分 |
 | `/collections` の一覧・静的生成用ハンドル | `getCollectionListPage()` のカーソル別。両用途が同じ取得結果を利用 | 5分 | 5分 | 1時間 |
 | 計測用のショップ情報 | `getShopAnalyticsInfo()` で取得するショップ ID と現在のマーケットの通貨 | 5分 | 5分 | 1時間 |
-| トップのカルーセル | `getHomeCarouselSlides()` が `custom.home_carousel_slides` から組み立てたスライド一覧 | 5分 | 5分 | 1時間 |
-| トップのお知らせ | `getInformationEntries()` が日付を整形し、新しい順に並べた一覧 | 5分 | 5分 | 1時間 |
-| Shopifyの固定ページ | `getPageByHandle()` はハンドル別。静的生成用の `getPageHandles()` は別のキャッシュ | 5分 | 5分 | 1時間 |
 
 ## ページ送り
 

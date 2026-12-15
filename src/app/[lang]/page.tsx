@@ -1,16 +1,17 @@
 import type { Metadata, ResolvingMetadata } from "next";
+import { io } from "next/cache";
 import Image from "next/image";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/card/grid";
 import { CarouselTrack } from "@/components/carousel/track";
-import { ShopifyImage } from "@/components/image/shopify";
 import { IMAGE_SIZES, STORE_ENABLED } from "@/constants";
 import Link from "@/i18n/client";
-import { getDictionary } from "@/i18n/server";
+import { getDictionary, getLocale } from "@/i18n/server";
 import { createPageMetadata } from "@/lib/metadata";
+import { selectCarouselSlides } from "@/lib/microcms/carousel";
+import { getCarouselContents, getInformationContents } from "@/lib/microcms/client";
+import { selectInformationEntries } from "@/lib/microcms/information";
 import { getHomeProducts } from "@/lib/shopify";
-import { getHomeCarouselSlides } from "@/lib/shopify/carousel";
-import { getInformationEntries } from "@/lib/shopify/information";
 import { features } from "./features/_data";
 import styles from "./page.module.css";
 
@@ -22,33 +23,44 @@ export async function generateMetadata(_props: PageProps<"/[lang]">, parent: Res
 }
 
 async function Carousel() {
-  const slides = await getHomeCarouselSlides();
+  const locale = await getLocale();
+  // 一覧だけをキャッシュし、公開期間はリクエストごとにサーバーで判定する。
+  await io();
+  const contents = await getCarouselContents().catch((error: unknown) => {
+    console.error("Failed to load the microCMS carousel.", error instanceof Error ? error.message : error);
+    return [];
+  });
+  const slides = selectCarouselSlides(contents, locale, Date.now());
   if (slides.length === 0) return null;
 
   return (
-    <section className={styles.carousel} aria-roledescription="carousel" aria-label="Highlights">
+    <section
+      className={styles.carousel}
+      aria-roledescription={locale === "ja" ? "カルーセル" : "carousel"}
+      aria-label={locale === "ja" ? "ピックアップ" : "Highlights"}
+    >
       <CarouselTrack>
-        {slides.map(({ id, title, description, image, link, linkLabel }, index) => (
+        {slides.map(({ id, title, description, banner, link, label }, index) => (
           <li key={id} className={styles.item}>
-            <ShopifyImage
-              src={image.url}
-              alt={image.altText ?? ""}
+            <Image
+              src={banner.url}
+              alt={banner.alt ?? ""}
               fill
               sizes={index === 0 ? IMAGE_SIZES.homeCarousel : "auto"}
               loading={index === 0 ? "eager" : "lazy"}
-              fetchPriority={index === 0 ? "high" : "auto"}
+              fetchPriority={index === 0 ? "high" : "low"}
               decoding={index === 0 ? "sync" : "auto"}
             />
             <div className={styles.caption}>
               <h2 className={styles.heading}>{title}</h2>
-              {description && <p className={styles.description}>{description}</p>}
+              <p className={styles.description}>{description}</p>
               {typeof link === "string" ? (
                 <a className={styles.link} href={link} target="_blank" rel="noopener noreferrer">
-                  {linkLabel}
+                  {label}
                 </a>
               ) : (
                 <Link className={styles.link} href={link} prefetch={index === 0 ? true : "auto"}>
-                  {linkLabel}
+                  {label}
                 </Link>
               )}
             </div>
@@ -60,7 +72,13 @@ async function Carousel() {
 }
 
 async function Information() {
-  const entries = await getInformationEntries();
+  const locale = await getLocale();
+  await io();
+  const contents = await getInformationContents().catch((error: unknown) => {
+    console.error("Failed to load microCMS information.", error instanceof Error ? error.message : error);
+    return [];
+  });
+  const entries = selectInformationEntries(contents, locale, Date.now());
   if (!entries.length) return null;
 
   return (
@@ -68,12 +86,12 @@ async function Information() {
       <h2>Information</h2>
       <div>
         <ul className={styles.list}>
-          {entries.map(({ id, publishedAt, displayDate, title, summary, pageHandle }) => (
+          {entries.map(({ id, date, displayDate, title, description, hasBody }) => (
             <li key={id} className={styles.item}>
-              <time dateTime={publishedAt}>{displayDate}</time>
+              <time dateTime={date}>{displayDate}</time>
               <div>
-                <h3>{pageHandle ? <Link href={`/pages/${encodeURIComponent(pageHandle)}`}>{title}</Link> : title}</h3>
-                <p>{summary}</p>
+                <h3>{hasBody ? <Link href={`/information/${encodeURIComponent(id)}`}>{title}</Link> : title}</h3>
+                <p>{description}</p>
               </div>
             </li>
           ))}
@@ -95,14 +113,14 @@ async function Products() {
 export default function Home(_props: PageProps<"/[lang]">) {
   return (
     <>
-      {STORE_ENABLED && <Carousel />}
+      <Suspense fallback={<div className={styles.carousel} aria-hidden="true" />}>
+        <Carousel />
+      </Suspense>
 
       <main className={styles.main}>
-        {STORE_ENABLED && (
-          <Suspense fallback={null}>
-            <Information />
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <Information />
+        </Suspense>
         <section className={styles.features}>
           <h2>Features</h2>
           <ul className={styles.cards}>
