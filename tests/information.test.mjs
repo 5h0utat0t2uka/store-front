@@ -21,17 +21,19 @@ const item = {
 };
 const now = Date.parse("2026-12-16T00:00:00+09:00");
 
-test("表示日は日本時間で日付順に並べ、本文がないお知らせも一覧に残す", () => {
+test("掲載期間外を除いて取得順を保ち、本文がないお知らせも日本時間の日付で表示する", () => {
   const older = { ...item, id: "maintenance", date: "2026-10-23T15:00:00.000Z", body: { fieldId: "body" } };
-  const entries = selectInformationEntries([older, item], "ja", now);
+  const future = { ...item, id: "future", start: "2027-01-01T00:00:00Z" };
+  const oldest = { ...item, id: "opening", date: "2026-09-10T15:00:00.000Z" };
+  const entries = selectInformationEntries([older, future, item, oldest], "ja", now);
   assert.deepEqual(
     entries.map((entry) => entry.displayDate),
-    ["2026-11-23", "2026-10-24"],
+    ["2026-10-24", "2026-11-23", "2026-09-11"],
   );
-  assert.equal(entries[0].date, item.date);
-  assert.equal(entries[0].description, item.description.ja);
-  assert.equal(entries[0].hasBody, true);
-  assert.equal(entries[1].hasBody, false);
+  assert.equal(entries[1].date, item.date);
+  assert.equal(entries[1].description, item.description.ja);
+  assert.equal(entries[0].hasBody, false);
+  assert.equal(entries[1].hasBody, true);
   assert.ok(entries.every((entry) => !("body" in entry)));
 });
 

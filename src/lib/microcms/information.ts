@@ -20,16 +20,14 @@ export function selectInformationEntry(item: Information, locale: Locale, now: n
 }
 
 export function selectInformationEntries(contents: Information[], locale: Locale, now: number) {
-  return contents
-    .flatMap((item) => {
-      const entry = selectInformationEntry(item, locale, now);
-      if (!entry) return [];
-      const { body, ...summary } = entry;
-      const displayDate = Temporal.Instant.fromEpochMilliseconds(Date.parse(entry.date))
-        .toZonedDateTimeISO("Asia/Tokyo")
-        .toPlainDate()
-        .toString();
-      return [{ ...summary, displayDate, hasBody: Boolean(body) }];
-    })
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  return contents.flatMap((item) => {
+    const entry = selectInformationEntry(item, locale, now);
+    if (!entry) return [];
+    const { body, ...summary } = entry;
+    const displayDate = Temporal.Instant.fromEpochMilliseconds(Date.parse(entry.date))
+      .toZonedDateTimeISO("Asia/Tokyo")
+      .toPlainDate()
+      .toString();
+    return [{ ...summary, displayDate, hasBody: Boolean(body) }];
+  });
 }
