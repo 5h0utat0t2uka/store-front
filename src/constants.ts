@@ -42,7 +42,7 @@ export const MENU_LINKS = [
   ...(STORE_ENABLED ? [{ key: "products", href: "/products" } as const] : []),
   { key: "features", href: "/features" },
   ...(STORE_ENABLED ? [{ key: "collections", href: "/collections" } as const] : []),
-  { key: "blog", href: null },
+  { key: "about", href: "/about" },
   { key: "contact", href: "/contact" },
 ] as const;
 

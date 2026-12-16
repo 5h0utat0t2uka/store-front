@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CookieSettingsButton } from "@/components/cookie";
-import { META } from "@/constants";
+import { META, STORE_ENABLED } from "@/constants";
 import ja from "@/i18n/dictionaries/ja";
 import { COOKIE_PURPOSES } from "@/lib/cookie-consent";
 import { BrowserLinks, ProviderLinks } from "./links";
@@ -15,7 +15,7 @@ export const toc = {
 export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
   return (
     <>
-      <time dateTime="2026-12-01">最終更新日: 2026年12月1日</time>
+      <time dateTime="2026-12-17">最終更新日: 2026年12月17日</time>
       <p>
         {META.name}
         （以下「本サイト」）は、利用者の利便性向上、サービス改善、広告配信などのためにクッキー（Cookie）およびこれに類する技術を使用します。
@@ -45,6 +45,14 @@ export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
         本サイトでは下記<q>{ja.cookie.settings}</q>
         から、必須クッキーを除くすべてのクッキーの有効・無効を選択することができます。この設定はいつでも変更可能で、設定した内容は関連するポリシーの内容に変更があった場合、あるいは1年間のいずれか短い期間保存されます。
       </p>
+      {STORE_ENABLED && (
+        <p>
+          「{ja.cookie.sale_of_data}
+          」は、広告目的の個人データの販売・共有について、このブラウザで個別に選択する項目です。
+          初期状態はオフで、「全て同意」には含まれません。いつでもチェックを外して保存すると許可を撤回できます。
+          ブラウザでGlobal Privacy Control（GPC）が有効な場合はオフに固定します。
+        </p>
+      )}
       <ul>
         <li>
           <CookieSettingsButton className={styles.button}>{ja.cookie.settings}</CookieSettingsButton>

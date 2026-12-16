@@ -3,7 +3,9 @@ import test from "node:test";
 import { saveChoice, savePreferredLocale } from "../src/components/cookie/consent.ts";
 import { CONSENT_VERSION } from "../src/constants.ts";
 import {
+  ALL_OPTIONAL,
   COOKIE_CHOICE,
+  COOKIE_PURPOSES,
   encodeCookieChoice,
   ESSENTIAL_ONLY,
   LANG_COOKIE,
@@ -25,8 +27,22 @@ test("バージョンのない選択は v1 の間だけ引き継ぐ", () => {
   ];
   for (const [value, analytics, preferences, marketing] of legacyChoices) {
     const header = `${COOKIE_CHOICE}=${value}`;
-    assert.deepEqual(readCookieChoice(header, "v1"), { analytics, preferences, marketing });
+    assert.deepEqual(readCookieChoice(header, "v1"), { analytics, preferences, marketing, sale_of_data: false });
     assert.equal(readCookieChoice(header, "v2"), null);
+  }
+});
+
+test("販売・共有は従来のCookie設定や全て同意では許可せず、単独でも保存・撤回できる", () => {
+  assert.deepEqual(COOKIE_PURPOSES, ["analytics", "preferences", "marketing"]);
+  assert.equal(ESSENTIAL_ONLY.sale_of_data, false);
+  assert.equal(ALL_OPTIONAL.sale_of_data, false);
+  assert.deepEqual(readCookieChoice(`${COOKIE_CHOICE}=v1:analytics.preferences.marketing`, "v1"), ALL_OPTIONAL);
+  assert.equal(readCookieChoice(`${COOKIE_CHOICE}=sale_of_data`, "v1"), null);
+  for (const cookies of [ESSENTIAL_ONLY, ALL_OPTIONAL]) {
+    const choice = { ...cookies, sale_of_data: true };
+    const header = `${COOKIE_CHOICE}=${encodeCookieChoice(choice)}`;
+    assert.deepEqual(readCookieChoice(header), choice);
+    assert.deepEqual(readCookieChoice(`${COOKIE_CHOICE}=${encodeCookieChoice(cookies)}`), cookies);
   }
 });
 
@@ -66,7 +82,7 @@ test("任意の3用途を独立して保存し、対応するShopify Cookieだ�
   for (const analytics of [false, true]) {
     for (const preferences of [false, true]) {
       for (const marketing of [false, true]) {
-        const choice = { analytics, preferences, marketing };
+        const choice = { analytics, preferences, marketing, sale_of_data: false };
         const value = encodeCookieChoice(choice);
         assert.ok(value.startsWith(`${CONSENT_VERSION}:`));
         const header = [`${COOKIE_CHOICE}=${value}`, ...cookies].join("; ");

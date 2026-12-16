@@ -1,5 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "pnpm exec next build",
-  "regions": ["hnd1", "iad1"]
+  "regions": ["hnd1", "iad1"],
+  "routes": [
+    {
+      "src": "/api/revalidate",
+      "methods": ["POST"],
+      "missing": [
+        {
+          "type": "header",
+          "key": "x-microcms-signature"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    }
+  ]
 }

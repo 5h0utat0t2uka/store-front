@@ -10,15 +10,19 @@ export default {
       products: "Products",
       features: "Features",
       collections: "Categories",
-      blog: "Blog",
+      about: "About",
       contact: "Contact",
     } satisfies Record<MenuKey, string>,
   },
   cookie: {
-    settings: "Cookie設定",
+    settings: "設定",
     analytics: "アナリティクス",
     preferences: "パーソナライズ",
     marketing: "マーケティング",
+    sale_of_data: "個人データの販売・共有",
+    // saleDescription:
+    //   "複数のストアやサイトでの行動に基づく広告のために、Shopifyや広告事業者への個人データの販売・共有を許可します。",
+    // gpc: "ブラウザのGlobal Privacy Control（GPC）が有効なため、個人データの販売・共有は許可できません。",
   },
   common: {
     // form: {
@@ -33,7 +37,7 @@ export default {
   },
   page: {
     "/": {
-      title: "ホーム",
+      title: "Home",
     },
     "/about": {
       title: "私たちについて",
