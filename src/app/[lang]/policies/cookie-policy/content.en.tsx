@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CookieSettingsButton } from "@/components/cookie";
-import { META } from "@/constants";
+import { META, STORE_ENABLED } from "@/constants";
 import en from "@/i18n/dictionaries/en";
 import { COOKIE_PURPOSES } from "@/lib/cookie-consent";
 import type { toc as japaneseToc } from "./content.ja";
@@ -16,7 +16,7 @@ export const toc = {
 export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
   return (
     <>
-      <time dateTime="2026-12-01">Last updated December 1, 2026</time>
+      <time dateTime="2026-12-17">Last updated December 17, 2026</time>
       <p>
         At {META.name}, we use cookies and similar technologies to make this site easier to use, improve our services,
         and show you ads.
@@ -47,6 +47,13 @@ export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
         Select <q>{en.cookie.settings}</q> below to turn nonessential cookies on or off. You can change your choices at
         any time. We save your choices for one year or until a related policy changes, whichever comes first.
       </p>
+      {STORE_ENABLED && (
+        <p>
+          <q>{en.cookie.sale_of_data}</q> is a separate choice for advertising in this browser. It is off by default and
+          excluded from “Accept all”. To withdraw permission, uncheck the box and save your settings. The option stays
+          off when your browser has Global Privacy Control (GPC) enabled.
+        </p>
+      )}
       <ul>
         <li>
           <CookieSettingsButton className={styles.button}>{en.cookie.settings}</CookieSettingsButton>

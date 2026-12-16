@@ -2,6 +2,7 @@ import type { Metadata, ResolvingMetadata } from "next";
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/card/grid";
 import { STORE_ENABLED } from "@/constants";
+import { getLocale } from "@/i18n/server";
 import { createPageMetadata } from "@/lib/metadata";
 import { getProductCardByHandle } from "@/lib/shopify";
 import Header from "../_components/header";
@@ -31,14 +32,19 @@ async function FeaturedProduct() {
   );
 }
 
-export default function Page() {
+export default async function Page() {
+  const lang = await getLocale();
   return (
     <main>
       <Header feature={feature} />
-      <Suspense fallback={null}>
-        <p>このページはNext.jsで自由に作成できる非CMS管理のLPで、商品データをShopifyから取得・掲載が可能です。</p>
-        {STORE_ENABLED && <FeaturedProduct />}
-      </Suspense>
+      <article className={styles.content}>
+        <p>
+          {lang === "ja"
+            ? "このページはNext.jsで自由に作成できる非CMS管理のLPで、商品データをShopifyから取得・掲載が可能です。"
+            : "This page is a non-CMS-managed landing page that you can freely create using Next.js, and it allows you to retrieve and display product data from Shopify."}
+        </p>
+        <Suspense fallback={null}>{STORE_ENABLED && <FeaturedProduct />}</Suspense>
+      </article>
       {/*{relatedFeatures.length > 0 && (
         <section className={styles.related}>
           <h2>Related Features</h2>

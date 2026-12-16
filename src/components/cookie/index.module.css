@@ -30,7 +30,7 @@
   }
   > p {
     font-size: calc((11 + (13 - 11) * var(--fluid)) / var(--font-basis) * 1rem);
-    text-wrap: pretty;
+    /*text-wrap: pretty;*/
     color: var(--secondary);
     margin-block-end: 1em;
     > a {
@@ -120,10 +120,14 @@
         > label {
           display: flex;
           gap: 0.5em;
-          align-items: baseline;
+          align-items: center;
           inline-size: fit-content;
           font-size: var(--font-md);
-          /*min-block-size: 1.5rem;*/
+          min-block-size: 44px;
+        }
+        > input:disabled,
+        > input:disabled + label {
+          cursor: not-allowed;
         }
         p {
           grid-area: 2 / 2;

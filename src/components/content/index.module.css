@@ -1,4 +1,5 @@
 .body {
+  font-size: var(--font-md);
   > * + * {
     margin-block-start: 1.25em;
   }

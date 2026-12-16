@@ -2,7 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 import type { Locale } from "@/i18n/config";
+import { STORE_ENABLED } from "../../constants.ts";
 import {
+  CONSENT_KEYS,
   COOKIE_CHOICE,
   COOKIE_PURPOSES,
   type CookieChoice,
@@ -11,9 +13,15 @@ import {
   readCookieChoice,
 } from "../../lib/cookie-consent.ts";
 
-type Consent = { choiceLoaded: boolean; choice: CookieChoice | null; analytics: boolean; failed: boolean };
+type Consent = {
+  choiceLoaded: boolean;
+  choice: CookieChoice | null;
+  gpc: boolean;
+  analytics: boolean;
+  failed: boolean;
+};
 
-const initial: Consent = { choiceLoaded: false, choice: null, analytics: false, failed: false };
+const initial: Consent = { choiceLoaded: false, choice: null, gpc: false, analytics: false, failed: false };
 const listeners = new Set<() => void>();
 let state = initial;
 let privacy: NonNullable<Window["Shopify"]>["customerPrivacy"] | undefined;
@@ -42,7 +50,13 @@ function restoreChoice() {
 }
 
 function sameChoice(a: CookieChoice | null, b: CookieChoice | null) {
-  return COOKIE_PURPOSES.every((purpose) => a?.[purpose] === b?.[purpose]);
+  return CONSENT_KEYS.every((key) => a?.[key] === b?.[key]);
+}
+
+function hasGlobalPrivacyControl() {
+  return (
+    typeof navigator !== "undefined" && "globalPrivacyControl" in navigator && navigator.globalPrivacyControl === true
+  );
 }
 
 function writeCookie(name: typeof COOKIE_CHOICE | typeof LANG_COOKIE, value: string | null) {
@@ -58,11 +72,19 @@ export function savePreferredLocale(locale: Locale) {
   if (restoreChoice()?.preferences) writeCookie(LANG_COOKIE, locale);
 }
 
-function applyChoice(choice: CookieChoice | null) {
+function applyChoice(requested: CookieChoice | null, save = false) {
+  const gpc = hasGlobalPrivacyControl();
+  // GPC が有効になったら、以前の許可を破棄する。解除後も自動では許可しない。
+  const choice = requested?.sale_of_data && (gpc || !STORE_ENABLED) ? { ...requested, sale_of_data: false } : requested;
+  if (choice && (save || choice !== requested)) {
+    choiceToWrite = save ? choice : null;
+    writeCookie(COOKIE_CHOICE, encodeCookieChoice(choice));
+    channel?.postMessage("changed");
+  }
   if (!choice?.preferences) writeCookie(LANG_COOKIE, null);
   // 他の用途だけを変更したときは、同じページの閲覧を二重に計測しない。
   const keepAnalytics = state.analytics && choice?.analytics === true && restoreChoice()?.analytics === true;
-  const next: Consent = { choiceLoaded: true, choice, analytics: keepAnalytics, failed: unavailable };
+  const next: Consent = { choiceLoaded: true, choice, gpc, analytics: keepAnalytics, failed: unavailable };
   update(next);
   if (!choice?.analytics) {
     try {
@@ -78,20 +100,28 @@ function applyChoice(choice: CookieChoice | null) {
   pending = pending.then(async () => {
     if (state !== next) return;
     try {
-      if (COOKIE_PURPOSES.some((purpose) => choice[purpose]) && !sameChoice(restoreChoice(), choice)) {
-        update({ ...next, analytics: false, failed: true });
-        return;
-      }
       // 以前の回答を読むだけの再訪では、Shopify 側の同意を上書きしない。
-      if (sameChoice(choiceToWrite, choice)) {
-        await api.setTrackingConsent({ ...choice, sale_of_data: false });
+      const writing = sameChoice(choiceToWrite, choice);
+      if (writing) {
+        if (CONSENT_KEYS.some((key) => choice[key]) && !sameChoice(restoreChoice(), choice)) {
+          choiceToWrite = null;
+          update({ ...next, analytics: false, failed: true });
+          return;
+        }
+        if (choice.sale_of_data && hasGlobalPrivacyControl()) {
+          saveChoice({ ...choice, sale_of_data: false });
+          return;
+        }
+        await api.setTrackingConsent({ ...choice });
         if (state !== next) return;
         choiceToWrite = null;
-        channel?.postMessage("synced");
       }
-      if (state !== next) return;
       const saved = restoreChoice();
       const recorded = api.currentVisitorConsent();
+      const saleAllowed = api.saleOfDataAllowed();
+      // 未回答 ("") は拒否 ("no") と区別し、記録と実際の許可状態の両方を確認する。
+      const saleMatches =
+        recorded.sale_of_data === (choice.sale_of_data ? "yes" : "no") && saleAllowed === choice.sale_of_data;
       const analytics =
         choice.analytics &&
         saved?.analytics === true &&
@@ -100,27 +130,37 @@ function applyChoice(choice: CookieChoice | null) {
       const failed =
         !sameChoice(saved, choice) ||
         COOKIE_PURPOSES.some((purpose) => choice[purpose] !== (recorded[purpose] === "yes")) ||
+        !saleMatches ||
         (choice.analytics && !analytics);
-      finishSetup?.();
-      update({ ...next, analytics, failed });
+      // 送信した許可が反映されなければ、再度チェックが必要。別タブでの同期中は上書きしない。
+      const confirmed = saleMatches ? choice : { ...choice, sale_of_data: false };
+      if (writing && choice.sale_of_data && !saleMatches && sameChoice(saved, choice)) {
+        writeCookie(COOKIE_CHOICE, encodeCookieChoice(confirmed));
+        channel?.postMessage("changed");
+      }
+      if (!failed) {
+        finishSetup?.();
+        if (writing) channel?.postMessage("synced");
+      }
+      update({ ...next, choice: confirmed, analytics: analytics && !failed, failed });
     } catch {
-      if (state === next) update({ ...next, analytics: false, failed: true });
+      if (state === next) {
+        choiceToWrite = null;
+        update({ ...next, analytics: false, failed: true });
+      }
     }
   });
 }
 
 // この値は利用者が選択したときだけ保存する。未選択を拒否として Shopify に記録しない。
 export function saveChoice(choice: CookieChoice) {
-  choiceToWrite = choice;
-  writeCookie(COOKIE_CHOICE, encodeCookieChoice(choice));
-  applyChoice(choice);
-  channel?.postMessage("changed");
+  applyChoice(choice, true);
 }
 
 export function observeChoices() {
   const restore = () => {
     const choice = restoreChoice();
-    if (!state.choiceLoaded || !sameChoice(choice, state.choice)) {
+    if (!state.choiceLoaded || !sameChoice(choice, state.choice) || state.gpc !== hasGlobalPrivacyControl()) {
       choiceToWrite = null;
       applyChoice(choice);
     }
@@ -156,6 +196,7 @@ export function setupConsent(): Promise<void> {
       analytics: choice.analytics && recorded.analytics !== "no",
       preferences: choice.preferences && recorded.preferences !== "no",
       marketing: choice.marketing && recorded.marketing !== "no",
+      sale_of_data: choice.sale_of_data && recorded.sale_of_data === "yes" && privacy.saleOfDataAllowed(),
     };
     if (sameChoice(choice, revised)) return;
     writeCookie(COOKIE_CHOICE, encodeCookieChoice(revised));
@@ -175,8 +216,8 @@ function subscribe(notify: () => void) {
   };
 }
 
-const getSnapshot = () => state;
+export const getConsentSnapshot = () => state;
 const getServerSnapshot = () => initial;
 export function useConsent() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useSyncExternalStore(subscribe, getConsentSnapshot, getServerSnapshot);
 }
