@@ -1,0 +1,32 @@
+.main {
+  display: grid;
+  justify-items: start;
+  gap: var(--space);
+  padding-block: var(--space);
+  line-height: 1.8;
+  > h1 {
+    font-size: calc((24 + (32 - 24) * var(--fluid)) / var(--font-basis) * 1rem);
+    line-height: 1.5;
+  }
+  > form {
+    display: grid;
+    justify-items: start;
+    gap: var(--space);
+    > button {
+      background: var(--primary);
+      color: var(--background);
+      min-block-size: 44px;
+      padding: 0.8em 1.5em;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      &:disabled {
+        opacity: 0.6;
+        cursor: progress;
+      }
+    }
+    > a {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+}

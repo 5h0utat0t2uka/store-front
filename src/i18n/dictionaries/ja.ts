@@ -61,6 +61,9 @@ export default {
       empty: "カートに商品はありません。",
       error: "カートを取得できませんでした。",
     },
+    "/newsletter/confirm": {
+      title: "メールマガジン登録の確認",
+    },
     "/contact": {
       title: "お問い合わせ",
       // subtitle: "お問い合わせいただいた内容は、確認後3営業日以内に入力されたメールアドレス宛に返信します。",

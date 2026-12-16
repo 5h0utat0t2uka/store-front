@@ -1,77 +1,75 @@
 "use server";
 
-import { STORE_ENABLED } from "@/constants";
+import { META, STORE_ENABLED } from "@/constants";
+import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
+import { getLocalizedHref } from "@/i18n/routing";
 import { EMAIL_MAX_LENGTH, isValidEmail } from "@/lib/email";
-import { adminGraphql } from "@/lib/shopify/admin";
+import { sendEmail } from "@/lib/resend";
+import { confirmSubscription, issueVerification } from "@/lib/shopify/newsletter";
 
 export type NewsletterState = { status: "idle" | "invalid" | "consentRequired" | "error" | "accepted"; email?: string };
+export type ConfirmationState = "idle" | "invalid" | "error" | "confirmed";
 
-type CustomerMutation = { customer: { id: string } | null; userErrors: { field: string[] | null }[] };
-type ExistingCustomer = {
-  id: string;
-  defaultEmailAddress: { emailAddress: string; marketingState: string } | null;
-};
+function getConfirmationOrigin() {
+  const env = process.env.VERCEL_ENV;
+  if (env === "production") return `https://${META.domain}`;
+  // ローカルの next start も NODE_ENV は production になる。
+  if (env === "development" || (!env && process.env.VERCEL !== "1")) return "http://localhost:3000";
 
-async function subscribeEmail(email: string) {
-  const consent = {
-    marketingState: "SUBSCRIBED",
-    marketingOptInLevel: "SINGLE_OPT_IN",
-    consentUpdatedAt: new Date().toISOString(),
-  };
-  const { customerCreate } = await adminGraphql<{ customerCreate: CustomerMutation }>(
-    `mutation CreateNewsletterCustomer($input: CustomerInput!) {
-      customerCreate(input: $input) { customer { id } userErrors { field } }
-    }`,
-    { input: { email, emailMarketingConsent: consent } },
-  );
-  if (!customerCreate.userErrors.length) {
-    if (!customerCreate.customer) throw new Error("Shopify returned no newsletter customer.");
-    return;
+  const host = process.env.VERCEL_URL?.trim();
+  if (env !== "preview" || !host || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(host)) {
+    throw new Error("Invalid Vercel environment or deployment hostname.");
   }
-
-  // メールの重複は同時申込でも起きる。既存顧客を完全一致で確認し、プロフィールは書き換えない。
-  const { customerByIdentifier } = await adminGraphql<{ customerByIdentifier: ExistingCustomer | null }>(
-    `query NewsletterCustomer($email: String!) {
-      customerByIdentifier(identifier: { emailAddress: $email }) {
-        id
-        defaultEmailAddress { emailAddress marketingState }
-      }
-    }`,
-    { email },
-  );
-  const address = customerByIdentifier?.defaultEmailAddress;
-  if (!customerByIdentifier || !address || address.emailAddress.toLowerCase() !== email.toLowerCase()) {
-    throw new Error("Shopify could not resolve the newsletter email address.");
-  }
-  // 登録済み・確認待ち・配信不能なアドレスの状態は維持する。
-  if (address.marketingState !== "NOT_SUBSCRIBED" && address.marketingState !== "UNSUBSCRIBED") return;
-
-  const { customerEmailMarketingConsentUpdate } = await adminGraphql<{
-    customerEmailMarketingConsentUpdate: CustomerMutation;
-  }>(
-    `mutation SubscribeNewsletterCustomer($input: CustomerEmailMarketingConsentUpdateInput!) {
-      customerEmailMarketingConsentUpdate(input: $input) { customer { id } userErrors { field } }
-    }`,
-    { input: { customerId: customerByIdentifier.id, emailMarketingConsent: consent } },
-  );
-  if (!customerEmailMarketingConsentUpdate.customer || customerEmailMarketingConsentUpdate.userErrors.length) {
-    throw new Error("Shopify could not update newsletter consent.");
-  }
+  return `https://${host}`;
 }
 
 export async function subscribeToNewsletter(_previous: NewsletterState, formData: FormData): Promise<NewsletterState> {
-  if (!STORE_ENABLED) return { status: "error" };
+  if (!STORE_ENABLED || !(formData instanceof FormData)) return { status: "error" };
   const value = formData.get("email");
   const email = typeof value === "string" ? value.trim() : "";
-  if (!isValidEmail(email)) {
-    return { status: "invalid", email: email.slice(0, EMAIL_MAX_LENGTH) };
-  }
+  if (!isValidEmail(email)) return { status: "invalid", email: email.slice(0, EMAIL_MAX_LENGTH) };
   if (formData.get("consent") !== "agreed") return { status: "consentRequired", email };
+
   try {
-    await subscribeEmail(email);
+    const origin = getConfirmationOrigin();
+    const verification = await issueVerification(email);
+    // 登録済み・再送待ちでも同じ応答を返す。
+    if (!verification) return { status: "accepted" };
+
+    const lang = formData.get("lang");
+    const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+    const path = getLocalizedHref("/newsletter/confirm", locale);
+    // Host ヘッダーは使わず、確認コードはサーバーのアクセスログに残らないフラグメントに入れる。
+    const link = `${origin}${path}#${verification.code}`;
+    const ja = locale === "ja";
+    const subject = ja ? "メールマガジン登録の確認" : "Confirm your newsletter subscription";
+    const instruction = ja
+      ? "以下のリンクを開き、1時間以内に「購読を開始する」を押してください。"
+      : "Open the link below and select “Start subscription” within one hour.";
+    const notice = ja
+      ? "お申し込みに心当たりがない場合は、このメールを破棄してください。"
+      : "If you didn't request this, ignore this email.";
+    await sendEmail(
+      {
+        to: verification.email,
+        subject: `${META.name} — ${subject}`,
+        text: `${META.name}\n\n${instruction}\n\n${link}\n\n${notice}`,
+      },
+      `newsletter/${verification.hash}`,
+    );
     return { status: "accepted" };
   } catch (error) {
     console.error("Newsletter signup failed.", error instanceof Error ? error.message : "Unknown error");
     return { status: "error", email };
+  }
+}
+
+export async function confirmNewsletter(code: string): Promise<ConfirmationState> {
+  if (!STORE_ENABLED || typeof code !== "string") return "invalid";
+  try {
+    return (await confirmSubscription(code)) ? "confirmed" : "invalid";
+  } catch (error) {
+    console.error("Newsletter confirmation failed.", error instanceof Error ? error.message : "Unknown error");
+    return "error";
   }
 }

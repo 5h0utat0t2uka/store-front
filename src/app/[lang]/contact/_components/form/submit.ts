@@ -2,6 +2,7 @@
 
 import { createHash, randomUUID } from "node:crypto";
 import { isValidEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/resend";
 import { type ContactFields, limits } from "./fields";
 
 type ContactValues = ContactFields & { consent: boolean };
@@ -19,37 +20,21 @@ function readText(formData: FormData, name: string) {
 }
 
 async function sendInquiry({ email, subject, body }: ContactFields, requestId: string) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.CONTACT_EMAIL_FROM?.trim();
   const to = process.env.CONTACT_EMAIL_TO?.trim();
-  if (!apiKey || !from || !to) throw new Error("Contact email configuration is missing.");
+  if (!to) throw new Error("Contact email configuration is missing.");
 
   const idempotencyKey = createHash("sha256")
     .update(JSON.stringify([requestId, email, subject, body]))
     .digest("hex");
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": `contact/${idempotencyKey}`,
-    },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      reply_to: email,
+  await sendEmail(
+    {
+      to,
+      replyTo: email,
       subject: subject || "お問い合わせ（件名なし）",
       text: `返信先: ${email}\n\n${body}`,
-    }),
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(15_000),
-  }).catch(() => null);
-
-  if (!response) throw new Error("Resend contact request did not return a response.");
-  if (!response.ok) throw new Error(`Resend rejected the contact email (HTTP ${response.status}).`);
-  const result: { id?: string } | null = await response.json().catch(() => null);
-  if (typeof result?.id !== "string" || !result.id) throw new Error("Resend returned no email ID.");
+    },
+    `contact/${idempotencyKey}`,
+  );
 }
 
 export async function submitContact(_previous: ContactState, formData: FormData): Promise<ContactState> {

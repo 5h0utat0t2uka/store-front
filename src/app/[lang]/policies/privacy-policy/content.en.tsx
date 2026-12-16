@@ -26,7 +26,7 @@ export const toc = {
 export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
   return (
     <>
-      <time dateTime="2026-12-08">Last updated December 8, 2026</time>
+      <time dateTime="2026-12-17">Last updated December 17, 2026</time>
 
       {heading("contact-form")}
       <p>
@@ -59,8 +59,9 @@ export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
         here.
       </p>
       <p>
-        We manage newsletter subscribers’ email addresses and subscription consent through Shopify. We use this
-        information to send the newsletter and manage subscription preferences.
+        When you sign up for our newsletter, we use Shopify to manage your email address and subscription consent. We
+        send a confirmation email through Resend. We send the newsletter only after you confirm your subscription on the
+        page linked in that email.
       </p>
 
       {heading("policy-section-1")}
