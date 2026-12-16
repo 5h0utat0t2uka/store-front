@@ -28,7 +28,7 @@ export const toc = {
 export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
   return (
     <>
-      <time dateTime="2026-12-08">最終更新日: 2026年12月8日</time>
+      <time dateTime="2026-12-17">最終更新日: 2026年12月17日</time>
 
       {/* サイト共通 */}
       {heading("contact-form")}
@@ -61,8 +61,8 @@ export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
         本プライバシーポリシーをよくお読みください。本サービスのいずれかを利用およびアクセスすることにより、お客様は本プライバシーポリシーを読み、本プライバシーポリシーに記載されている情報の収集、利用、および開示について理解したこととみなされます。
       </p>
       <p>
-        ニュースレターに登録された方のメールアドレスと配信への同意状況は、Shopify
-        で管理し、ニュースレターの配信と配信設定の管理に使用します。
+        ニュースレターにお申し込みいただくと、メールアドレスと配信への同意状況を Shopify で管理し、Resend
+        を通じて確認メールをお送りします。メールのリンク先で購読を確定された方にニュースレターを配信します。
       </p>
 
       {heading("policy-section-1")}

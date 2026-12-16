@@ -41,6 +41,7 @@
         > h2 {
           font-size: calc((23 + (42 - 23) * var(--fluid)) / var(--font-basis) * 1rem);
           text-wrap: pretty;
+          letter-spacing: -0.017em;
         }
         > p {
           font-size: calc((10 + (16 - 10) * var(--fluid)) / var(--font-basis) * 1rem);

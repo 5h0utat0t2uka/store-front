@@ -64,12 +64,6 @@
           mask-image: var(--icon-loading);
         }
       }
-      &[data-state="accepted"] {
-        pointer-events: none;
-        &::after {
-          mask-image: var(--icon-check);
-        }
-      }
     }
   }
   > .status {
@@ -79,7 +73,13 @@
     align-items: center;
     font-size: calc((12 + (13 - 12) * var(--fluid)) / var(--font-basis) * 1rem);
     color: var(--red);
-    font-weight: 600;
+    max-inline-size: min(90%, 640px);
+    &[data-state="accepted"] {
+      color: var(--primary);
+      &::before {
+        mask-image: var(--icon-check-circle);
+      }
+    }
     &::before {
       content: "";
       mask-image: var(--icon-error);

@@ -1,7 +1,7 @@
 .consent {
   display: flex;
   align-items: center;
-  gap: 0.8em;
+  gap: 1em;
   /*font-size: calc((12 + (13 - 12) * var(--fluid)) / var(--font-basis) * 1rem);*/
   font-size: var(--font-md);
   > .checkbox {

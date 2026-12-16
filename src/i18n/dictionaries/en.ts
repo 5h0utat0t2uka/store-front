@@ -61,6 +61,9 @@ export default {
       empty: "Your cart is empty.",
       error: "We couldn’t load your cart.",
     },
+    "/newsletter/confirm": {
+      title: "Confirm your newsletter subscription",
+    },
     "/contact": {
       title: "Contact",
       // subtitle: "We will respond to your inquiry within 3 business days after confirming the content of your inquiry.",

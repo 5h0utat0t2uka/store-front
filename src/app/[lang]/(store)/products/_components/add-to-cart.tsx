@@ -4,12 +4,13 @@ import { buildProductSelectionSearchParams, canAddToCart, type SelectedOption } 
 import { createProductComponents } from "@shopify/hydrogen/react";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useId, useSyncExternalStore, useTransition } from "react";
+import { useId, useTransition } from "react";
 import { ResourceView } from "@/components/cookie/tracking";
 import Link, { useLocale } from "@/i18n/client";
 import { getLocalizedHref } from "@/i18n/routing";
 import type { ProductDetail } from "@/lib/shopify";
 import { formatPrice, formatPriceRange } from "@/lib/shopify/money";
+import { useHydrated } from "@/utils/use-hydrated";
 import styles from "./add-to-cart.module.css";
 
 // 商品ページ全体のデータではなく、商品フォームが使う項目だけをクライアントへ渡す。
@@ -33,17 +34,6 @@ const { ProductProvider, useProductForm } = createProductComponents<ProductFormI
 type Props = {
   product: ProductFormInput;
 };
-
-const subscribeToNothing = () => () => {};
-
-// サーバーでの描画とハイドレーション中は false、ハイドレーションが済むと true になる。
-function useHydrated() {
-  return useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
-}
 
 function variantHref(
   product: ProductFormInput,

@@ -32,12 +32,12 @@ flowchart TD
 
     shopify["Shopify (EC)"]
     microcms["microCMS (Contents)"]
-    resend["Resend (Form)"]
+    resend["Resend (Email)"]
 
     browser -->|HTTPS| app
-    app -->|商品取得・カート操作| shopify
+    app -->|商品取得・カート操作・購読管理| shopify
     app -->|バナーとインフォメーションを取得| microcms
-    app -->|問い合わせ内容を送信| resend
+    app -->|問い合わせと購読確認メールを送信| resend
 
     dns -.->|サイトのドメイン| hosting
     dns -.->|メールのドメイン| resend
@@ -63,5 +63,4 @@ API スキーマを変更したら、`pnpm generate:microcms` で [microcms-type
 
 ## Resend
 
-Shopifyへの依存を減らすため、問い合わせフォームの送信はResendを使います。  
-メルマガの購読に関しては、Shopifyの「顧客アカウント作成」機能を使うため、Resendは使いません。
+問い合わせとメールマガジンの購読確認メールを Resend で送信します。申込者がメールのリンク先で購読を確定した後、Shopify の配信設定を更新します。[メールマガジンの設定](docs/shopify.md#メールマガジン)

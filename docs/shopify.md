@@ -54,6 +54,19 @@ sops edit .enc.env
 
 ローカルでは `sops edit .enc.env` で設定し、デプロイ先でも同じ環境変数を設定します。メールに返信すると、フォームに入力されたアドレスが宛先になります。Resend の受信箱で運用する場合は、その受信箱のアドレスを `CONTACT_EMAIL_TO` に指定します。[Resend の送信 API](https://resend.com/docs/api-reference/emails/send-email)・[Resend での受信](https://resend.com/docs/dashboard/receiving/introduction)
 
+## メールマガジン
+
+`STORE_ENABLED` が有効な場合、Shopify Admin API の `write_customers` と顧客のメールアドレスへのアクセスが必要です。`PUBLIC_STORE_DOMAIN`、`SHOPIFY_ADMIN_CLIENT_ID`、`SHOPIFY_ADMIN_CLIENT_SECRET` に加え、問い合わせと同じ `RESEND_API_KEY` と `CONTACT_EMAIL_FROM` を使います。`CONTACT_EMAIL_TO` は問い合わせ専用です。
+
+1. 新規顧客は `PENDING` で作成し、既存顧客の配信設定は維持します。購読済みの宛先には送信しません。
+2. 顧客のアプリ専用メタフィールド `$app:newsletter` の `verification` に確認コードのハッシュと発行時刻を保存します。管理画面での定義作成は不要です。同じ顧客への再送は発行から5分後に可能になり、再発行すると旧リンクは無効になります。
+3. 確認メールのリンク先はローカルが `http://localhost:3000`、Vercel Preview が `https://<VERCEL_URL>`、本番が `https://<META.domain>` です。日本語のパスは `/newsletter/confirm`、英語は `/en/newsletter/confirm` です。確認時にもサイトの Basic 認証が必要です。
+4. 申込者が1時間以内にリンク先で確認ボタンを押すと、[metafieldsSet](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metafieldsSet) の `compareDigest` で使用済みに更新し、[購読状態](https://shopify.dev/docs/api/admin-graphql/latest/mutations/customerEmailMarketingConsentUpdate)を `SUBSCRIBED`、同意レベルを `CONFIRMED_OPT_IN` にします。メールのリンクを開くだけでは購読は始まりません。確認には JavaScript が必要です。
+
+Vercel では [Enable access to System Environment Variables](https://vercel.com/docs/environment-variables/system-environment-variables) を有効にします。`VERCEL` と `VERCEL_ENV` が両方とも未設定の場合はローカルとして扱います。`VERCEL_ENV=preview` で `VERCEL_URL` が未設定・不正な場合は仮登録と送信を中止します。
+
+同じ Shopify ストアとアプリを使う環境では、顧客の配信設定と確認コードの発行状況を共有します。リンクの期限切れで顧客レコードは自動削除されません。期限切れや確認処理の失敗時は、フォームから再度申し込みます。
+
 ## ポリシー
 
 サイトのプライバシーポリシーは `src/app/[lang]/policies/privacy-policy/` の `content.ja.tsx` と `content.en.tsx` で編集します。詳細ページと問い合わせ・ニュースレターの同意モーダルが同じ本文を使います。
