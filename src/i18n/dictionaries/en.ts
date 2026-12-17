@@ -20,9 +20,6 @@ export default {
     preferences: "Personalization",
     marketing: "Marketing",
     sale_of_data: "Sale or sharing of personal data",
-    // saleDescription:
-    //   "Allow the sale or sharing of personal data with Shopify and advertising partners for ads based on activity across stores and sites.",
-    // gpc: "Global Privacy Control (GPC) is enabled in your browser, so you cannot allow the sale or sharing of personal data.",
   },
   common: {
     // form: {
@@ -62,7 +59,7 @@ export default {
       error: "We couldn’t load your cart.",
     },
     "/newsletter/confirm": {
-      title: "Confirm your newsletter subscription",
+      title: "Newsletter",
     },
     "/contact": {
       title: "Contact",

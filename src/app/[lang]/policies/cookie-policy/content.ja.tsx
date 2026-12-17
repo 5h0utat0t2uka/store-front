@@ -18,7 +18,8 @@ export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
       <time dateTime="2026-12-17">最終更新日: 2026年12月17日</time>
       <p>
         {META.name}
-        （以下「本サイト」）は、利用者の利便性向上、サービス改善、広告配信などのためにクッキー（Cookie）およびこれに類する技術を使用します。
+        （以下<q>本サイト</q>
+        ）は、利用者の利便性向上、サービス改善、広告配信などのためにクッキー（Cookie）およびこれに類する技術を使用します。
       </p>
 
       {heading("cookie-types")}
@@ -47,10 +48,10 @@ export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
       </p>
       {STORE_ENABLED && (
         <p>
-          「{ja.cookie.sale_of_data}
-          」は、広告目的の個人データの販売・共有について、このブラウザで個別に選択する項目です。
-          初期状態はオフで、「全て同意」には含まれません。いつでもチェックを外して保存すると許可を撤回できます。
-          ブラウザでGlobal Privacy Control（GPC）が有効な場合はオフに固定します。
+          <q>{ja.cookie.sale_of_data}</q>
+          は、広告目的の個人データの販売・共有について、このブラウザで個別に選択する項目です。 初期状態はオフで
+          <q>全て同意</q>には含まれません。いつでもチェックを外して保存すると許可を撤回できます。 ブラウザでGlobal
+          Privacy Control（GPC）が有効な場合はオフに固定します。
         </p>
       )}
       <ul>

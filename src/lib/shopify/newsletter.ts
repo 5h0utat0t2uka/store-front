@@ -106,10 +106,7 @@ export async function issueVerification(email: string) {
   return { code: `${customer.id.split("/").at(-1)}.${token}`, hash, email: address.emailAddress };
 }
 
-export async function confirmSubscription(code: string) {
-  const match = /^([1-9]\d{0,19})\.([\w-]{43})$/.exec(code);
-  if (!match) return false;
-  const [, id, token] = match;
+export async function confirmSubscription(id: string, token: string) {
   const { customer } = await adminGraphql<{ customer: Customer | null }>(
     `query NewsletterVerification($id: ID!) { customer(id: $id) { ${customerFields} } }`,
     { id: `gid://shopify/Customer/${id}` },

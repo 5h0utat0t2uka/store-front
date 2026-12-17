@@ -80,6 +80,8 @@ body {
   /*font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;*/
   font-family: var(--font-gen-interface), sans-serif;
   font-weight: 400;
+  /*font-variation-settings: "opsz" 14;*/
+  font-optical-sizing: auto;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -127,17 +129,20 @@ samp {
 }
 h1 {
   font-size: clamp(2rem, 5vw, 3rem);
+  font-variation-settings: "opsz" 32;
   font-weight: normal;
   line-height: 1.2;
   text-wrap: balance;
 }
 h2 {
   font-size: clamp(1.5rem, 4vw, 2rem);
+  font-variation-settings: "opsz" 26;
   font-weight: normal;
   line-height: 1.2;
   text-wrap: balance;
 }
 h3 {
+  font-variation-settings: "opsz" 20;
   font-size: 1.3rem;
   font-weight: normal;
 }

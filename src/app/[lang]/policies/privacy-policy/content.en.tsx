@@ -20,7 +20,6 @@ export const toc = {
   "policy-section-10": "Complaints",
   "policy-section-11": "International transfers",
   "policy-section-12": "Changes to this Privacy Policy",
-  "policy-section-13": "Contact us",
 } satisfies typeof japaneseToc;
 
 export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
@@ -306,13 +305,6 @@ export function renderBody(heading: (id: keyof typeof toc) => ReactNode) {
         We may update this Privacy Policy from time to time to reflect changes in our practices or for operational,
         legal, or regulatory reasons. We will post the revised policy on this website, update the date shown at the top,
         and provide any notice required by applicable law.
-      </p>
-
-      {heading("policy-section-13")}
-      <p>
-        If you have questions about our privacy practices or this Privacy Policy, or wish to exercise a right available
-        to you, please email us at 5h0utat0t2uka@gmail.com. For other contact details, see our Contact Information
-        policy.
       </p>
     </>
   );

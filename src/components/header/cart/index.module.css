@@ -1,3 +1,15 @@
+.loading {
+  &::after {
+    content: "";
+    mask-image: var(--icon-loading);
+    aspect-ratio: 1;
+    background-color: currentColor;
+    place-self: center;
+    inline-size: 100%;
+    display: grid;
+  }
+}
+
 .cart {
   position: relative;
   border: none;

@@ -26,7 +26,7 @@
   @media (min-aspect-ratio: 0.8) {
     @container main (inline-size >= 40rem) {
       > article {
-        grid-template-columns: 20rem minmax(0, 1fr);
+        grid-template-columns: 18rem minmax(0, 1fr);
         hgroup {
           position: sticky;
           top: calc(var(--header-block) + calc(var(--space) * 1.5));

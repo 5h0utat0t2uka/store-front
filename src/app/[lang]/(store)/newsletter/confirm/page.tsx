@@ -1,5 +1,6 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
+import { ContentBody } from "@/components/content";
 import { STORE_ENABLED } from "@/constants";
 import { getDictionary } from "@/i18n/server";
 import { createPageMetadata } from "@/lib/metadata";
@@ -24,8 +25,14 @@ export default async function ConfirmationPage() {
   const { page } = await getDictionary();
   return (
     <main className={styles.main}>
-      <h1 id="newsletter-title">{page[pathname].title}</h1>
-      <ConfirmationForm />
+      <article>
+        <header>
+          <h1 id="newsletter-title">{page[pathname].title}</h1>
+        </header>
+        <ContentBody>
+          <ConfirmationForm />
+        </ContentBody>
+      </article>
     </main>
   );
 }
