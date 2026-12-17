@@ -191,6 +191,9 @@ importers:
       '@shopify/hydrogen':
         specifier: 2026.10.4
         version: 2026.10.4(graphql@17.1.0)(react@19.3.1)(typescript@6.0.3)
+      botid:
+        specifier: ^1.5.15
+        version: 1.5.15(next@16.5.2(@types/node@26.6.11)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       microcms-js-sdk:
         specifier: ^3.6.0
         version: 3.6.0
@@ -846,6 +849,17 @@ packages:
   boolean@3.2.0:
     resolution: {integrity: sha512-d0II/GO9uf9lfUHH2BQsjxzRJZBdsjgsBiW4BvhWk/3qoKwQFjIDVN19PfX8F2D/r9PCMTtLWjYVCFrpeYUzsw==}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  botid@1.5.15:
+    resolution: {integrity: sha512-5tbD5C1YlNQFx+bQX0Qb3knmTcv8GuMRSpcKQ7wEM2mj7JOTu+JNQXIcWo5+qrrWCdfz2VLbpSLR5TMrK3VNmw==}
+    peerDependencies:
+      next: '*'
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      next:
+        optional: true
+      react:
+        optional: true
 
   caniuse-lite@1.0.30001829:
     resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
@@ -1584,6 +1598,11 @@ snapshots:
   baseline-browser-mapping@2.11.41: {}
 
   boolean@3.2.0: {}
+
+  botid@1.5.15(next@16.5.2(@types/node@26.6.11)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+    optionalDependencies:
+      next: 16.5.2(@types/node@26.6.11)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
 
   caniuse-lite@1.0.30001829: {}
 

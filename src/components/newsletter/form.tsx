@@ -4,13 +4,19 @@ import { type ReactNode, useActionState, useId } from "react";
 import { PolicyConsent } from "@/components/form/policy-consent";
 import { useLocale } from "@/i18n/client";
 import { EMAIL_MAX_LENGTH } from "@/lib/email";
-import { type NewsletterState, subscribeToNewsletter } from "./subscribe";
+import { type NewsletterResult, subscribeToNewsletter } from "./subscribe";
 import styles from "./form.module.css";
 
-const initialState: NewsletterState = { status: "idle" };
+type NewsletterState = { status: "idle" | NewsletterResult["status"]; email?: string; consent?: boolean };
+
+async function subscribe(_previous: NewsletterState, data: FormData): Promise<NewsletterState> {
+  const result = await subscribeToNewsletter(data).catch((): NewsletterResult => ({ status: "error" }));
+  if (result.status === "accepted") return result;
+  return { ...result, email: String(data.get("email") ?? ""), consent: data.get("consent") === "agreed" };
+}
 
 export function ClientForm({ children }: { children: ReactNode }) {
-  const [state, action, pending] = useActionState(subscribeToNewsletter, initialState);
+  const [state, action, pending] = useActionState(subscribe, { status: "idle" });
   const locale = useLocale();
   const formId = useId();
   const statusId = useId();
@@ -24,8 +30,8 @@ export function ClientForm({ children }: { children: ReactNode }) {
       locale === "ja" ? "プライバシーポリシーへの同意が必要です。" : "Please agree to the Privacy Policy.",
     error:
       locale === "ja"
-        ? "登録を受け付けられませんでした。5分後にもう一度お試しください。"
-        : "We couldn’t process your request. Please try again in five minutes.",
+        ? "お申し込みの受付を確認できませんでした。しばらく待ってからもう一度お試しください。"
+        : "We couldn’t confirm your request. Please wait a while and try again.",
   };
 
   return (
@@ -44,6 +50,7 @@ export function ClientForm({ children }: { children: ReactNode }) {
           placeholder={locale === "ja" ? "メールアドレス" : "Email Address"}
           autoComplete="email"
           required
+          readOnly={pending}
           maxLength={EMAIL_MAX_LENGTH}
           defaultValue={state.email ?? ""}
           aria-describedby={state.status === "invalid" || state.status === "error" ? statusId : undefined}
@@ -56,14 +63,13 @@ export function ClientForm({ children }: { children: ReactNode }) {
           disabled={pending}
         />
       </form>
-      {state.status !== "idle" && state.status !== "consentRequired" && (
-        <p id={statusId} role="status" className={styles.status} data-state={state.status}>
-          {messages[state.status]}
-        </p>
-      )}
+      <p id={statusId} role="status" className={styles.status} data-state={state.status}>
+        {state.status !== "idle" && state.status !== "consentRequired" && messages[state.status]}
+      </p>
       <PolicyConsent
         className={styles.consent}
         formId={formId}
+        defaultChecked={state.consent}
         error={state.status === "consentRequired" ? messages.consentRequired : undefined}
       >
         {children}

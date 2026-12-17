@@ -70,7 +70,9 @@ async function Results({ term, page }: { term: string; page: number }) {
     return (
       <>
         {view}
-        <p className={styles.message}>「{term}」に一致する商品は見つかりませんでした。</p>
+        <p className={styles.message}>
+          <q>{term}</q>に一致する商品は見つかりませんでした。
+        </p>
       </>
     );
   }
@@ -79,7 +81,7 @@ async function Results({ term, page }: { term: string; page: number }) {
     <>
       {view}
       <p className={styles.summary}>
-        「{term}」の検索結果：
+        <q>{term}</q>の検索結果：
         {totalCount > products.length ? `${totalCount} 件中 ${products.length} 件を表示` : `${products.length} 件`}
       </p>
       <ProductGrid products={products} heading="h2" />

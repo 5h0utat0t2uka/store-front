@@ -39,7 +39,7 @@
     > article {
       display: grid;
       /*grid-template-columns: minmax(25rem, auto) 1fr;*/
-      grid-template-columns: 20rem 1fr;
+      grid-template-columns: 18rem 1fr;
       gap: calc(var(--space) * 2);
       align-items: start;
       > hgroup {

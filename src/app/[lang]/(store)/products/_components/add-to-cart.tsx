@@ -9,8 +9,8 @@ import { ResourceView } from "@/components/cookie/tracking";
 import Link, { useLocale } from "@/i18n/client";
 import { getLocalizedHref } from "@/i18n/routing";
 import type { ProductDetail } from "@/lib/shopify";
+import { useCart } from "@/lib/shopify/cart";
 import { formatPrice, formatPriceRange } from "@/lib/shopify/money";
-import { useHydrated } from "@/utils/use-hydrated";
 import styles from "./add-to-cart.module.css";
 
 // 商品ページ全体のデータではなく、商品フォームが使う項目だけをクライアントへ渡す。
@@ -154,12 +154,11 @@ export function AddToCart({ product }: Props) {
 function PurchaseControls({ product, isSelecting }: Props & { isSelecting: boolean }) {
   const { options, selectedVariant, register, formProps, errors, matchedLineItem, pending } = useProductForm();
   const errorId = useId();
-  const hydrated = useHydrated();
+  const loading = useCart((state) => state.loading);
 
-  // サーバーが出力する HTML は購入者のカートを含まない。一方 useProductForm は、ハイドレーション中も
-  // ブラウザで読み込み済みのカートを返すため、カートに由来する表示はハイドレーションの後に出す。
-  const lineInCart = hydrated ? matchedLineItem : null;
-  const cartErrors = hydrated ? [...errors.userErrors, ...errors.warnings, ...errors.networkErrors] : [];
+  // useCart の初期状態に合わせ、カートの読み込みが終わるまで数量とエラーの表示を待つ。
+  const lineInCart = loading ? null : matchedLineItem;
+  const cartErrors = loading ? [] : [...errors.userErrors, ...errors.warnings, ...errors.networkErrors];
 
   // バリアントが選択済みで、購入可能で、定期購入専用でないときだけ追加できる。
   const addable = canAddToCart(product, options);

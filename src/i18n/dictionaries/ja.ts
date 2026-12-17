@@ -15,14 +15,11 @@ export default {
     } satisfies Record<MenuKey, string>,
   },
   cookie: {
-    settings: "設定",
+    settings: "同意設定",
     analytics: "アナリティクス",
     preferences: "パーソナライズ",
     marketing: "マーケティング",
     sale_of_data: "個人データの販売・共有",
-    // saleDescription:
-    //   "複数のストアやサイトでの行動に基づく広告のために、Shopifyや広告事業者への個人データの販売・共有を許可します。",
-    // gpc: "ブラウザのGlobal Privacy Control（GPC）が有効なため、個人データの販売・共有は許可できません。",
   },
   common: {
     // form: {
@@ -62,7 +59,7 @@ export default {
       error: "カートを取得できませんでした。",
     },
     "/newsletter/confirm": {
-      title: "メールマガジン登録の確認",
+      title: "メールマガジン",
     },
     "/contact": {
       title: "お問い合わせ",

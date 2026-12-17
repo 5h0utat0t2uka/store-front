@@ -20,7 +20,7 @@
 
   @media (min-aspect-ratio: 0.8) {
     > article {
-      grid-template-columns: 20rem minmax(0, 1fr);
+      grid-template-columns: 18rem minmax(0, 1fr);
       > header {
         position: sticky;
         --sticky-top: calc(var(--header-block) + var(--space) * 1.5);

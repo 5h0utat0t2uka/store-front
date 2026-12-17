@@ -39,7 +39,7 @@ export default async function AboutPage() {
             <dt>Hosting</dt>
             <dd>Vercel (iad1, hnd1)</dd>
             <dt>Domain</dt>
-            <dd>Cloudflare (DNS Only)</dd>
+            <dd>Cloudflare (DNS only, not proxied)</dd>
             <dt>Framework</dt>
             <dd>Next.js</dd>
             <dt>CMS</dt>

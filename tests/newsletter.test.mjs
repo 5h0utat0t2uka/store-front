@@ -1,20 +1,7 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
 import test from "node:test";
 import { META, STORE_ENABLED } from "../src/constants.ts";
-
-// Node で Next.js のエイリアスと server-only マーカーを解決し、実際の Server Action を通す。
-const hooks = registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === "server-only") return { url: "data:text/javascript,export{}", shortCircuit: true };
-    if (specifier.startsWith("@/")) {
-      return next(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context);
-    }
-    return next(specifier, context);
-  },
-});
-const { subscribeToNewsletter, confirmNewsletter } = await import("../src/components/newsletter/subscribe.ts");
-hooks.deregister();
+import { checkBotId, confirmNewsletter, subscribeToNewsletter } from "./server-actions.mjs";
 
 const email = "reader@example.com";
 const id = "gid://shopify/Customer/123";
@@ -85,7 +72,7 @@ function signup(lang = "ja", consent = "agreed") {
   data.set("email", email);
   data.set("consent", consent);
   data.set("lang", lang);
-  return subscribeToNewsletter({ status: "idle" }, data);
+  return subscribeToNewsletter(data);
 }
 
 function codeFrom(mail, prefix = "", origin = `https://${META.domain}`) {
@@ -115,8 +102,24 @@ storeTest("ローカルの確認リンクは localhost:3000 を使う", async (t
   delete process.env.VERCEL;
   delete process.env.VERCEL_ENV;
   delete process.env.VERCEL_URL;
+  checkBotId.mock.resetCalls();
   await signup();
+  assert.equal(checkBotId.mock.callCount(), 0);
   codeFrom(store.mails[0], "", "http://localhost:3000");
+});
+
+storeTest("BotID の応答が得られなくても確認コードは未使用のまま再試行できる", async (t) => {
+  const store = setup(t);
+  t.mock.method(console, "error", () => {});
+  await signup();
+  const code = codeFrom(store.mails[0]);
+  checkBotId.mock.mockImplementationOnce(async () => {
+    throw new Error("BotID unavailable");
+  });
+  assert.equal(await confirmNewsletter(code), "retry");
+  assert.equal(store.updates.length, 0);
+  assert.equal(await confirmNewsletter(code), "confirmed");
+  assert.equal(store.updates.length, 1);
 });
 
 storeTest("Preview の確認リンクは申込時のデプロイ先と言語を使う", async (t) => {

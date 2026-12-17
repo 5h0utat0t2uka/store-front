@@ -64,3 +64,24 @@ API スキーマを変更したら、`pnpm generate:microcms` で [microcms-type
 ## Resend
 
 問い合わせとメールマガジンの購読確認メールを Resend で送信します。申込者がメールのリンク先で購読を確定した後、Shopify の配信設定を更新します。[メールマガジンの設定](docs/shopify.md#メールマガジン)
+
+---
+
+## BotID 
+
+Vercel の Preview と Production では `src/instrumentation-client.ts` で [BotID](https://vercel.com/docs/botid/get-started) を初期化します。ローカルでは初期化しません。
+
+ブラウザから同一オリジンに `fetch` または `XMLHttpRequest` で送るすべての POST に BotID の検証用ヘッダーが付きます。
+
+サーバー側で [`checkBotId()`](https://vercel.com/docs/botid/advanced-configuration) による Basic 判定を行うのは、問い合わせ・メルマガ申込・購読確定の Server Actions です。Bot と判定された場合や判定に失敗した場合は Shopify と Resend に送信しません。購読確認ページの閲覧には判定を行わず、購読ボタンを押したときに検証します。ローカルの `next dev` と `next start` では判定を省略します。
+
+Vercel ではブラウザの JavaScript とプロジェクトの [OIDC Federation](https://vercel.com/docs/oidc) が必要です。
+
+## Firewall
+![Firewall](./docs/firewall.png)  
+下記 Server Actions に対して、同一リージョン・同一 IP からの送信が5分間に10回を超えた場合[レート制限ルール](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)を適用して、超過した場合は429を返すようにします。
+  - `src/app/[lang]/contact/_components/form/submit.ts#submitContact`
+  - `src/components/newsletter/subscribe.ts#subscribeToNewsletter`
+  - `src/components/newsletter/subscribe.ts#confirmNewsletter`
+
+Server Action のファイルを移動したり関数名を変更したりした場合は、ダッシュボードの[照合条件](https://vercel.com/docs/vercel-firewall/vercel-waf/rule-configuration)にある `ファイルパス#関数名` も更新してください。

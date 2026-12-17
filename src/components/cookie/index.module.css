@@ -99,7 +99,7 @@
     }
     > .purposes {
       display: grid;
-      gap: 1em;
+      gap: calc(var(--space) * 1);
       padding: calc(var(--space) * 1);
       inline-size: calc(100% - calc(var(--space) * 3));
       inline-size: calc(100% - calc(var(--space) * 2));
@@ -123,7 +123,7 @@
           align-items: center;
           inline-size: fit-content;
           font-size: var(--font-md);
-          min-block-size: 44px;
+          /*min-block-size: 44px;*/
         }
         > input:disabled,
         > input:disabled + label {
