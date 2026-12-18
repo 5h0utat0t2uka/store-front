@@ -37,15 +37,30 @@ async function findOrCreateCustomer(email: string) {
   // 配信停止中などの既存顧客の意思は、メールでの確認が済むまで変更しない。
   const existing = await lookup();
   if (existing) return existing;
-  const { customerCreate } = await adminGraphql<{ customerCreate: { customer: Customer | null } }>(
+  const { customerCreate } = await adminGraphql<{
+    customerCreate: { customer: Customer | null; userErrors: { field: string[] | null }[] };
+  }>(
     `mutation CreateNewsletterCustomer($input: CustomerInput!) {
-      customerCreate(input: $input) { customer { ${customerFields} } }
+      customerCreate(input: $input) {
+        customer { ${customerFields} }
+        userErrors { field }
+      }
     }`,
-    { input: { email, emailMarketingConsent: { marketingState: "PENDING" } } },
+    {
+      input: {
+        email,
+        // PENDING には確認方式の指定が必須。購読は確認ボタンを押すまで保留する。
+        emailMarketingConsent: { marketingState: "PENDING", marketingOptInLevel: "CONFIRMED_OPT_IN" },
+      },
+    },
   );
   // 同時申込で別のリクエストが先に作成した場合だけ、再取得して続ける。
   const customer = customerCreate.customer ?? (await lookup());
-  if (!customer) throw new Error("Could not create newsletter customer.");
+  if (!customer) {
+    // Shopify の message には入力値が含まれ得るため、エラーの対象項目だけを記録する。
+    const fields = customerCreate.userErrors.map(({ field }) => field?.join(".") || "unspecified");
+    throw new Error(`Could not create newsletter customer. customerCreate: ${fields.join(", ") || "no userErrors"}`);
+  }
   return customer;
 }
 
