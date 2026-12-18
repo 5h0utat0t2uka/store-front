@@ -58,10 +58,10 @@ sops edit .enc.env
 
 `STORE_ENABLED` が有効な場合、Shopify Admin API の `write_customers` と顧客のメールアドレスへのアクセスが必要です。`PUBLIC_STORE_DOMAIN`、`SHOPIFY_ADMIN_CLIENT_ID`、`SHOPIFY_ADMIN_CLIENT_SECRET` に加え、問い合わせと同じ `RESEND_API_KEY` と `CONTACT_EMAIL_FROM` を使います。`CONTACT_EMAIL_TO` は問い合わせ専用です。
 
-1. 新規顧客は `PENDING` で作成し、既存顧客の配信設定は維持します。購読済みの宛先には送信しません。
+1. 新規顧客の作成時は、購読状態を `PENDING`（確認待ち）、[確認方式](https://shopify.dev/docs/api/admin-graphql/latest/enums/CustomerMarketingOptInLevel)を `CONFIRMED_OPT_IN`（ダブルオプトイン）にします。既存顧客の配信設定は維持し、購読済みの宛先には送信しません。
 2. 顧客のアプリ専用メタフィールド `$app:newsletter` の `verification` に確認コードのハッシュ、発行時刻、送信状態を保存します。管理画面での定義作成は不要です。再発行すると旧リンクは無効になります。
 3. 確認メールのリンク先はローカルが `http://localhost:3000`、Vercel Preview が `https://<VERCEL_URL>`、本番が `https://<META.domain>` です。日本語のパスは `/newsletter/confirm`、英語は `/en/newsletter/confirm` です。確認時にもサイトの Basic 認証が必要です。
-4. 申込者が1時間以内にリンク先で確認ボタンを押すと、[metafieldsSet](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metafieldsSet) の `compareDigest` で使用済みに更新し、[購読状態](https://shopify.dev/docs/api/admin-graphql/latest/mutations/customerEmailMarketingConsentUpdate)を `SUBSCRIBED`、同意レベルを `CONFIRMED_OPT_IN` にします。メールのリンクを開くだけでは購読は始まりません。確認には JavaScript が必要です。
+4. 申込者が1時間以内にリンク先で確認ボタンを押すと、[metafieldsSet](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metafieldsSet) の `compareDigest` で使用済みに更新し、確認方式を `CONFIRMED_OPT_IN` として[購読状態](https://shopify.dev/docs/api/admin-graphql/latest/mutations/customerEmailMarketingConsentUpdate)を `SUBSCRIBED` にします。メールのリンクを開くだけでは購読は始まりません。確認には JavaScript が必要です。
 
 通信障害などの一時的なエラーでは、同じ申込処理内で確認メールの本文と [Resend の冪等性キー](https://resend.com/docs/dashboard/emails/idempotency-keys) を変えずに最大1回再試行します。[送信頻度の制限](https://resend.com/docs/api-reference/rate-limit) による待ち時間が2秒を超える場合や、日次・月次の送信上限に達した場合は自動再試行しません。
 

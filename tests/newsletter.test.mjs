@@ -42,9 +42,12 @@ function setup(t, initialState) {
     const reply = (data) => Response.json({ data });
     if (query.includes("query NewsletterCustomer")) return reply({ customerByIdentifier: store.customer });
     if (query.includes("mutation CreateNewsletterCustomer")) {
-      assert.equal(input.emailMarketingConsent.marketingState, "PENDING");
+      store.createInput = input;
+      assert.match(query, /userErrors\s*\{\s*field\s*\}/);
+      const errors = store.onCreate?.();
+      if (errors) return reply({ customerCreate: { customer: null, userErrors: errors } });
       store.customer = customer("PENDING");
-      return reply({ customerCreate: { customer: store.customer } });
+      return reply({ customerCreate: { customer: store.customer, userErrors: [] } });
     }
     if (query.includes("query NewsletterVerification")) {
       const response = reply({ customer: variables.id === id ? store.customer : null });
@@ -167,9 +170,36 @@ storeTest("Preview のホストが未設定・不正な場合は仮登録も送�
   assert.equal(store.mails.length, 0);
 });
 
+storeTest("顧客作成が拒否された場合は対象項目だけを記録し、確認メールを送らない", async (t) => {
+  const store = setup(t);
+  const log = t.mock.method(console, "error", () => {});
+  store.onCreate = () => [{ field: ["emailMarketingConsent", "marketingOptInLevel"], message: `Rejected: ${email}` }];
+  assert.deepEqual(await signup(), { status: "error" });
+  assert.equal(store.requests.length, 0);
+  assert.equal(log.mock.callCount(), 1);
+  const logged = log.mock.calls[0].arguments.join(" ");
+  assert.match(logged, /customerCreate: emailMarketingConsent\.marketingOptInLevel/);
+  assert.ok(!logged.includes(email));
+});
+
+storeTest("同時申込で顧客作成が競合した場合は再取得した顧客に確認メールを送る", async (t) => {
+  const store = setup(t);
+  store.onCreate = () => {
+    store.customer = customer("PENDING");
+    return [{ field: ["input", "email"] }];
+  };
+  assert.deepEqual(await signup(), { status: "accepted" });
+  assert.equal(store.mails.length, 1);
+});
+
 storeTest("新規申込は仮登録で、同時に確認しても一度だけ購読に切り替わる", async (t) => {
   const store = setup(t);
   assert.deepEqual(await signup(), { status: "accepted" });
+  assert.deepEqual(store.createInput, {
+    email,
+    emailMarketingConsent: { marketingState: "PENDING", marketingOptInLevel: "CONFIRMED_OPT_IN" },
+  });
+  assert.equal(store.updates.length, 0);
   assert.equal(store.customer.defaultEmailAddress.marketingState, "PENDING");
   const code = codeFrom(store.mails[0]);
   assert.ok(!JSON.stringify(store.customer.verification).includes(code.split(".")[1]));
