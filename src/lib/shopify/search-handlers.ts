@@ -1,10 +1,10 @@
 import "server-only";
 import {
-  createPredictiveSearchServerHandlers,
   createShopifyRouteHandler,
   gql,
   type PredictiveSearchData,
   type ShopifyRouteHandlerContext,
+  StorefrontApiError,
 } from "@shopify/hydrogen";
 import { MAX_SEARCH_TERM_LENGTH, SEARCH_SUGGESTIONS_PATH } from "./search";
 
@@ -35,7 +35,6 @@ const SEARCH_SUGGESTIONS_QUERY = gql(`
 `);
 
 export const searchHandlers = {
-  ...createPredictiveSearchServerHandlers(),
   suggestions: createShopifyRouteHandler(
     SEARCH_SUGGESTIONS_PATH,
     "GET",
@@ -51,7 +50,10 @@ export const searchHandlers = {
 
       const result = await storefrontClient
         .graphql(SEARCH_SUGGESTIONS_QUERY, { variables: { term, limit: 4 }, signal: request.signal })
-        .catch(() => null);
+        .catch((error: unknown) => {
+          if (error instanceof StorefrontApiError && error.status === 429) throw error;
+          return null;
+        });
       // キーワード候補だけが失敗した場合も、取得できた商品を表示する。
       if (!result?.data?.search || result.errors?.some((error) => error.path?.[0] !== "predictiveSearch")) {
         return {

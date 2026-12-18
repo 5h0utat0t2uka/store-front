@@ -35,7 +35,7 @@
         background: color-mix(in oklab, var(--secondary) 10%, transparent);
         padding: 0.5rem;
         border-radius: 0.375rem;
-        font-size: var(--font-xs);
+        font-size: var(--font-sm);
         text-transform: uppercase;
         text-box: cap alphabetic trim-both;
       }

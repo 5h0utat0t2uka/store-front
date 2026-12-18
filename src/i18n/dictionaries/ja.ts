@@ -57,6 +57,7 @@ export default {
       loading: "カートを読み込んでいます…",
       empty: "カートに商品はありません。",
       error: "カートを取得できませんでした。",
+      retry: "再試行",
     },
     "/newsletter/confirm": {
       title: "メールマガジン",

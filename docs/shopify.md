@@ -59,9 +59,17 @@ sops edit .enc.env
 `STORE_ENABLED` が有効な場合、Shopify Admin API の `write_customers` と顧客のメールアドレスへのアクセスが必要です。`PUBLIC_STORE_DOMAIN`、`SHOPIFY_ADMIN_CLIENT_ID`、`SHOPIFY_ADMIN_CLIENT_SECRET` に加え、問い合わせと同じ `RESEND_API_KEY` と `CONTACT_EMAIL_FROM` を使います。`CONTACT_EMAIL_TO` は問い合わせ専用です。
 
 1. 新規顧客は `PENDING` で作成し、既存顧客の配信設定は維持します。購読済みの宛先には送信しません。
-2. 顧客のアプリ専用メタフィールド `$app:newsletter` の `verification` に確認コードのハッシュと発行時刻を保存します。管理画面での定義作成は不要です。同じ顧客への再送は発行から5分後に可能になり、再発行すると旧リンクは無効になります。
+2. 顧客のアプリ専用メタフィールド `$app:newsletter` の `verification` に確認コードのハッシュ、発行時刻、送信状態を保存します。管理画面での定義作成は不要です。再発行すると旧リンクは無効になります。
 3. 確認メールのリンク先はローカルが `http://localhost:3000`、Vercel Preview が `https://<VERCEL_URL>`、本番が `https://<META.domain>` です。日本語のパスは `/newsletter/confirm`、英語は `/en/newsletter/confirm` です。確認時にもサイトの Basic 認証が必要です。
 4. 申込者が1時間以内にリンク先で確認ボタンを押すと、[metafieldsSet](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metafieldsSet) の `compareDigest` で使用済みに更新し、[購読状態](https://shopify.dev/docs/api/admin-graphql/latest/mutations/customerEmailMarketingConsentUpdate)を `SUBSCRIBED`、同意レベルを `CONFIRMED_OPT_IN` にします。メールのリンクを開くだけでは購読は始まりません。確認には JavaScript が必要です。
+
+通信障害などの一時的なエラーでは、同じ申込処理内で確認メールの本文と [Resend の冪等性キー](https://resend.com/docs/dashboard/emails/idempotency-keys) を変えずに最大1回再試行します。[送信頻度の制限](https://resend.com/docs/api-reference/rate-limit) による待ち時間が2秒を超える場合や、日次・月次の送信上限に達した場合は自動再試行しません。
+
+| 送信状態 | 確認リンク | 再申込による再発行 |
+| --- | --- | --- |
+| `sending` 送信中・結果未確定 | 届いていれば使用可能 | 発行から5分後 |
+| `sent` Resend 受付済み（旧データで状態がない場合も同様） | 使用可能 | 発行から5分後 |
+| `failed` 未送信が確定 | 無効 | すぐに可能 |
 
 Vercel では [Enable access to System Environment Variables](https://vercel.com/docs/environment-variables/system-environment-variables) を有効にします。`VERCEL` と `VERCEL_ENV` が両方とも未設定の場合はローカルとして扱います。`VERCEL_ENV=preview` で `VERCEL_URL` が未設定・不正な場合は仮登録と送信を中止します。
 

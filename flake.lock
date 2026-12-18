@@ -101,12 +101,29 @@
         "type": "github"
       }
     },
+    "resend-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797614380,
+        "narHash": "sha256-xHf+qVWeP7qSy5M2qAhVdjXeiJT/0ncUCmq/JT4cGGA=",
+        "owner": "resend",
+        "repo": "resend-skills",
+        "rev": "a7bd28c77fad5127b48fa27dabaf55a4428b74b7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "resend",
+        "repo": "resend-skills",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
         "git-hooks": "git-hooks",
         "microcms-skills": "microcms-skills",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "resend-skills": "resend-skills"
       }
     },
     "systems": {

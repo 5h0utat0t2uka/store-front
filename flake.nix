@@ -9,6 +9,10 @@
       url = "github:microcmsio/skills";
       flake = false;
     };
+    resend-skills = {
+      url = "github:resend/resend-skills";
+      flake = false;
+    };
   };
 
   outputs =
@@ -17,6 +21,7 @@
       flake-utils,
       git-hooks,
       microcms-skills,
+      resend-skills,
       ...
     }:
     flake-utils.lib.eachDefaultSystem (
@@ -32,6 +37,9 @@
           "${microcms-skills}/skills/microcms-docs"
           "${microcms-skills}/skills/microcms-guide"
           "${microcms-skills}/skills/microcms-nextjs"
+          "${resend-skills}/skills/email-best-practices"
+          "${resend-skills}/skills/react-email"
+          "${resend-skills}/skills/resend"
         ];
         preCommit = import ./nix/pre-commit.nix {
           inherit

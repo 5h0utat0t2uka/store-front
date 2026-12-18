@@ -19,13 +19,12 @@ export async function generateMetadata(
   );
 }
 
-export default async function CartPage() {
+export default function CartPage() {
   if (!STORE_ENABLED) notFound();
-  const page = (await getDictionary()).page[pathname];
   return (
     <main className={styles.main}>
       <article>
-        <CartDetails page={page} />
+        <CartDetails />
       </article>
     </main>
   );

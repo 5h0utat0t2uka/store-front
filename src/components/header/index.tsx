@@ -1,13 +1,10 @@
 import { Logo } from "@/components/logo";
 import { STORE_ENABLED } from "@/constants";
-import { getDictionary } from "@/i18n/server";
 import { Cart } from "./cart";
 import { Search } from "./search";
 import styles from "./index.module.css";
 
-export async function Header() {
-  const { page } = await getDictionary();
-
+export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.content}>
@@ -15,7 +12,7 @@ export async function Header() {
         {STORE_ENABLED && (
           <div>
             <Search />
-            <Cart page={page["/cart"]} />
+            <Cart />
           </div>
         )}
       </div>

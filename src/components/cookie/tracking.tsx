@@ -12,6 +12,7 @@ import { useCartAnalytics } from "@shopify/hydrogen/react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCartLoad } from "@/components/cart/initial-load";
 import { useCart } from "@/lib/shopify/cart";
 import { reportConsentError, setupConsent, useConsent } from "./consent";
 import { createPageVisits } from "./page-visits";
@@ -139,7 +140,7 @@ export function PageTracking() {
   const params = useSearchParams();
   const url = pageKey(pathname, params);
   const { analytics } = useConsent();
-  const cartLoading = useCart((state) => state.loading);
+  const { status } = useCartLoad();
   useEffect(() => {
     if (!analytics) {
       pageVisits.setUrl(null);
@@ -151,7 +152,7 @@ export function PageTracking() {
     }
   }, [analytics, url]);
   // 初回取得した既存の商品を、新しく追加された商品として計測しない。
-  return analytics && !cartLoading ? <CartChanges /> : null;
+  return analytics && status === "ready" ? <CartChanges /> : null;
 }
 
 type View =

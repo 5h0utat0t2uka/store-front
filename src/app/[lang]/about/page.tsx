@@ -36,8 +36,10 @@ export default async function AboutPage() {
           </p>
           <h2>{lang === "ja" ? "主な技術スタック" : "Main Stacks"}</h2>
           <dl className={styles.list}>
-            <dt>Hosting, Firewall</dt>
+            <dt>Hosting</dt>
             <dd>Vercel (iad1, hnd1)</dd>
+            <dt>Firewall</dt>
+            <dd>Vercel Firewall</dd>
             <dt>Domain</dt>
             <dd>Cloudflare (DNS only, not proxied)</dd>
             <dt>Framework</dt>
@@ -45,7 +47,7 @@ export default async function AboutPage() {
             <dt>CMS</dt>
             <dd>Shopify (Hydrogen), microCMS</dd>
             <dt>FORM</dt>
-            <dd>Resend</dd>
+            <dd>Resend, React Email</dd>
             <dt>Bot Management</dt>
             <dd>BotID</dd>
           </dl>

@@ -5,6 +5,7 @@ import { createProductComponents } from "@shopify/hydrogen/react";
 import type { Route } from "next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useTransition } from "react";
+import { CartLoadError, useCartLoad } from "@/components/cart/initial-load";
 import { ResourceView } from "@/components/cookie/tracking";
 import Link, { useLocale } from "@/i18n/client";
 import { getLocalizedHref } from "@/i18n/routing";
@@ -154,11 +155,11 @@ export function AddToCart({ product }: Props) {
 function PurchaseControls({ product, isSelecting }: Props & { isSelecting: boolean }) {
   const { options, selectedVariant, register, formProps, errors, matchedLineItem, pending } = useProductForm();
   const errorId = useId();
-  const loading = useCart((state) => state.loading);
-
-  // useCart の初期状態に合わせ、カートの読み込みが終わるまで数量とエラーの表示を待つ。
-  const lineInCart = loading ? null : matchedLineItem;
-  const cartErrors = loading ? [] : [...errors.userErrors, ...errors.warnings, ...errors.networkErrors];
+  const { status } = useCartLoad();
+  // 初回の refresh() 中は追加を待つ。JS 読み込み前の通常の POST は維持する。
+  const refreshing = useCart((state) => state.revalidating) && status === "loading";
+  const lineInCart = status === "ready" ? matchedLineItem : null;
+  const cartErrors = status === "ready" ? [...errors.userErrors, ...errors.warnings, ...errors.networkErrors] : [];
 
   // バリアントが選択済みで、購入可能で、定期購入専用でないときだけ追加できる。
   const addable = canAddToCart(product, options);
@@ -177,15 +178,16 @@ function PurchaseControls({ product, isSelecting }: Props & { isSelecting: boole
       <button
         {...register("addToCart", {})}
         className={styles.button}
-        disabled={!addable || pending}
-        aria-busy={pending}
-        aria-describedby={messages.length > 0 ? errorId : undefined}
+        disabled={!addable || pending || refreshing || status === "error"}
+        aria-busy={pending || refreshing}
+        aria-describedby={status === "error" || messages.length > 0 ? errorId : undefined}
       >
         {addable ? "カートに追加" : availability}
       </button>
       <p role="status" className={styles.status}>
         {lineInCart && `カートに ${lineInCart.quantity} 点入っています`}
       </p>
+      {status === "error" && <CartLoadError id={errorId} />}
       {messages.length > 0 && (
         <div className={styles.error} id={errorId} role="alert">
           {messages.map((message) => (

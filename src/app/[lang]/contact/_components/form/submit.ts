@@ -31,6 +31,7 @@ async function sendInquiry({ email, subject, body }: ContactFields, requestId: s
       text: `返信先: ${email}\n\n${body}`,
     },
     `contact/${idempotencyKey}`,
+    { retry: true },
   );
 }
 

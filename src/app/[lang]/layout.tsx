@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Suspense } from "react";
+import { CartInitialLoad } from "@/components/cart/initial-load";
 import { CookieConsent } from "@/components/cookie";
 // import "gen-interface-jp/400.css";
 // import "gen-interface-jp/600.css";
@@ -54,7 +55,7 @@ export function generateStaticParams() {
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const lang = await getLocale();
-  const { menu, cookie, policies } = await getDictionary();
+  const { menu, cookie, policies, page } = await getDictionary();
 
   const content = (
     <>
@@ -85,11 +86,14 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             <CookieConsent cookie={cookie} cookiePolicyTitle={policies.cookie} />
             <Menu menu={menu} policies={policies} />
             {STORE_ENABLED ? (
-              <CartProvider>
-                <Suspense fallback={null}>
-                  <PageTracking />
-                </Suspense>
-                {content}
+              // 自動取得では失敗を検知できないため、初回も CartInitialLoad から refresh() で取得する。
+              <CartProvider initialData={{ cart: null }}>
+                <CartInitialLoad page={page["/cart"]}>
+                  <Suspense fallback={null}>
+                    <PageTracking />
+                  </Suspense>
+                  {content}
+                </CartInitialLoad>
               </CartProvider>
             ) : (
               content

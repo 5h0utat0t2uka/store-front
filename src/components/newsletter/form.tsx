@@ -25,6 +25,10 @@ export function ClientForm({ children }: { children: ReactNode }) {
       locale === "ja"
         ? "未登録の方は、確認メールのリンクから1時間以内に購読を確定してください。"
         : "If you’re not already subscribed, use the link in your email to confirm within one hour.",
+    uncertain:
+      locale === "ja"
+        ? "メールの送信結果がまだ分かりません。届いた場合はそのリンクをご利用ください。お申し込みから5分経っても届かない場合は、再度お申し込みください。"
+        : "We couldn’t confirm the email was sent. If it arrives, use the link inside. If it hasn’t arrived 5 minutes after signing up, please try again.",
     invalid: locale === "ja" ? "メールアドレスの形式を確認してください。" : "Please check the email address format.",
     consentRequired:
       locale === "ja" ? "プライバシーポリシーへの同意が必要です。" : "Please agree to the Privacy Policy.",
@@ -53,7 +57,7 @@ export function ClientForm({ children }: { children: ReactNode }) {
           readOnly={pending}
           maxLength={EMAIL_MAX_LENGTH}
           defaultValue={state.email ?? ""}
-          aria-describedby={state.status === "invalid" || state.status === "error" ? statusId : undefined}
+          aria-describedby={["invalid", "error", "uncertain"].includes(state.status) ? statusId : undefined}
           aria-invalid={state.status === "invalid" || undefined}
         />
         <button

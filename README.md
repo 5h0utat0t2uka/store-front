@@ -63,7 +63,9 @@ API スキーマを変更したら、`pnpm generate:microcms` で [microcms-type
 
 ## Resend
 
-問い合わせとメールマガジンの購読確認メールを Resend で送信します。申込者がメールのリンク先で購読を確定した後、Shopify の配信設定を更新します。[メールマガジンの設定](docs/shopify.md#メールマガジン)
+問い合わせとメールマガジンの購読確認メールを Resend で送信します。その後申込者がメールのリンク先で購読を確定した後、Shopify の配信設定を更新します。[メールマガジンの設定](docs/shopify.md#メールマガジン)
+
+購読確認メールは `pnpm dev:email` で [React Email のプレビュー](http://localhost:3001/preview/email)を起動して確認できます。右上の「Props panel」で `locale` を `ja` または `en` に変更します。確認用の `link` は `#preview-only` のままで構いません。
 
 ---
 
@@ -73,7 +75,7 @@ Vercel の Preview と Production では `src/instrumentation-client.ts` で [Bo
 
 ブラウザから同一オリジンに `fetch` または `XMLHttpRequest` で送るすべての POST に BotID の検証用ヘッダーが付きます。
 
-サーバー側で [`checkBotId()`](https://vercel.com/docs/botid/advanced-configuration) による Basic 判定を行うのは、問い合わせ・メルマガ申込・購読確定の Server Actions です。Bot と判定された場合や判定に失敗した場合は Shopify と Resend に送信しません。購読確認ページの閲覧には判定を行わず、購読ボタンを押したときに検証します。ローカルの `next dev` と `next start` では判定を省略します。
+サーバー側で [`checkBotId()`](https://vercel.com/docs/botid/advanced-configuration) による判定を行うのは、問い合わせ・メルマガ申込・購読確定の Server Actions です。Bot と判定された場合や判定に失敗した場合は Shopify と Resend に送信しません。購読確認ページの閲覧には判定を行わず、購読ボタンを押したときに検証します。ローカルの `next dev` と `next start` では判定を省略します。
 
 Vercel ではブラウザの JavaScript とプロジェクトの [OIDC Federation](https://vercel.com/docs/oidc) が必要です。
 

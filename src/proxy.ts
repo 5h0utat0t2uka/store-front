@@ -29,6 +29,36 @@ function readCredentials(request: NextRequest): string | null {
   return Buffer.from(encoded, "base64").toString("utf8");
 }
 
+// Hydrogen の AJAX カートは .js、.json、操作名のみの URL で受け付ける。
+// /cart 自体への POST はページ内の Server Action なので含めない。
+const AJAX_CART_PATH = /^\/cart(?:\.(?:js|json)|\/(?:add|update|change|clear)(?:\.(?:js|json))?)$/i;
+
+function requiresCartOriginCheck({ method, nextUrl }: NextRequest) {
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return false;
+
+  // 汎用プロキシは /__shopify を除いて Shopify に転送するため、転送先のカートも保護する。
+  const { pathname } = nextUrl;
+  if (pathname.startsWith("/__shopify/")) {
+    try {
+      return /\/cart(?:[./]|$)/i.test(decodeURIComponent(pathname));
+    } catch {
+      // 解釈できないパスでは送信元の検証を省略しない。
+      return true;
+    }
+  }
+
+  const path = pathname.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, "/").replace(/\/$/, "");
+  return path === cartHandlers.post.pathname || AJAX_CART_PATH.test(path);
+}
+
+function isSameOrigin({ headers, nextUrl }: NextRequest) {
+  const site = headers.get("sec-fetch-site");
+  const origin = headers.get("origin");
+  // 同じサイトの別サブドメインも拒否する。片方がない場合も、もう片方の一致を必須にする。
+  if (site !== null && site !== "same-origin") return false;
+  return origin === null ? site === "same-origin" : origin === nextUrl.origin;
+}
+
 function routePage(request: NextRequest, headers: Headers, choice = readCookieChoice(request.headers.get("cookie"))) {
   const isNavigation = request.method === "GET" || request.method === "HEAD";
   const preferredLocale = isNavigation && choice?.preferences ? request.cookies.get(LANG_COOKIE)?.value : undefined;
@@ -47,6 +77,13 @@ function routePage(request: NextRequest, headers: Headers, choice = readCookieCh
 
 // Shopify の経路と購入者のリクエスト情報は、書き換え前の公開URLで解決する。
 function handleStorefront(request: NextRequest) {
+  if (requiresCartOriginCheck(request) && !isSameOrigin(request)) {
+    return new Response("Forbidden", {
+      status: 403,
+      headers: { "Cache-Control": "no-store", Vary: "Sec-Fetch-Site, Origin" },
+    });
+  }
+
   const cookie = request.headers.get("cookie");
   const choice = readCookieChoice(cookie);
   if (!choice?.analytics && request.nextUrl.pathname === "/__shopify/api/collect") {
@@ -58,6 +95,7 @@ function handleStorefront(request: NextRequest) {
     requestContext,
     storefrontClient: createBuyerClient(requestContext),
     handlers: [cartHandlers, searchHandlers],
+    rateLimitHandling: "response",
   });
   if (shopifyRoute) return shopifyRoute.then((response) => restrictShopifyCookies(response, choice));
 

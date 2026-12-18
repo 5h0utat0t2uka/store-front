@@ -1,3 +1,7 @@
+## Environment
+
+Node.js and pnpm for this project are managed using flake.nix.
+
 ## Frontend guidance
 
 フロントエンドの実装・修正・レビューでは `modern-web-guidance` を使用し、対象に合ったガイドを確認して適用する。

@@ -84,12 +84,16 @@ test("Bot・判定スキップ・不完全な結果では Shopify と Resend を
   assert.equal(fetch.mock.callCount(), 0);
 });
 
-test("人による問い合わせだけを判定後に Resend へ送信する", async (t) => {
+function setupContact() {
   process.env.VERCEL_ENV = "production";
   process.env.RESEND_API_KEY = "test";
   process.env.CONTACT_EMAIL_FROM = "sender@example.com";
   process.env.CONTACT_EMAIL_TO = "support@example.com";
   checkBotId.mock.resetCalls();
+}
+
+test("人による問い合わせだけを判定後に Resend へ送信する", async (t) => {
+  setupContact();
   const fetch = t.mock.method(globalThis, "fetch", async (url) => {
     assert.equal(checkBotId.mock.callCount(), 1);
     assert.equal(url, "https://api.resend.com/emails");
@@ -99,27 +103,59 @@ test("人による問い合わせだけを判定後に Resend へ送信する", 
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test("問い合わせの再試行では同じ内容と送信 ID に限り Resend の冪等キーを再利用する", async (t) => {
-  process.env.VERCEL_ENV = "production";
-  process.env.RESEND_API_KEY = "test";
-  process.env.CONTACT_EMAIL_FROM = "sender@example.com";
-  process.env.CONTACT_EMAIL_TO = "support@example.com";
+test("問い合わせがタイムアウトしたら同じ本文と冪等キーで Resend だけ再試行する", async (t) => {
+  setupContact();
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (_url, { headers, body }) => {
+    requests.push({ key: headers["Idempotency-Key"], body });
+    if (requests.length === 1) throw new DOMException("Timeout", "TimeoutError");
+    return Response.json({ id: "test" });
+  });
+  assert.equal((await submitContact(submission())).status, "accepted");
+  assert.equal(checkBotId.mock.callCount(), 1);
+  assert.equal(requests.length, 2);
+  assert.match(requests[0].key, /^contact\/[a-f0-9]{64}$/);
+  assert.deepEqual(requests[0], requests[1]);
+});
+
+for (const [status, name] of [
+  [401, "authentication_error"],
+  [429, "daily_quota_exceeded"],
+]) {
+  test(`問い合わせで Resend が ${name} を返した場合は再試行しない`, async (t) => {
+    setupContact();
+    t.mock.method(console, "error", () => {});
+    const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ name }, { status }));
+    assert.equal((await submitContact(submission())).status, "error");
+    assert.equal(fetch.mock.callCount(), 1);
+  });
+}
+
+test("問い合わせの自動再試行は1回に限り、同じ内容と送信 ID の手動再送にも同じキーを使う", async (t) => {
+  setupContact();
+  t.mock.method(console, "error", () => {});
   const keys = [];
   t.mock.method(globalThis, "fetch", async (_url, { headers }) => {
     keys.push(headers["Idempotency-Key"]);
+    if (keys.length <= 2) {
+      return Response.json({ name: "api_error" }, { status: 503, headers: { "Retry-After": "0" } });
+    }
     return Response.json({ id: "test" });
   });
   const data = submission();
   data.set("requestId", crypto.randomUUID());
-  await submitContact(data);
-  await submitContact(data);
-  data.set("body", "Edited message");
-  await submitContact(data);
-  data.set("requestId", crypto.randomUUID());
-  await submitContact(data);
-  assert.equal(keys.length, 4);
+  assert.equal((await submitContact(data)).status, "error");
+  assert.equal(keys.length, 2);
   assert.match(keys[0], /^contact\/[a-f0-9]{64}$/);
   assert.equal(keys[0], keys[1]);
-  assert.notEqual(keys[1], keys[2]);
+
+  assert.equal((await submitContact(data)).status, "accepted");
+  assert.equal(keys[1], keys[2]);
+  data.set("body", "Edited message");
+  assert.equal((await submitContact(data)).status, "accepted");
   assert.notEqual(keys[2], keys[3]);
+  data.set("requestId", crypto.randomUUID());
+  assert.equal((await submitContact(data)).status, "accepted");
+  assert.notEqual(keys[3], keys[4]);
+  assert.equal(keys.length, 5);
 });
