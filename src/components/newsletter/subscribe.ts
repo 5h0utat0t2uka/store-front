@@ -5,10 +5,11 @@ import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { getLocalizedHref } from "@/i18n/routing";
 import { isHumanSubmission } from "@/lib/botid";
 import { isValidEmail } from "@/lib/email";
-import { sendEmail } from "@/lib/resend";
+import { EmailDeliveryUnknownError, sendEmail } from "@/lib/resend";
 import { confirmSubscription, issueVerification } from "@/lib/shopify/newsletter";
+import { renderConfirmationEmail } from "./email";
 
-export type NewsletterResult = { status: "invalid" | "consentRequired" | "error" | "accepted" };
+export type NewsletterResult = { status: "invalid" | "consentRequired" | "error" | "uncertain" | "accepted" };
 export type ConfirmationState = "idle" | "invalid" | "retry" | "error" | "confirmed";
 
 function getConfirmationOrigin() {
@@ -35,30 +36,29 @@ export async function subscribeToNewsletter(formData: FormData): Promise<Newslet
   try {
     const origin = getConfirmationOrigin();
     const verification = await issueVerification(email);
-    // 登録済み・再送待ちでも同じ応答を返す。
+    // 登録済みと送信済みは区別しない。送信中は再発行せず、届いたリンクを使えるようにする。
     if (!verification) return { status: "accepted" };
+    if (verification === "sending") return { status: "uncertain" };
 
-    const lang = formData.get("lang");
-    const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
-    const path = getLocalizedHref("/newsletter/confirm", locale);
-    // Host ヘッダーは使わず、確認コードはサーバーのアクセスログに残らないフラグメントに入れる。
-    const link = `${origin}${path}#${verification.code}`;
-    const ja = locale === "ja";
-    const subject = ja ? "メールマガジン登録の確認" : "Confirm your newsletter subscription";
-    const instruction = ja
-      ? "以下のリンクを開き、1時間以内に「購読を開始する」を押してください。"
-      : "Open the link below and select “Start subscription” within one hour.";
-    const notice = ja
-      ? "お申し込みに心当たりがない場合は、このメールを破棄してください。"
-      : "If you didn't request this, ignore this email.";
-    await sendEmail(
-      {
-        to: verification.email,
-        subject: `${META.name} — ${subject}`,
-        text: `${META.name}\n\n${instruction}\n\n${link}\n\n${notice}`,
-      },
-      `newsletter/${verification.hash}`,
-    );
+    try {
+      const lang = formData.get("lang");
+      const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+      const path = getLocalizedHref("/newsletter/confirm", locale);
+      // Host ヘッダーは使わず、確認コードはサーバーのアクセスログに残らないフラグメントに入れる。
+      const link = `${origin}${path}#${verification.code}`;
+      const emailContent = await renderConfirmationEmail(locale, link);
+      await sendEmail({ to: verification.email, ...emailContent }, `newsletter/${verification.hash}`, { retry: true });
+    } catch (error) {
+      if (error instanceof EmailDeliveryUnknownError) {
+        console.error("Newsletter email status unknown.", error.message);
+        return { status: "uncertain" };
+      }
+      await verification.setStatus("failed");
+      throw error;
+    }
+
+    // Resend の受付後に Shopify の更新が失敗しても、届いたリンクは sending のまま有効。
+    await verification.setStatus("sent").catch(() => console.error("Could not save newsletter email status."));
     return { status: "accepted" };
   } catch (error) {
     console.error("Newsletter signup failed.", error instanceof Error ? error.message : "Unknown error");

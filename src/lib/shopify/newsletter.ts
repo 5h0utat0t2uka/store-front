@@ -5,7 +5,8 @@ const field = { namespace: "$app:newsletter", key: "verification" };
 const resendInterval = 5 * 60_000;
 const lifetime = 60 * 60_000;
 
-type Verification = { issuedAt: number; hash: string } | { used: true };
+// status のない旧データは送信済みとして扱う。
+type Verification = { issuedAt: number; hash: string; status?: "sending" | "sent" | "failed" } | { used: true };
 type Customer = {
   id: string;
   defaultEmailAddress: {
@@ -49,35 +50,35 @@ async function findOrCreateCustomer(email: string) {
 }
 
 // 新規作成も compareDigest: null で条件付きにし、同時発行・二重使用を防ぐ。
-async function setVerification(customer: Customer, value: Verification) {
+async function setVerification(customerId: string, compareDigest: string | null, value: Verification) {
   const { metafieldsSet } = await adminGraphql<{
     metafieldsSet: {
-      metafields: { owner: Pick<Customer, "id" | "defaultEmailAddress"> }[] | null;
+      metafields: { compareDigest: string; owner: Pick<Customer, "id" | "defaultEmailAddress"> }[] | null;
       userErrors: { code: string }[];
     };
   }>(
     `mutation SetNewsletterVerification($input: MetafieldsSetInput!) {
       metafieldsSet(metafields: [$input]) {
-        metafields { owner { ... on Customer { ${addressFields} } } }
+        metafields { compareDigest owner { ... on Customer { ${addressFields} } } }
         userErrors { code }
       }
     }`,
     {
       input: {
         ...field,
-        ownerId: customer.id,
+        ownerId: customerId,
         type: "json",
         value: JSON.stringify(value),
-        compareDigest: customer.verification?.compareDigest ?? null,
+        compareDigest,
       },
     },
   );
   if (metafieldsSet.userErrors.some(({ code }) => code === "STALE_OBJECT")) return null;
-  const owner = metafieldsSet.metafields?.[0]?.owner;
-  if (metafieldsSet.userErrors.length || owner?.id !== customer.id) {
+  const saved = metafieldsSet.metafields?.[0];
+  if (metafieldsSet.userErrors.length || !saved?.compareDigest || saved.owner?.id !== customerId) {
     throw new Error("Could not save newsletter verification.");
   }
-  return owner;
+  return saved;
 }
 
 // 宛先や同意状況が変わった後は、変更前に発行したリンクでは確認できない。
@@ -97,30 +98,61 @@ export async function issueVerification(email: string) {
   if (!["NOT_SUBSCRIBED", "UNSUBSCRIBED", "PENDING"].includes(address.marketingState)) return null;
   const previous = customer.verification?.jsonValue;
   const issuedAt = Date.now();
-  if (previous && "issuedAt" in previous && issuedAt - previous.issuedAt < resendInterval) return null;
+  if (
+    previous &&
+    "issuedAt" in previous &&
+    previous.status !== "failed" &&
+    issuedAt - previous.issuedAt < resendInterval
+  ) {
+    return previous.status === "sending" ? "sending" : null;
+  }
 
   const token = randomBytes(32).toString("base64url");
   const hash = digest(customer, token).toString("hex");
-  const owner = await setVerification(customer, { hash, issuedAt });
-  if (!owner || digest(owner, token).toString("hex") !== hash) return null;
-  return { code: `${customer.id.split("/").at(-1)}.${token}`, hash, email: address.emailAddress };
+  const saved = await setVerification(customer.id, customer.verification?.compareDigest ?? null, {
+    hash,
+    issuedAt,
+    status: "sending",
+  });
+  if (!saved) return "sending";
+  // 発行時の版にだけ結果を書き込む。確認済み・再発行済みなら上書きしない。
+  const setStatus = (status: "sent" | "failed") =>
+    setVerification(customer.id, saved.compareDigest, { hash, issuedAt, status });
+  if (digest(saved.owner, token).toString("hex") !== hash) {
+    await setStatus("failed");
+    return null;
+  }
+  return {
+    code: `${customer.id.split("/").at(-1)}.${token}`,
+    hash,
+    email: address.emailAddress,
+    setStatus,
+  };
 }
 
-export async function confirmSubscription(id: string, token: string) {
+async function consumeVerification(id: string, token: string, retry = true): Promise<Customer | null> {
   const { customer } = await adminGraphql<{ customer: Customer | null }>(
     `query NewsletterVerification($id: ID!) { customer(id: $id) { ${customerFields} } }`,
     { id: `gid://shopify/Customer/${id}` },
   );
-  const verification = customer?.verification?.jsonValue;
-  if (!customer?.defaultEmailAddress || !verification || !("hash" in verification)) return false;
+  if (!customer?.defaultEmailAddress || !customer.verification) return null;
+  const verification = customer.verification.jsonValue;
+  if (!("hash" in verification) || verification.status === "failed") return null;
   const { hash, issuedAt } = verification;
   const now = Date.now();
-  if (!Number.isSafeInteger(issuedAt) || now < issuedAt || now - issuedAt >= lifetime) return false;
-  if (!/^[0-9a-f]{64}$/.test(hash) || !timingSafeEqual(digest(customer, token), Buffer.from(hash, "hex"))) return false;
+  if (!Number.isSafeInteger(issuedAt) || now < issuedAt || now - issuedAt >= lifetime) return null;
+  if (!/^[0-9a-f]{64}$/.test(hash) || !timingSafeEqual(digest(customer, token), Buffer.from(hash, "hex"))) return null;
 
   // 先に使用済みにする。購読更新に失敗した場合も、再申込で新しいリンクを発行できる。
-  const owner = await setVerification(customer, { used: true });
-  if (!owner || digest(owner, token).toString("hex") !== hash) return false;
+  const saved = await setVerification(customer.id, customer.verification.compareDigest, { used: true });
+  // 読み取り直後に sending → sent になった場合は、最新のコードを一度だけ検証し直す。
+  if (!saved && verification.status === "sending" && retry) return consumeVerification(id, token, false);
+  return saved && digest(saved.owner, token).toString("hex") === hash ? customer : null;
+}
+
+export async function confirmSubscription(id: string, token: string) {
+  const customer = await consumeVerification(id, token);
+  if (!customer?.defaultEmailAddress) return false;
   const { customerEmailMarketingConsentUpdate: result } = await adminGraphql<{
     customerEmailMarketingConsentUpdate: {
       customer: {
@@ -141,7 +173,7 @@ export async function confirmSubscription(id: string, token: string) {
         emailMarketingConsent: {
           marketingState: "SUBSCRIBED",
           marketingOptInLevel: "CONFIRMED_OPT_IN",
-          consentUpdatedAt: new Date(now).toISOString(),
+          consentUpdatedAt: new Date().toISOString(),
         },
       },
     },

@@ -57,6 +57,7 @@ export default {
       loading: "Loading your cart…",
       empty: "Your cart is empty.",
       error: "We couldn’t load your cart.",
+      retry: "Retry",
     },
     "/newsletter/confirm": {
       title: "Newsletter",

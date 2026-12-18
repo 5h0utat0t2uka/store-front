@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      // 添付ファイルはなく、最大の入力は問い合わせ本文（5,000文字、日本語で約15KB）。
+      // 他の入力項目と multipart/form-data の付加情報を含めても余裕のある64KBに制限する。
+      bodySizeLimit: "64kb",
+    },
+  },
   images: {
     remotePatterns: [new URL("https://images.microcms-assets.io/assets/a8bb479d8b8a45f7ac757f105dad24c4/**")],
     maximumRedirects: 0,

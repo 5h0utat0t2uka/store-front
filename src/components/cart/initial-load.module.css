@@ -1,0 +1,15 @@
+.error {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  text-align: center;
+  line-height: 1.6;
+
+  > button {
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+}

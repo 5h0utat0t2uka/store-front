@@ -22,14 +22,17 @@ function setup(t, initialState) {
     RESEND_API_KEY: "test",
     CONTACT_EMAIL_FROM: "sender@example.com",
   });
-  const store = { customer: initialState ? customer(initialState) : null, mails: [], updates: [], failEmail: false };
+  const store = { customer: initialState ? customer(initialState) : null, mails: [], updates: [], requests: [] };
   let version = 0;
   t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(options.redirect, "error");
     if (url.endsWith("/admin/oauth/access_token")) return Response.json({ access_token: "test", expires_in: 600 });
     if (url === "https://api.resend.com/emails") {
-      assert.match(options.headers["Idempotency-Key"], /^newsletter\/[0-9a-f]{64}$/);
-      if (store.failEmail) return new Response(null, { status: 503 });
+      const key = options.headers["Idempotency-Key"];
+      assert.match(key, /^newsletter\/[0-9a-f]{64}$/);
+      store.requests.push({ key, body: options.body });
+      const response = await store.onSend?.();
+      if (response) return response;
       store.mails.push(JSON.parse(options.body));
       return Response.json({ id: "test" });
     }
@@ -44,7 +47,9 @@ function setup(t, initialState) {
       return reply({ customerCreate: { customer: store.customer } });
     }
     if (query.includes("query NewsletterVerification")) {
-      return reply({ customer: variables.id === id ? store.customer : null });
+      const response = reply({ customer: variables.id === id ? store.customer : null });
+      store.afterRead?.();
+      return response;
     }
     if (query.includes("mutation SetNewsletterVerification")) {
       assert.equal(input.ownerId, id);
@@ -54,8 +59,11 @@ function setup(t, initialState) {
       if (input.compareDigest !== (store.customer.verification?.compareDigest ?? null)) {
         return reply({ metafieldsSet: { metafields: null, userErrors: [{ code: "STALE_OBJECT" }] } });
       }
-      store.customer.verification = { compareDigest: String(++version), jsonValue: JSON.parse(input.value) };
-      return reply({ metafieldsSet: { metafields: [{ owner: store.customer }], userErrors: [] } });
+      const jsonValue = JSON.parse(input.value);
+      if (store.failSent && jsonValue.status === "sent") return new Response(null, { status: 503 });
+      const compareDigest = String(++version);
+      store.customer.verification = { compareDigest, jsonValue };
+      return reply({ metafieldsSet: { metafields: [{ compareDigest, owner: store.customer }], userErrors: [] } });
     }
     assert.match(query, /mutation ConfirmNewsletter/);
     assert.equal(input.customerId, id);
@@ -82,6 +90,7 @@ function codeFrom(mail, prefix = "", origin = `https://${META.domain}`) {
   assert.equal(link.pathname, `${prefix}/newsletter/confirm`);
   assert.equal(link.search, "");
   assert.match(link.hash, /^#123\.[\w-]{43}$/);
+  assert.equal(mail.html.match(/<a\b[^>]*\bhref="([^"]+)"/)?.[1], link.href);
   return link.hash.slice(1);
 }
 
@@ -96,6 +105,23 @@ test("同意がない場合と EC 無効時は外部に送信しない", async (
 });
 
 const storeTest = STORE_ENABLED ? test : test.skip;
+
+for (const [lang, title, label, expiry] of [
+  ["ja", "メールマガジン登録の確認", "確認ページを開く", "1時間以内"],
+  ["en", "Confirm your newsletter subscription", "Open confirmation page", "within one hour"],
+]) {
+  storeTest(`購読確認メール (${lang}) のボタンとテキストは同じ確認ページを開く`, async (t) => {
+    const store = setup(t);
+    assert.equal((await signup(lang)).status, "accepted");
+    const [mail] = store.mails;
+    codeFrom(mail, lang === "ja" ? "" : "/en");
+    assert.equal(mail.subject, `${META.name} — ${title}`);
+    assert.ok(mail.html.includes(`lang="${lang}"`));
+    assert.ok(mail.html.match(/<a\b[^>]*>[\s\S]*?<\/a>/)?.[0].includes(label));
+    assert.ok(mail.html.includes(expiry));
+    assert.ok(mail.text.includes(expiry));
+  });
+}
 
 storeTest("ローカルの確認リンクは localhost:3000 を使う", async (t) => {
   const store = setup(t);
@@ -196,14 +222,141 @@ storeTest("登録済み・配信不能の場合は送信せず、外部への応
   assert.equal(store.customer.verification, null);
 });
 
-storeTest("メール送信失敗や同意の反映失敗を成功とせず、再申込で復旧できる", async (t) => {
+storeTest("送信状態のない旧リンクは再送制限中も有効", async (t) => {
+  const store = setup(t);
+  await signup();
+  delete store.customer.verification.jsonValue.status;
+  assert.equal((await signup()).status, "accepted");
+  assert.equal(store.requests.length, 1);
+  assert.equal(await confirmNewsletter(codeFrom(store.mails[0])), "confirmed");
+});
+
+for (const [status, name] of [
+  [503, "api_error"],
+  [429, "rate_limit_exceeded"],
+  [409, "concurrent_idempotent_requests"],
+]) {
+  storeTest(`Resend の ${name} は同じ本文と冪等キーで1回だけ再試行する`, async (t) => {
+    const store = setup(t);
+    store.onSend = () => {
+      if (store.requests.length === 1) return Response.json({ name }, { status, headers: { "Retry-After": "0" } });
+    };
+    assert.equal((await signup()).status, "accepted");
+    assert.equal(store.requests.length, 2);
+    assert.deepEqual(store.requests[0], store.requests[1]);
+    assert.equal(store.mails.length, 1);
+    assert.equal(store.customer.verification.jsonValue.status, "sent");
+    await signup();
+    assert.equal(store.requests.length, 2);
+  });
+}
+
+for (const [status, name] of [
+  [422, "validation_error"],
+  [429, "daily_quota_exceeded"],
+  [429, "monthly_quota_exceeded"],
+]) {
+  storeTest(`Resend の ${name} は自動再試行せず、すぐに再申込できる`, async (t) => {
+    const store = setup(t);
+    t.mock.method(console, "error", () => {});
+    store.onSend = () => Response.json({ name }, { status });
+    assert.equal((await signup()).status, "error");
+    assert.equal(store.requests.length, 1);
+    assert.equal(store.customer.verification.jsonValue.status, "failed");
+    assert.equal(await confirmNewsletter(codeFrom(JSON.parse(store.requests[0].body))), "invalid");
+    store.onSend = undefined;
+    assert.equal((await signup()).status, "accepted");
+    assert.equal(store.requests.length, 2);
+    assert.notEqual(store.requests[0].key, store.requests[1].key);
+    assert.equal(await confirmNewsletter(codeFrom(store.mails[0])), "confirmed");
+  });
+}
+
+storeTest("Retry-After が待機上限を超える場合は指定時刻より早く再試行しない", async (t) => {
   const store = setup(t);
   t.mock.method(console, "error", () => {});
-  store.failEmail = true;
+  store.onSend = () => Response.json({ name: "rate_limit_exceeded" }, { status: 429, headers: { "Retry-After": "3" } });
   assert.equal((await signup()).status, "error");
-  assert.equal(store.updates.length, 0);
-  store.failEmail = false;
+  assert.equal(store.requests.length, 1);
+  assert.equal(store.customer.verification.jsonValue.status, "failed");
+});
+
+storeTest("タイムアウトが続いても再試行は1回のみで、届いた確認リンクは使用できる", async (t) => {
+  const store = setup(t);
+  t.mock.method(console, "error", () => {});
+  store.onSend = () => {
+    throw new DOMException("Timeout", "TimeoutError");
+  };
+  assert.equal((await signup()).status, "uncertain");
+  assert.equal(store.customer.verification.jsonValue.status, "sending");
+  assert.equal((await signup()).status, "uncertain");
+  assert.equal(store.requests.length, 2);
+  assert.deepEqual(store.requests[0], store.requests[1]);
+  assert.equal(await confirmNewsletter(codeFrom(JSON.parse(store.requests[0].body))), "confirmed");
+});
+
+storeTest("通信失敗後に再試行が拒否されても初回の受付は未確定で、5分後に再発行できる", async (t) => {
+  const store = setup(t);
+  t.mock.method(console, "error", () => {});
+  store.onSend = () => {
+    if (store.requests.length === 1) throw new TypeError("Network error");
+    return Response.json({ name: "daily_quota_exceeded" }, { status: 429 });
+  };
+  assert.equal((await signup()).status, "uncertain");
+  assert.equal(store.requests.length, 2);
+  assert.equal(store.customer.verification.jsonValue.status, "sending");
+  store.onSend = undefined;
   store.customer.verification.jsonValue.issuedAt -= 300_000;
+  assert.equal((await signup()).status, "accepted");
+  assert.equal(await confirmNewsletter(codeFrom(JSON.parse(store.requests[0].body))), "invalid");
+  assert.equal(await confirmNewsletter(codeFrom(store.mails[0])), "confirmed");
+});
+
+storeTest("Resend 受付後の Shopify 更新失敗でも届いたリンクを無効にしない", async (t) => {
+  const store = setup(t);
+  t.mock.method(console, "error", () => {});
+  store.failSent = true;
+  assert.equal((await signup()).status, "accepted");
+  assert.equal(store.customer.verification.jsonValue.status, "sending");
+  assert.equal(store.requests.length, 1);
+  assert.equal(await confirmNewsletter(codeFrom(store.mails[0])), "confirmed");
+});
+
+storeTest("送信中の再申込を抑止し、遅れた送信結果が使用済みのコードを上書きしない", async (t) => {
+  const store = setup(t);
+  let concurrent;
+  let confirmed;
+  store.onSend = async () => {
+    store.onSend = undefined;
+    concurrent = await signup();
+    confirmed = await confirmNewsletter(codeFrom(JSON.parse(store.requests[0].body)));
+  };
+  assert.equal((await signup()).status, "accepted");
+  assert.equal(concurrent.status, "uncertain");
+  assert.equal(confirmed, "confirmed");
+  assert.equal(store.requests.length, 1);
+  assert.deepEqual(store.customer.verification.jsonValue, { used: true });
+});
+
+storeTest("コード検証中に送信状態が sent に変わっても同じコードは一度だけ使える", async (t) => {
+  const store = setup(t);
+  await signup();
+  const code = codeFrom(store.mails[0]);
+  const verification = store.customer.verification;
+  verification.jsonValue.status = "sending";
+  store.afterRead = () => {
+    store.afterRead = undefined;
+    verification.compareDigest = "sent-version";
+    verification.jsonValue.status = "sent";
+  };
+  assert.equal(await confirmNewsletter(code), "confirmed");
+  assert.equal(await confirmNewsletter(code), "invalid");
+  assert.equal(store.updates.length, 1);
+});
+
+storeTest("同意の反映失敗を成功とせず、再申込で復旧できる", async (t) => {
+  const store = setup(t);
+  t.mock.method(console, "error", () => {});
   await signup();
   store.failUpdate = true;
   const first = codeFrom(store.mails[0]);
